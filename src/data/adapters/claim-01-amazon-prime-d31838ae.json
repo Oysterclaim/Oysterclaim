@@ -1,0 +1,94 @@
+{
+  "claim_id": "amazon-prime-d31838ae",
+  "mode": "guided_webview",
+  "version": "0.1.0",
+  "status": "draft",
+  "urls": {
+    "landing_url": "https://subscriptionmembershipsettlement.com/",
+    "start_url": "https://veritaconnect.com/subscriptionmembershipsettlement",
+    "portal_url": "https://veritaconnect.com/subscriptionmembershipsettlement"
+  },
+  "allowlist": {
+    "allowed_hosts": [
+      "subscriptionmembershipsettlement.com",
+      "veritaconnect.com",
+      "challenges.cloudflare.com",
+      "www.google.com",
+      "www.gstatic.com",
+      "www.recaptcha.net"
+    ]
+  },
+  "requirements": {
+    "required_secrets": [],
+    "recommended_docs": []
+  },
+  "steps": [
+    {
+      "id": "entry_decision",
+      "label": "Choose Path",
+      "match": {
+        "url_contains": ["veritaconnect.com/subscriptionmembershipsettlement"]
+      },
+      "instructions": [
+        "Pick: 'I have a Claim ID and PIN' or 'I do NOT have a Claim ID and PIN'.",
+        "If you see a CAPTCHA, solve it on the official page."
+      ],
+      "prefill_actions": []
+    },
+    {
+      "id": "login_claim_id_pin",
+      "label": "Login (Claim ID + PIN)",
+      "match": {
+        "url_contains": ["/Claimant/Login"]
+      },
+      "instructions": [
+        "Enter your Claim ID and PIN.",
+        "Tap Log In on the official page."
+      ],
+      "prefill_actions": []
+    },
+    {
+      "id": "claim_form_no_id",
+      "label": "Claim Form",
+      "match": {
+        "url_contains": ["/Claimant/UnknownClaimForm", "/Claimant/Index", "/Claimant/"]
+      },
+      "instructions": [
+        "Quick check: your name/address/email are filled in.",
+        "Review the eligibility questions, then submit on the official page."
+      ],
+      "prefill_actions": [
+        {
+          "target": { "byName": "FirstName" },
+          "value": { "source": "profile", "key": "identity.first_name" }
+        },
+        {
+          "target": { "byName": "LastName" },
+          "value": { "source": "profile", "key": "identity.last_name" }
+        },
+        {
+          "target": { "byName": "Addr1" },
+          "value": { "source": "profile", "key": "address.street1" }
+        },
+        {
+          "target": { "byName": "City" },
+          "value": { "source": "profile", "key": "address.city" }
+        },
+        {
+          "target": { "byName": "St" },
+          "value": { "source": "profile", "key": "address.region" }
+        },
+        {
+          "target": { "byName": "Zip" },
+          "value": { "source": "profile", "key": "address.postal_code" }
+        },
+        {
+          "target": { "byName": "Email" },
+          "value": { "source": "profile", "key": "contact.email" }
+        }
+      ]
+    }
+  ],
+  "completion": { "type": "user_confirmed_submit" }
+}
+

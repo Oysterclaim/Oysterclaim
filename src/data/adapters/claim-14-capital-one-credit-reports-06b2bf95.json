@@ -1,0 +1,31 @@
+{
+  "claim_id": "capital-one-credit-reports-06b2bf95",
+  "mode": "track_only",
+  "version": "0.1.0",
+  "status": "draft",
+  "urls": {
+    "landing_url": "https://www.creditreportingsettlement.com/",
+    "start_url": "https://www.creditreportingsettlement.com/"
+  },
+  "allowlist": {
+    "allowed_hosts": ["www.creditreportingsettlement.com"]
+  },
+  "requirements": {
+    "required_secrets": [],
+    "recommended_docs": []
+  },
+  "steps": [
+    {
+      "id": "track_info",
+      "label": "Automatic Payments",
+      "match": { "url_contains": ["creditreportingsettlement.com"] },
+      "instructions": [
+        "No claim form is required for most eligible people (site describes automatic payment).",
+        "Use Claimly to track deadlines and make sure your mailing address is current."
+      ],
+      "prefill_actions": []
+    }
+  ],
+  "completion": { "type": "user_confirmed_submit" }
+}
+

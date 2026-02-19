@@ -1,0 +1,32 @@
+{
+  "claim_id": "branford-manor-2318a026",
+  "mode": "track_only",
+  "version": "0.1.0",
+  "status": "draft",
+  "urls": {
+    "landing_url": "https://www.branfordmanorsettlement.com/",
+    "start_url": "https://www.branfordmanorsettlement.com/",
+    "docs_url": "https://www.branfordmanorsettlement.com/documents"
+  },
+  "allowlist": {
+    "allowed_hosts": ["www.branfordmanorsettlement.com"]
+  },
+  "requirements": {
+    "required_secrets": [],
+    "recommended_docs": []
+  },
+  "steps": [
+    {
+      "id": "closed",
+      "label": "Closed",
+      "match": { "url_contains": ["branfordmanorsettlement.com"] },
+      "instructions": [
+        "This claim window has passed (deadlines in 2024).",
+        "Keep it for reference only."
+      ],
+      "prefill_actions": []
+    }
+  ],
+  "completion": { "type": "user_confirmed_submit" }
+}
+

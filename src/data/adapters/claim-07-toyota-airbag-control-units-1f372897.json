@@ -1,0 +1,69 @@
+{
+  "claim_id": "toyota-airbag-control-units-1f372897",
+  "mode": "guided_webview",
+  "version": "0.1.0",
+  "status": "draft",
+  "urls": {
+    "landing_url": "https://www.airbagcontrolunitsettlement.com/",
+    "start_url": "https://www.airbagcontrolunitsettlement.com/DynamicForms2/6655/Form/82f55fba-6714-4652-9fff-7d8312ab05d9",
+    "vin_lookup_url": "https://secureforms.krollsettlementadministration.com/DynamicForms2/6655/Form/5966c4e3-f427-4a03-a8e7-2c91fd84b2fb",
+    "portal_url": "https://www.airbagcontrolunitsettlement.com/DynamicForms2/6655/Form/82f55fba-6714-4652-9fff-7d8312ab05d9"
+  },
+  "allowlist": {
+    "allowed_hosts": [
+      "www.airbagcontrolunitsettlement.com",
+      "secureforms.krollsettlementadministration.com",
+      "www.google.com",
+      "www.gstatic.com",
+      "www.recaptcha.net"
+    ]
+  },
+  "requirements": {
+    "required_secrets": ["vin"],
+    "recommended_docs": ["repair_order", "proof_of_payment", "invoice"]
+  },
+  "steps": [
+    {
+      "id": "vin_lookup",
+      "label": "VIN Lookup",
+      "match": { "url_contains": ["Form/5966c4e3-f427-4a03-a8e7-2c91fd84b2fb"] },
+      "instructions": ["Enter your VIN.", "Continue on the official page."],
+      "prefill_actions": [
+        {
+          "target": { "byName": "Claim.UDRs.OrigVIN" },
+          "value": { "source": "secret", "type": "vin" }
+        }
+      ]
+    },
+    {
+      "id": "id_gate",
+      "label": "Class Member ID (Optional)",
+      "match": { "url_contains": ["Form/82f55fba-6714-4652-9fff-7d8312ab05d9"] },
+      "instructions": [
+        "If you know your Class Member ID, enter it. If not, choose the 'I don't know it' option.",
+        "If you see a CAPTCHA, solve it on the official page."
+      ],
+      "prefill_actions": []
+    },
+    {
+      "id": "claim_form",
+      "label": "Claim Form + Uploads",
+      "match": { "url_contains": ["DynamicForms2/6655/Form/82f55fba-6714-4652-9fff-7d8312ab05d9"] },
+      "instructions": [
+        "Quick check: your contact info is filled in.",
+        "Upload your supporting docs (repair orders / invoices), then submit."
+      ],
+      "prefill_actions": [],
+      "doc_prompts": [
+        {
+          "doc_type": "repair_order",
+          "label": "Repair order / invoice",
+          "why": "Proof of repair and amounts paid",
+          "site_file_selector": "input[type=file][name=document0]"
+        }
+      ]
+    }
+  ],
+  "completion": { "type": "user_confirmed_submit" }
+}
+

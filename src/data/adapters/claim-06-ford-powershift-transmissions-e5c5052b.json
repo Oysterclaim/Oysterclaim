@@ -1,0 +1,64 @@
+{
+  "claim_id": "ford-powershift-transmissions-e5c5052b",
+  "mode": "guided_webview",
+  "version": "0.1.0",
+  "status": "draft",
+  "urls": {
+    "landing_url": "https://fordtransmissionsettlement.com/",
+    "start_url": "https://kccsecure.com/fordtransmissionsettlement/Claimant/Index",
+    "portal_url": "https://kccsecure.com/fordtransmissionsettlement/Claimant/Index",
+    "docs_url": "https://fordtransmissionsettlement.com/submit-a-claim.aspx"
+  },
+  "allowlist": {
+    "allowed_hosts": [
+      "fordtransmissionsettlement.com",
+      "kccsecure.com",
+      "www.google.com",
+      "www.gstatic.com",
+      "www.recaptcha.net"
+    ]
+  },
+  "requirements": {
+    "required_secrets": ["claim_id", "vin_last7"],
+    "recommended_docs": ["repair_order", "proof_of_payment", "invoice"]
+  },
+  "steps": [
+    {
+      "id": "login",
+      "label": "Login",
+      "match": { "url_contains": ["/Claimant/Index"] },
+      "instructions": ["Enter Claim ID + VIN last 7.", "Tap Log In on the official page."],
+      "prefill_actions": [
+        { "target": { "byName": "Claim8" }, "value": { "source": "secret", "type": "claim_id" } },
+        { "target": { "byName": "PIN" }, "value": { "source": "secret", "type": "vin_last7" } }
+      ]
+    },
+    {
+      "id": "select_claim_type",
+      "label": "Choose Claim Type",
+      "match": { "url_contains": ["/Claimant/SelectClaim"] },
+      "instructions": ["Pick the claim form type that matches your situation.", "Continue on the official page."],
+      "prefill_actions": []
+    },
+    {
+      "id": "claim_form_generic",
+      "label": "Claim Form",
+      "match": { "url_contains": ["/Claimant/"] },
+      "instructions": [
+        "Quick check: your contact info is filled in.",
+        "Fill the vehicle + eligibility questions, then submit on the official page."
+      ],
+      "prefill_actions": [
+        { "target": { "byName": "FirstName" }, "value": { "source": "profile", "key": "identity.first_name" } },
+        { "target": { "byName": "LastName" }, "value": { "source": "profile", "key": "identity.last_name" } },
+        { "target": { "byName": "Addr1" }, "value": { "source": "profile", "key": "address.street1" } },
+        { "target": { "byName": "City" }, "value": { "source": "profile", "key": "address.city" } },
+        { "target": { "byName": "State" }, "value": { "source": "profile", "key": "address.region" } },
+        { "target": { "byName": "Zip" }, "value": { "source": "profile", "key": "address.postal_code" } },
+        { "target": { "byName": "Email" }, "value": { "source": "profile", "key": "contact.email" } }
+      ]
+    }
+  ],
+  "completion": { "type": "user_confirmed_submit" }
+}
+

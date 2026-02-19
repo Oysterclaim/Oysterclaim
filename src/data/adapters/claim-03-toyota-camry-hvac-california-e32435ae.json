@@ -1,0 +1,51 @@
+{
+  "claim_id": "toyota-camry-hvac-california-e32435ae",
+  "mode": "guided_webview",
+  "version": "0.1.0",
+  "status": "draft",
+  "urls": {
+    "landing_url": "https://www.toyotacaliforniahvacsettlement.com/en/Home/SubmitClaim",
+    "start_url": "https://www.toyotacaliforniahvacsettlement.com/en/Home/SubmitClaim",
+    "claim_form_url": "https://www.toyotacaliforniahvacsettlement.com/en/Claim",
+    "vin_lookup_url": "https://www.toyotacaliforniahvacsettlement.com/en/CheckVIN"
+  },
+  "allowlist": {
+    "allowed_hosts": ["www.toyotacaliforniahvacsettlement.com", "challenges.cloudflare.com"]
+  },
+  "requirements": {
+    "required_secrets": ["vin"],
+    "recommended_docs": ["repair_order", "proof_of_payment", "invoice"]
+  },
+  "steps": [
+    {
+      "id": "instructions",
+      "label": "Read Requirements",
+      "match": { "url_contains": ["/en/Home/SubmitClaim"] },
+      "instructions": [
+        "Have your VIN ready.",
+        "Have your repair invoice / proof of payment ready (photos are fine).",
+        "Tap 'Start Your Claim' on the official page."
+      ],
+      "prefill_actions": []
+    },
+    {
+      "id": "vin_lookup",
+      "label": "VIN Lookup",
+      "match": { "url_contains": ["/en/CheckVIN"] },
+      "instructions": ["Enter your VIN.", "Continue on the official page."],
+      "prefill_actions": []
+    },
+    {
+      "id": "claim_flow",
+      "label": "Claim Flow",
+      "match": { "url_contains": ["/en/Claim"] },
+      "instructions": [
+        "If Cloudflare pops up, pass it (you'll only do this occasionally).",
+        "Fill anything missing, upload docs, then submit on the official page."
+      ],
+      "prefill_actions": []
+    }
+  ],
+  "completion": { "type": "user_confirmed_submit" }
+}
+

@@ -1,0 +1,39 @@
+{
+  "claim_id": "simpson-strong-tie-data-breach-9e2b99c6",
+  "mode": "guided_webview",
+  "version": "0.1.0",
+  "status": "draft",
+  "urls": {
+    "landing_url": "https://simpsonstrongtiedatasettlement.com/form/claim",
+    "start_url": "https://simpsonstrongtiedatasettlement.com/form/claim",
+    "portal_url": "https://simpsonstrongtiedatasettlement.com/form/claim"
+  },
+  "allowlist": {
+    "allowed_hosts": ["simpsonstrongtiedatasettlement.com", "www.google.com", "www.gstatic.com", "www.recaptcha.net"]
+  },
+  "requirements": {
+    "required_secrets": ["notice_id", "pin"],
+    "recommended_docs": ["identity_document", "proof_of_payment"]
+  },
+  "steps": [
+    {
+      "id": "login",
+      "label": "Login",
+      "match": { "url_contains": ["/form/claim"] },
+      "instructions": ["Enter Notice ID + PIN.", "Continue on the official page."],
+      "prefill_actions": [
+        { "target": { "byName": "skauth1" }, "value": { "source": "secret", "type": "notice_id" } },
+        { "target": { "byName": "skauth2" }, "value": { "source": "secret", "type": "pin" } }
+      ]
+    },
+    {
+      "id": "claim_form",
+      "label": "Claim Form",
+      "match": { "url_contains": ["simpsonstrongtiedatasettlement.com"] },
+      "instructions": ["Confirm your info, upload docs if asked, then submit."],
+      "prefill_actions": []
+    }
+  ],
+  "completion": { "type": "user_confirmed_submit" }
+}
+

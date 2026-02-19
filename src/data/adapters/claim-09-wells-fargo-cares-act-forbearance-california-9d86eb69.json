@@ -1,0 +1,31 @@
+{
+  "claim_id": "wells-fargo-cares-act-forbearance-california-9d86eb69",
+  "mode": "track_only",
+  "version": "0.1.0",
+  "status": "draft",
+  "urls": {
+    "landing_url": "https://www.caresactlitigation.com/",
+    "start_url": "https://www.caresactlitigation.com/"
+  },
+  "allowlist": {
+    "allowed_hosts": ["www.caresactlitigation.com"]
+  },
+  "requirements": {
+    "required_secrets": [],
+    "recommended_docs": []
+  },
+  "steps": [
+    {
+      "id": "track_info",
+      "label": "Automatic Payments",
+      "match": { "url_contains": ["caresactlitigation.com"] },
+      "instructions": [
+        "This settlement is described as automatic payments for eligible members.",
+        "Use Claimly to track dates and make sure your address/payment info is current."
+      ],
+      "prefill_actions": []
+    }
+  ],
+  "completion": { "type": "user_confirmed_submit" }
+}
+

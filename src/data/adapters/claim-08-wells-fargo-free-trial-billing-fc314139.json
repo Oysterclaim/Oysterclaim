@@ -1,0 +1,48 @@
+{
+  "claim_id": "wells-fargo-free-trial-billing-fc314139",
+  "mode": "guided_webview",
+  "version": "0.1.0",
+  "status": "draft",
+  "urls": {
+    "landing_url": "https://freetrialrecurringbillingsettlement.com/",
+    "start_url": "https://freetrialrecurringbillingsettlement.com/Login",
+    "portal_url": "https://freetrialrecurringbillingsettlement.com/Login",
+    "docs_url": "https://freetrialrecurringbillingsettlement.com/Home/Documents"
+  },
+  "allowlist": {
+    "allowed_hosts": [
+      "freetrialrecurringbillingsettlement.com",
+      "www.google.com",
+      "www.gstatic.com",
+      "www.recaptcha.net"
+    ]
+  },
+  "requirements": {
+    "required_secrets": ["unique_id", "pin"],
+    "recommended_docs": ["proof_of_payment"]
+  },
+  "steps": [
+    {
+      "id": "login",
+      "label": "Login",
+      "match": { "url_contains": ["/Login"] },
+      "instructions": ["Enter Unique ID + PIN.", "Tap Log In on the official page."],
+      "prefill_actions": [
+        { "target": { "byName": "UniqueID" }, "value": { "source": "secret", "type": "unique_id" } },
+        { "target": { "byName": "PIN" }, "value": { "source": "secret", "type": "pin" } }
+      ]
+    },
+    {
+      "id": "claim_flow",
+      "label": "Claim Steps",
+      "match": { "url_contains": ["freetrialrecurringbillingsettlement.com"] },
+      "instructions": [
+        "Confirm your info, attach statements if asked, then submit.",
+        "If you see a CAPTCHA, solve it on the official page."
+      ],
+      "prefill_actions": []
+    }
+  ],
+  "completion": { "type": "user_confirmed_submit" }
+}
+

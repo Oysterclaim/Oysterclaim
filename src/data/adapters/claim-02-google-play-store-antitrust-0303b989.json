@@ -1,0 +1,39 @@
+{
+  "claim_id": "google-play-store-antitrust-0303b989",
+  "mode": "track_only",
+  "version": "0.1.0",
+  "status": "draft",
+  "urls": {
+    "landing_url": "https://googleplaystateagantitrustlitigation.com/",
+    "start_url": "https://googleplaystateagantitrustlitigation.com/"
+  },
+  "allowlist": {
+    "allowed_hosts": [
+      "googleplaystateagantitrustlitigation.com",
+      "www.google.com",
+      "www.gstatic.com",
+      "www.recaptcha.net"
+    ]
+  },
+  "requirements": {
+    "required_secrets": [],
+    "recommended_docs": []
+  },
+  "steps": [
+    {
+      "id": "track_info",
+      "label": "Mostly Automatic",
+      "match": { "url_contains": ["googleplaystateagantitrustlitigation.com"] },
+      "instructions": [
+        "Most payments are automatic (no claim form for most people).",
+        "If you see a contact/update form, you can fill it on the official site."
+      ],
+      "prefill_actions": [
+        { "target": { "byName": "email" }, "value": { "source": "profile", "key": "contact.email" } },
+        { "target": { "byName": "primaryPhone" }, "value": { "source": "profile", "key": "contact.phone_e164" } }
+      ]
+    }
+  ],
+  "completion": { "type": "user_confirmed_submit" }
+}
+
