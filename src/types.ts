@@ -12,7 +12,9 @@ export type ClaimCard = {
   proof_required: boolean;
   official_info_url: string;
   official_claim_url: string;
+  /** Max potential payout in USD (e.g. from settlement notice). null if unknown. */
+  payout_up_to: number | null;
 };
 
-export type QueueStatus = "queued" | "submitted_user" | "paid";
+export type QueueStatus = "queued" | "submitted_user" | "paid" | "fee_paid";
 

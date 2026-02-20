@@ -1,6 +1,10 @@
-import { registerRootComponent } from 'expo';
+// Polyfill Web Crypto so Supabase uses S256 PKCE (avoids "plain" fallback and Google 500s).
+import "react-native-get-random-values";
+import { polyfillWebCrypto } from "expo-standard-web-crypto";
+polyfillWebCrypto();
 
-import App from './App';
+import { registerRootComponent } from "expo";
+import App from "./App";
 
 // registerRootComponent calls AppRegistry.registerComponent('main', () => App);
 // It also ensures that whether you load the app in Expo Go or in a native build,

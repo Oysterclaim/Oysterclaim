@@ -1,11 +1,15 @@
 import { useMemo, useState, useRef, useEffect } from "react";
-import { FlatList, Pressable, SafeAreaView, Text, TextInput, View, Image, Animated, Dimensions, TouchableOpacity } from "react-native";
+import { Alert, FlatList, Pressable, SafeAreaView, Text, TextInput, View, Image, Animated, Dimensions, TouchableOpacity } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { TOP20_CLAIMS } from "../data/top20Claims";
 import type { ClaimCard } from "../types";
 import { colors } from "../theme";
 import type { RootStackParamList } from "../navigation/types";
 import { useQueue } from "../state/QueueContext";
+import { hasPaymentMethod } from "../storage/payment";
+import { PaymentGateModal } from "../components/PaymentGateModal";
+import { ConnectGmailModal } from "../components/ConnectGmailModal";
+import { useGmailConnected } from "../hooks/useGmailConnected";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Claims">;
 
@@ -29,10 +33,18 @@ function modeLabel(mode: ClaimCard["mode_default"]): string {
   return "Track";
 }
 
+function formatUpTo(amount: number | null | undefined): string {
+  if (amount == null) return "";
+  return "Up to $" + amount.toLocaleString();
+}
+
 export function ClaimsScreen({ navigation }: Props) {
   const queue = useQueue();
+  const { connected: gmailConnected, loading: gmailLoading, refetch: refetchGmail } = useGmailConnected();
   const [query, setQuery] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [paymentGateClaimId, setPaymentGateClaimId] = useState<string | null>(null);
+  const [connectGmailModal, setConnectGmailModal] = useState<false | "notification" | "afterCard">(false);
   const drawerWidth = Math.min(320, Math.round(Dimensions.get("window").width * 0.78));
   const drawerAnim = useRef(new Animated.Value(-drawerWidth)).current;
 
@@ -91,8 +103,19 @@ export function ClaimsScreen({ navigation }: Props) {
           <Pressable onPress={() => navigation.navigate("Queue")} style={styles.headerButton}>
             <Text style={styles.headerButtonText}>Queue</Text>
           </Pressable>
-          <Pressable onPress={() => {}} style={styles.bellButton} accessibilityLabel="Notifications">
+          <Pressable
+            onPress={() => {
+              if (!gmailLoading && !gmailConnected) setConnectGmailModal("notification");
+            }}
+            style={styles.bellButton}
+            accessibilityLabel="Notifications"
+          >
             <Image source={require("../../pictures/bell_icon.png")} style={styles.bellImage} />
+            {!gmailLoading && !gmailConnected ? (
+              <View style={styles.bellBadge}>
+                <Text style={styles.bellBadgeText}>1</Text>
+              </View>
+            ) : null}
           </Pressable>
         </View>
       </View>
@@ -170,6 +193,9 @@ export function ClaimsScreen({ navigation }: Props) {
                   <View style={{ flex: 1 }}>
                     <Text style={styles.brand}>{item.brand.toUpperCase()}</Text>
                     <Text style={styles.title}>{item.title}</Text>
+                    {item.payout_up_to != null ? (
+                      <Text style={styles.payoutUpTo}>{formatUpTo(item.payout_up_to)}</Text>
+                    ) : null}
                   </View>
                 </View>
                 <View style={{ marginTop: 12 }}>
@@ -177,6 +203,11 @@ export function ClaimsScreen({ navigation }: Props) {
                     onPress={async () => {
                       if (queued) return;
                       try {
+                        const needsPayment = queue.ids.length >= 1 && !(await hasPaymentMethod());
+                        if (needsPayment) {
+                          setPaymentGateClaimId(item.claim_id);
+                          return;
+                        }
                         await queue.add(item.claim_id);
                       } catch (err) {
                         // ignore errors for now
@@ -203,6 +234,33 @@ export function ClaimsScreen({ navigation }: Props) {
           }}
         />
       </View>
+      <PaymentGateModal
+        visible={paymentGateClaimId != null}
+        claimId={paymentGateClaimId ?? ""}
+        onSuccess={async (claimId) => {
+          try {
+            await queue.add(claimId);
+            setPaymentGateClaimId(null);
+            Alert.alert("Added", "It's in your queue.");
+            if (!gmailConnected) setConnectGmailModal("afterCard");
+          } catch (err) {
+            Alert.alert("Couldn't add", err instanceof Error ? err.message : String(err));
+          }
+        }}
+        onCancel={() => setPaymentGateClaimId(null)}
+      />
+      <ConnectGmailModal
+        visible={connectGmailModal === "notification"}
+        onClose={() => setConnectGmailModal(false)}
+        onSuccess={refetchGmail}
+        variant="notification"
+      />
+      <ConnectGmailModal
+        visible={connectGmailModal === "afterCard"}
+        onClose={() => setConnectGmailModal(false)}
+        onSuccess={refetchGmail}
+        variant="afterCard"
+      />
     </SafeAreaView>
   );
 }
@@ -236,9 +294,11 @@ const styles = {
   },
   headerButtonText: { fontSize: 14, fontWeight: "700" as const, color: colors.primary },
   headerRight: { flexDirection: "row" as const, alignItems: "center" as const },
-  bellButton: { width: 52, height: 52, alignItems: "center" as const, justifyContent: "center" as const, marginLeft: 8, borderRadius: 999, backgroundColor: "transparent" },
+  bellButton: { width: 52, height: 52, alignItems: "center" as const, justifyContent: "center" as const, marginLeft: 8, borderRadius: 999, backgroundColor: "transparent", position: "relative" as const },
   bellIcon: { fontSize: 20, color: "#fff" },
   bellImage: { width: 30, height: 30, resizeMode: "contain" as const },
+  bellBadge: { position: "absolute" as const, top: 4, right: 4, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: colors.danger ?? "#B42318", alignItems: "center" as const, justifyContent: "center" as const, paddingHorizontal: 4 },
+  bellBadgeText: { fontSize: 11, fontWeight: "800" as const, color: "#fff" },
   container: { flex: 1, paddingHorizontal: 18, paddingTop: 14 },
   hero: { backgroundColor: "#fff", borderWidth: 1, borderColor: colors.border, borderRadius: 22, padding: 16, marginBottom: 12 },
   h1: { fontSize: 22, fontWeight: "800" as const, color: colors.primary },
@@ -257,6 +317,7 @@ const styles = {
   card: { backgroundColor: "#fff", borderWidth: 1, borderRadius: 22, padding: 16, marginBottom: 10 },
   brand: { fontSize: 11, fontWeight: "800" as const, letterSpacing: 1.4, color: "rgba(21,63,51,0.55)" },
   title: { marginTop: 6, fontSize: 16, fontWeight: "800" as const, color: colors.primary },
+  payoutUpTo: { marginTop: 4, fontSize: 14, fontWeight: "700" as const, color: colors.secondary },
   row: { flexDirection: "row" as const, flexWrap: "wrap" as const, gap: 8, marginTop: 10 },
   cardRow: { flexDirection: "row" as const, alignItems: "center" as const, gap: 12 },
   cardLogo: { width: 56, height: 56, resizeMode: "contain" as const, marginRight: 8, borderRadius: 8 },

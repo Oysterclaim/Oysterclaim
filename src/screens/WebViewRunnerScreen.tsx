@@ -9,17 +9,20 @@ import { getAdapter } from "../lib/adapters";
 import type { Adapter, Step } from "../lib/adapters/types";
 import { isUrlAllowed } from "../lib/webview/allowlist-enforcer";
 import { detectStep } from "../lib/webview/step-detector";
-import { generatePrefillScript } from "../lib/webview/prefill-injector";
+import { generatePrefillScript, generateCaptureScript } from "../lib/webview/prefill-injector";
 import { readProfile } from "../storage/profile";
-import { getSecret } from "../storage/vault";
+import { getSecret, storeSecret } from "../storage/vault";
+import type { SecretType } from "../storage/vault";
 import type { ProfileData } from "../storage/profile";
 import { AllowlistBlockModal } from "../components/AllowlistBlockModal";
 import { WebViewOverlay } from "../components/WebViewOverlay";
+import { useQueue } from "../state/QueueContext";
 
 type Props = NativeStackScreenProps<RootStackParamList, "WebViewRunner">;
 
 export function WebViewRunnerScreen({ navigation, route }: Props) {
   const { claimId } = route.params;
+  const queue = useQueue();
   const [adapter, setAdapter] = useState<Adapter | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -91,8 +94,8 @@ export function WebViewRunnerScreen({ navigation, route }: Props) {
       { text: "Cancel", style: "cancel" },
       {
         text: "Yes, I submitted",
-        onPress: () => {
-          // TODO: Update queue status in Phase 6
+        onPress: async () => {
+          await queue.setStatus(claimId, "submitted_user");
           navigation.goBack();
         },
       },
@@ -200,13 +203,16 @@ export function WebViewRunnerScreen({ navigation, route }: Props) {
       }
 
       const script = generatePrefillScript(step, profile, secrets);
-      if (!script.trim()) return;
+      const captureScript = generateCaptureScript(step);
+      const fullScript = script + (captureScript ? captureScript : "");
+
+      if (!fullScript.trim()) return;
 
       const inject = () => {
         try {
-          webViewRef.current?.injectJavaScript(script);
+          webViewRef.current?.injectJavaScript(fullScript);
         } catch (e) {
-          console.warn("Prefill inject failed:", e);
+          console.warn("Prefill/capture inject failed:", e);
         }
       };
 
@@ -220,6 +226,45 @@ export function WebViewRunnerScreen({ navigation, route }: Props) {
     },
     [adapter, profile],
   );
+
+  const handleWebViewMessage = useCallback((event: { nativeEvent: { data: string } }) => {
+    try {
+      const data = JSON.parse(event.nativeEvent.data);
+      if (data?.type !== "CLAIMLY_CAPTURE_SECRET" || !data.secretType || !data.value) return;
+
+      const rawType = String(data.secretType).trim();
+      const value = String(data.value).trim();
+      if (!value) return;
+
+      const displayHint =
+        rawType.includes("last") || rawType === "ssn_last4" || rawType === "pin" || rawType === "passcode"
+          ? `•••• ${value.slice(-4)}`
+          : `•••• ${value.slice(-4)}`;
+
+      const mappedType: SecretType =
+        rawType === "claim_id" ||
+        rawType === "pin" ||
+        rawType === "account_number" ||
+        rawType === "ssn_last4" ||
+        rawType === "vin" ||
+        rawType === "vin_last7"
+          ? (rawType as SecretType)
+          : rawType === "unique_id" ||
+              rawType === "class_member_id" ||
+              rawType === "notice_id" ||
+              rawType === "claim_number"
+            ? "claim_id"
+            : rawType === "passcode"
+              ? "pin"
+              : "other";
+
+      storeSecret(mappedType, value, displayHint).catch((err) => {
+        console.warn("Failed to store captured secret:", err);
+      });
+    } catch (_) {
+      // Ignore non-JSON or other messages
+    }
+  }, []);
 
   const handleLoadEnd = useCallback(() => {
     runPrefill(currentStep);
@@ -304,28 +349,31 @@ export function WebViewRunnerScreen({ navigation, route }: Props) {
         cacheEnabled={false}
         incognito={false}
         onLoadEnd={handleLoadEnd}
+        onMessage={handleWebViewMessage}
         onShouldStartLoadWithRequest={handleNavigationRequest}
         onNavigationStateChange={handleNavigationStateChange}
         onError={(syntheticEvent) => {
           const { nativeEvent } = syntheticEvent;
-          console.error("WebView error:", nativeEvent);
-          // Don't show error immediately - might be Cloudflare challenge
-          if (nativeEvent.description && !nativeEvent.description.includes("net::ERR")) {
-            setError(`Failed to load page: ${nativeEvent.description}`);
+          // Don't show full-page error for transient/network or Cloudflare - user can retry or solve in WebView
+          const desc = nativeEvent.description || "";
+          if (desc.includes("net::ERR") || desc.includes("403") || desc.includes("challenge")) {
+            console.warn("WebView load issue (often Cloudflare):", desc);
+            return;
+          }
+          if (desc) {
+            console.error("WebView error:", nativeEvent);
+            setError(`Failed to load page: ${desc}`);
           }
         }}
         onHttpError={(syntheticEvent) => {
           const { nativeEvent } = syntheticEvent;
-          // Log HTTP errors but don't show error UI for 403 (Cloudflare challenges)
-          // Only show errors for 500+ server errors
+          // Never show error UI for 403 (Cloudflare) or 4xx - user can often proceed in WebView
           if (nativeEvent.statusCode >= 500) {
             console.error("WebView HTTP error:", nativeEvent.statusCode);
             setError(`Server error: ${nativeEvent.statusCode}`);
-          } else if (nativeEvent.statusCode === 403) {
-            // 403 is often Cloudflare challenge - log but don't block (user can solve it)
-            console.log("403 detected - likely Cloudflare challenge (user can solve)");
           } else {
-            console.warn("WebView HTTP error:", nativeEvent.statusCode);
+            // 403, 404, etc. - log only, no error screen
+            console.warn("WebView HTTP", nativeEvent.statusCode, "- continuing (e.g. Cloudflare)");
           }
         }}
       />

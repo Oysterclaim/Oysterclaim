@@ -12,6 +12,7 @@ export const TOP20_CLAIMS: ClaimCard[] = [
     proof_required: false,
     official_info_url: "https://subscriptionmembershipsettlement.com/",
     official_claim_url: "https://veritaconnect.com/subscriptionmembershipsettlement",
+    payout_up_to: 51,
   },
   {
     claim_id: "google-play-store-antitrust-0303b989",
@@ -23,6 +24,7 @@ export const TOP20_CLAIMS: ClaimCard[] = [
     proof_required: false,
     official_info_url: "https://googleplaystateagantitrustlitigation.com/",
     official_claim_url: "https://googleplaystateagantitrustlitigation.com/",
+    payout_up_to: 5,
   },
   {
     claim_id: "toyota-camry-hvac-california-e32435ae",
@@ -34,6 +36,7 @@ export const TOP20_CLAIMS: ClaimCard[] = [
     proof_required: true,
     official_info_url: "https://www.toyotacaliforniahvacsettlement.com/en/Home/SubmitClaim",
     official_claim_url: "https://www.toyotacaliforniahvacsettlement.com/en/Claim",
+    payout_up_to: 250,
   },
   {
     claim_id: "toyota-of-north-miami-unwanted-texts-996804c4",
@@ -45,6 +48,7 @@ export const TOP20_CLAIMS: ClaimCard[] = [
     proof_required: false,
     official_info_url: "https://frlautomotivetcpacase.com/",
     official_claim_url: "https://karpielfrlautomotive.claims-administrator.com/",
+    payout_up_to: 500,
   },
   {
     claim_id: "ford-powershift-transmissions-e5c5052b",
@@ -56,6 +60,7 @@ export const TOP20_CLAIMS: ClaimCard[] = [
     proof_required: true,
     official_info_url: "https://fordtransmissionsettlement.com/",
     official_claim_url: "https://kccsecure.com/fordtransmissionsettlement/Claimant/Index",
+    payout_up_to: 2325,
   },
   {
     claim_id: "toyota-airbag-control-units-1f372897",
@@ -68,6 +73,7 @@ export const TOP20_CLAIMS: ClaimCard[] = [
     official_info_url: "https://www.airbagcontrolunitsettlement.com/",
     official_claim_url:
       "https://www.airbagcontrolunitsettlement.com/DynamicForms2/6655/Form/82f55fba-6714-4652-9fff-7d8312ab05d9",
+    payout_up_to: 250,
   },
   {
     claim_id: "wells-fargo-free-trial-billing-fc314139",
@@ -79,6 +85,7 @@ export const TOP20_CLAIMS: ClaimCard[] = [
     proof_required: true,
     official_info_url: "https://freetrialrecurringbillingsettlement.com/",
     official_claim_url: "https://freetrialrecurringbillingsettlement.com/Login",
+    payout_up_to: 150,
   },
   {
     claim_id: "wells-fargo-cares-act-forbearance-california-9d86eb69",
@@ -90,6 +97,7 @@ export const TOP20_CLAIMS: ClaimCard[] = [
     proof_required: false,
     official_info_url: "https://www.caresactlitigation.com/",
     official_claim_url: "https://www.caresactlitigation.com/",
+    payout_up_to: null,
   },
   {
     claim_id: "robinhood-order-flow-8bb59ae1",
@@ -101,6 +109,7 @@ export const TOP20_CLAIMS: ClaimCard[] = [
     proof_required: false,
     official_info_url: "https://www.robinhoodorderflowsettlement.com/",
     official_claim_url: "https://forms.ksacms.com/efiling/fr/eform/robinhoodorderflowsettlement_claimform/new",
+    payout_up_to: 25,
   },
   {
     claim_id: "kaiser-permanente-out-of-network-claims-cdfa1229",
@@ -112,6 +121,7 @@ export const TOP20_CLAIMS: ClaimCard[] = [
     proof_required: true,
     official_info_url: "https://www.outofnetworkhealthclaims.com/",
     official_claim_url: "https://www.outofnetworkhealthclaims.com/submit-claim",
+    payout_up_to: null,
   },
   {
     claim_id: "kaiser-data-privacy-727ecb28",
@@ -123,6 +133,7 @@ export const TOP20_CLAIMS: ClaimCard[] = [
     proof_required: false,
     official_info_url: "https://kaiserprivacysettlement.com/online-claim-form/",
     official_claim_url: "https://kaiserprivacysettlement.com/online-claim-form/",
+    payout_up_to: 40,
   },
   {
     claim_id: "new-york-times-subscriptions-e3eb8652",
@@ -134,6 +145,7 @@ export const TOP20_CLAIMS: ClaimCard[] = [
     proof_required: false,
     official_info_url: "https://newyorkagsettlement.com/",
     official_claim_url: "https://nyagnewyorktimes.claims-administrator.com/",
+    payout_up_to: 140,
   },
   {
     claim_id: "capital-one-credit-reports-06b2bf95",
@@ -145,6 +157,7 @@ export const TOP20_CLAIMS: ClaimCard[] = [
     proof_required: false,
     official_info_url: "https://www.creditreportingsettlement.com/",
     official_claim_url: "https://www.creditreportingsettlement.com/",
+    payout_up_to: 125,
   },
   {
     claim_id: "simpson-strong-tie-data-breach-9e2b99c6",
@@ -156,6 +169,7 @@ export const TOP20_CLAIMS: ClaimCard[] = [
     proof_required: true,
     official_info_url: "https://simpsonstrongtiedatasettlement.com/form/claim",
     official_claim_url: "https://simpsonstrongtiedatasettlement.com/form/claim",
+    payout_up_to: 100,
   },
   {
     claim_id: "the-lampo-group-unwanted-texts-81affb2f",
@@ -167,6 +181,7 @@ export const TOP20_CLAIMS: ClaimCard[] = [
     proof_required: false,
     official_info_url: "https://lampotcpasettlement.com/form/claim",
     official_claim_url: "https://lampotcpasettlement.com/form/claim",
+    payout_up_to: 500,
   },
   {
     claim_id: "first-commonwealth-federal-credit-union-data-breach-c76c3afd",
@@ -178,6 +193,7 @@ export const TOP20_CLAIMS: ClaimCard[] = [
     proof_required: true,
     official_info_url: "https://fcfcusettlement.com/",
     official_claim_url: "https://forms.ksacms.com/efiling/fr/eform/fcfcusettlement_claimform/new",
+    payout_up_to: 100,
   },
   {
     claim_id: "word-and-brown-insurance-administrators-data-breach-2b1778ec",
@@ -189,6 +205,7 @@ export const TOP20_CLAIMS: ClaimCard[] = [
     proof_required: true,
     official_info_url: "https://www.wbiasettlement.com/",
     official_claim_url: "https://www.wbiasettlement.com/Login",
+    payout_up_to: 100,
   },
   {
     claim_id: "university-of-southern-california-covid-tuition-ef9b1c49",
@@ -200,6 +217,7 @@ export const TOP20_CLAIMS: ClaimCard[] = [
     proof_required: false,
     official_info_url: "https://uscremotelearninglawsuit.com/",
     official_claim_url: "https://uscremotelearninglawsuit.com/",
+    payout_up_to: null,
   },
   {
     claim_id: "zoa-energy-preservatives-8960d047",
@@ -211,6 +229,7 @@ export const TOP20_CLAIMS: ClaimCard[] = [
     proof_required: false,
     official_info_url: "https://zoasettlement.com/",
     official_claim_url: "https://forms.ksacms.com/efiling/fr/singlepage/gershzon_v_zoa/new",
+    payout_up_to: 75,
   },
 ];
 

@@ -5,7 +5,7 @@
   "status": "draft",
   "urls": {
     "landing_url": "https://www.toyotacaliforniahvacsettlement.com/en/Home/SubmitClaim",
-    "start_url": "https://www.toyotacaliforniahvacsettlement.com/en/Home/SubmitClaim",
+    "start_url": "https://www.toyotacaliforniahvacsettlement.com/en/Claim",
     "claim_form_url": "https://www.toyotacaliforniahvacsettlement.com/en/Claim",
     "vin_lookup_url": "https://www.toyotacaliforniahvacsettlement.com/en/CheckVIN"
   },

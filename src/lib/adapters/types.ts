@@ -43,12 +43,17 @@ export type Step = {
   doc_prompts?: DocPrompt[];
 };
 
+export type PrefillTarget = {
+  byName?: string;
+  byId?: string;
+  bySelector?: string;
+};
+
 export type PrefillAction = {
-  target: {
-    byName?: string;
-    byId?: string;
-    bySelector?: string;
-  };
+  /** Single target (legacy). Use targets for multiple fallbacks. */
+  target?: PrefillTarget;
+  /** Multiple targets tried in order; first match wins. Use for cross-site field names. */
+  targets?: PrefillTarget[];
   value: {
     source: "profile" | "secret" | "constant";
     key?: string; // for profile: "identity.first_name", for secret: "claim_id"

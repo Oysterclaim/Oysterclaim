@@ -5,8 +5,8 @@
   "status": "draft",
   "urls": {
     "landing_url": "https://zoasettlement.com/",
-    "start_url": "https://forms.ksacms.com/efiling/fr/singlepage/gershzon_v_zoa/new",
-    "portal_url": "https://forms.ksacms.com/efiling/fr/singlepage/gershzon_v_zoa/new",
+    "start_url": "https://forms.ksacms.com/efiling/fr/eform/gershzon_v_zoa_claimform/new",
+    "portal_url": "https://forms.ksacms.com/efiling/fr/eform/gershzon_v_zoa_claimform/new",
     "claim_form_url": "https://forms.ksacms.com/efiling/fr/eform/gershzon_v_zoa_claimform/new",
     "docs_url": "https://zoasettlement.com/"
   },

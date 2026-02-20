@@ -1,4 +1,4 @@
-import type { Adapter, Step, PrefillAction } from "./types";
+import type { Adapter, Step, PrefillAction, PrefillTarget } from "./types";
 
 export class AdapterValidationError extends Error {
   constructor(message: string) {
@@ -136,13 +136,13 @@ function validatePrefillAction(action: unknown): asserts action is PrefillAction
 
   const a = action as Partial<PrefillAction>;
 
-  if (!a.target || typeof a.target !== "object" || Array.isArray(a.target)) {
-    throw new AdapterValidationError("PrefillAction must have a 'target' object");
-  }
-
-  const hasTarget = !!(a.target.byName || a.target.byId || a.target.bySelector);
-  if (!hasTarget) {
-    throw new AdapterValidationError("PrefillAction 'target' must have at least one of: byName, byId, or bySelector");
+  const hasTarget = a.target && typeof a.target === "object" && !Array.isArray(a.target) &&
+    !!(a.target.byName || a.target.byId || a.target.bySelector);
+  const hasTargets = Array.isArray(a.targets) && a.targets.length > 0 &&
+    a.targets.every((t: unknown) => t && typeof t === "object" && !Array.isArray(t) &&
+      !!((t as PrefillTarget).byName || (t as PrefillTarget).byId || (t as PrefillTarget).bySelector));
+  if (!hasTarget && !hasTargets) {
+    throw new AdapterValidationError("PrefillAction must have 'target' or non-empty 'targets' with byName, byId, or bySelector");
   }
 
   if (!a.value || typeof a.value !== "object" || Array.isArray(a.value)) {

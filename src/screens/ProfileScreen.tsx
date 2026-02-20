@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
-import { Alert, Pressable, SafeAreaView, ScrollView, Text, TextInput, View } from "react-native";
+import { Alert, Linking, Pressable, SafeAreaView, ScrollView, Text, TextInput, View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/types";
+import { useAuth } from "../contexts/AuthContext";
 import { colors } from "../theme";
 import { readProfile, writeProfile, type ProfileData } from "../storage/profile";
 import { listVaultItems, deleteSecret, type VaultItem, type SecretType } from "../storage/vault";
+import { setOnboardingCompleted, resetOnboarding } from "../storage/onboarding";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Profile">;
 
@@ -22,6 +24,7 @@ function formatSecretType(type: SecretType): string {
 }
 
 export function ProfileScreen({ navigation }: Props) {
+  const { signOut } = useAuth();
   const [profile, setProfile] = useState<ProfileData>({
     firstName: "",
     lastName: "",
@@ -238,6 +241,52 @@ export function ProfileScreen({ navigation }: Props) {
             ))
           )}
         </View>
+
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Legal</Text>
+          <Text style={styles.sectionSubtitle}>Privacy and terms</Text>
+          <Pressable
+            onPress={() => Linking.openURL("https://main.claimly-app.pages.dev/privacy")}
+            style={styles.legalLink}
+          >
+            <Text style={styles.legalLinkText}>Privacy Policy</Text>
+            <Text style={styles.legalLinkArrow}>→</Text>
+          </Pressable>
+        </View>
+
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Developer</Text>
+          <Text style={styles.sectionSubtitle}>Temporary options for testing. Remove before release.</Text>
+          <Pressable
+            onPress={async () => {
+              await setOnboardingCompleted();
+              Alert.alert("Done", "You're marked onboarded. Restart the app to skip onboarding.");
+            }}
+            style={styles.devButton}
+          >
+            <Text style={styles.devButtonText}>Mark me onboarded</Text>
+          </Pressable>
+          <Pressable
+            onPress={async () => {
+              await resetOnboarding();
+              Alert.alert("Done", "Onboarding reset. Restart the app to see onboarding again.");
+            }}
+            style={styles.devButton}
+          >
+            <Text style={styles.devButtonText}>Reset onboarding</Text>
+          </Pressable>
+          <Pressable
+            onPress={() => {
+              Alert.alert("Sign out?", "You'll need to sign in or sign up again.", [
+                { text: "Cancel", style: "cancel" },
+                { text: "Sign out", style: "destructive", onPress: () => void signOut() },
+              ]);
+            }}
+            style={[styles.devButton, styles.devButtonDanger]}
+          >
+            <Text style={styles.devButtonText}>Sign out (temporary)</Text>
+          </Pressable>
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -318,4 +367,26 @@ const styles = {
     backgroundColor: colors.dangerBg,
   },
   deleteButtonText: { fontSize: 13, fontWeight: "700" as const, color: colors.danger },
+  legalLink: {
+    flexDirection: "row" as const,
+    alignItems: "center" as const,
+    justifyContent: "space-between" as const,
+    backgroundColor: "#fff",
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 12,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+  },
+  legalLinkText: { fontSize: 15, fontWeight: "700" as const, color: colors.primary },
+  legalLinkArrow: { fontSize: 16, color: colors.textMuted },
+  devButton: {
+    marginBottom: 10,
+    backgroundColor: colors.border,
+    borderRadius: 12,
+    paddingVertical: 12,
+    alignItems: "center" as const,
+  },
+  devButtonDanger: { backgroundColor: colors.dangerBg, borderWidth: 1, borderColor: "rgba(180,35,24,0.25)" },
+  devButtonText: { fontSize: 14, fontWeight: "700" as const, color: colors.primary },
 };

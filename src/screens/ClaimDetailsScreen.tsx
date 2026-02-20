@@ -1,14 +1,22 @@
+import { useState } from "react";
 import { Alert, Linking, Pressable, SafeAreaView, ScrollView, Text, View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/types";
 import { colors } from "../theme";
 import { useQueue } from "../state/QueueContext";
+import { hasPaymentMethod } from "../storage/payment";
+import { PaymentGateModal } from "../components/PaymentGateModal";
+import { ConnectGmailModal } from "../components/ConnectGmailModal";
+import { useGmailConnected } from "../hooks/useGmailConnected";
 
 type Props = NativeStackScreenProps<RootStackParamList, "ClaimDetails">;
 
 export function ClaimDetailsScreen({ navigation, route }: Props) {
   const { claim } = route.params;
   const queue = useQueue();
+  const { connected: gmailConnected } = useGmailConnected();
+  const [showPaymentGate, setShowPaymentGate] = useState(false);
+  const [showConnectGmailAfterCard, setShowConnectGmailAfterCard] = useState(false);
 
   const closed = claim.status === "closed";
   const queued = queue.isQueued(claim.claim_id);
@@ -16,6 +24,11 @@ export function ClaimDetailsScreen({ navigation, route }: Props) {
   const add = async () => {
     if (closed) return;
     try {
+      const needsPayment = queue.ids.length >= 1 && !(await hasPaymentMethod());
+      if (needsPayment) {
+        setShowPaymentGate(true);
+        return;
+      }
       await queue.add(claim.claim_id);
       Alert.alert("Added", "It’s in your queue.");
     } catch (err) {
@@ -23,11 +36,26 @@ export function ClaimDetailsScreen({ navigation, route }: Props) {
     }
   };
 
+  const onPaymentGateSuccess = async (claimId: string) => {
+    try {
+      await queue.add(claimId);
+      setShowPaymentGate(false);
+      Alert.alert("Added", "It's in your queue.");
+      if (!gmailConnected) setShowConnectGmailAfterCard(true);
+    } catch (err) {
+      Alert.alert("Couldn't add", err instanceof Error ? err.message : String(err));
+    }
+  };
+
+  const payoutLabel =
+    claim.payout_up_to != null ? `Up to $${claim.payout_up_to.toLocaleString()}` : null;
+
   return (
     <SafeAreaView style={styles.safe}>
       <ScrollView contentContainerStyle={styles.container}>
         <Text style={styles.brand}>{claim.brand.toUpperCase()}</Text>
         <Text style={styles.title}>{claim.title}</Text>
+        {payoutLabel ? <Text style={styles.payoutUpTo}>{payoutLabel}</Text> : null}
 
         <View style={styles.block}>
           <Text style={styles.blockTitle}>How it works</Text>
@@ -73,6 +101,17 @@ export function ClaimDetailsScreen({ navigation, route }: Props) {
           <Text style={styles.linkButtonText}>View queue</Text>
         </Pressable>
       </ScrollView>
+      <PaymentGateModal
+        visible={showPaymentGate}
+        claimId={claim.claim_id}
+        onSuccess={onPaymentGateSuccess}
+        onCancel={() => setShowPaymentGate(false)}
+      />
+      <ConnectGmailModal
+        visible={showConnectGmailAfterCard}
+        onClose={() => setShowConnectGmailAfterCard(false)}
+        variant="afterCard"
+      />
     </SafeAreaView>
   );
 }
@@ -82,6 +121,7 @@ const styles = {
   container: { padding: 18, paddingBottom: 32 },
   brand: { fontSize: 11, fontWeight: "800" as const, letterSpacing: 1.5, color: "rgba(21,63,51,0.55)" },
   title: { marginTop: 6, fontSize: 22, fontWeight: "900" as const, color: colors.primary },
+  payoutUpTo: { marginTop: 8, fontSize: 16, fontWeight: "800" as const, color: colors.secondary },
   block: { marginTop: 12, backgroundColor: "#fff", borderWidth: 1, borderColor: colors.border, borderRadius: 18, padding: 14 },
   blockTitle: { fontSize: 13, fontWeight: "800" as const, color: colors.primary },
   blockBody: { marginTop: 6, fontSize: 14, lineHeight: 20, color: colors.textMuted },
