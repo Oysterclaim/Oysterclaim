@@ -21,7 +21,7 @@
       "match": { "url_contains": ["caresactlitigation.com"] },
       "instructions": [
         "This settlement is described as automatic payments for eligible members.",
-        "Use Claimly to track dates and make sure your address/payment info is current."
+        "Use Oyster to track dates and make sure your address/payment info is current."
       ],
       "prefill_actions": []
     }

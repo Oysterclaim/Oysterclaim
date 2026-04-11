@@ -1,0 +1,49 @@
+{
+  "claim_id": "hyundai-kia-airbag-control-unit",
+  "mode": "guided_webview",
+  "version": "0.1.0",
+  "status": "draft",
+  "urls": {
+    "landing_url": "https://www.acusettlement.com/hyundaikia",
+    "start_url": "https://www.acusettlement.com/hyundaikia",
+    "claim_form_url": "https://www.acusettlement.com/hyundaikia"
+  },
+  "allowlist": {
+    "allowed_hosts": [
+      "www.acusettlement.com",
+      "hyundaikia.acusettlement.com",
+      "www.hyundaitheftsettlement.com"
+    ]
+  },
+  "requirements": {
+    "required_secrets": [],
+    "recommended_docs": [
+      "repair_order",
+      "invoice",
+      "proof_of_purchase"
+    ]
+  },
+  "steps": [
+    {
+      "id": "entry",
+      "label": "Entry / Claim Type",
+      "match": {
+        "url_contains": [
+          "acusettlement.com/hyundaikia"
+        ]
+      },
+      "instructions": [
+        "Use the official Hyundai/Kia settlement portal to choose the matching benefit claim path.",
+        "Complete claimant and vehicle details, then submit on the official page."
+      ],
+      "prefill_actions": []
+    }
+  ],
+  "completion": {
+    "type": "user_confirmed_submit"
+  },
+  "field_inventory": {
+    "updated_at": "2026-03-03T00:23:35.348Z",
+    "fields": []
+  }
+}

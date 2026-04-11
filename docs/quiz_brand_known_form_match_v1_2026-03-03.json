@@ -1,0 +1,485 @@
+{
+  "generated_at_utc": "2026-03-04T03:11:03.996Z",
+  "totals": {
+    "quiz_brand_count": 32,
+    "matched_brand_count": 10,
+    "unmatched_brand_count": 22
+  },
+  "matched": [
+    {
+      "brand_key": "amazon",
+      "aliases": [
+        "amazon"
+      ],
+      "known_forms": [
+        {
+          "claim_id": "amazon-prime-d31838ae",
+          "brand": "Amazon",
+          "title": "Amazon Prime Subscription Membership Settlement",
+          "mode_default": "guided_webview",
+          "status": "open",
+          "deadline_date": "2026-07-27",
+          "official_claim_url": "https://veritaconnect.com/subscriptionmembershipsettlement",
+          "official_info_url": "https://subscriptionmembershipsettlement.com/",
+          "source": "src/data/top20Claims.ts"
+        },
+        {
+          "claim_id": "amazon-prime-ftc",
+          "brand": "Amazon Prime",
+          "title": "Amazon Prime Subscription Cancellation Refund Settlement",
+          "mode_default": "guided_webview",
+          "status": "open",
+          "deadline_date": null,
+          "official_claim_url": "https://subscriptionmembershipsettlement.com/",
+          "official_info_url": "https://subscriptionmembershipsettlement.com/",
+          "source": "docs/onboarding_quiz_claim_form_coverage_v1_2026-03-03.json"
+        }
+      ]
+    },
+    {
+      "brand_key": "doordash",
+      "aliases": [
+        "doordash",
+        "door dash"
+      ],
+      "known_forms": [
+        {
+          "claim_id": "doordash-california-driver-restitution-3f4c2c91",
+          "brand": "DoorDash",
+          "title": "California DoorDash Driver Restitution",
+          "mode_default": "guided_webview",
+          "status": "open",
+          "deadline_date": "2026-03-18",
+          "official_claim_url": "https://doordashrestitutioneligibledrivers.com/form/claim/",
+          "official_info_url": "https://doordashrestitutioneligibledrivers.com/",
+          "source": "src/data/top20Claims.ts"
+        }
+      ]
+    },
+    {
+      "brand_key": "capital_one",
+      "aliases": [
+        "capital one"
+      ],
+      "known_forms": [
+        {
+          "claim_id": "capital-one-credit-reports-06b2bf95",
+          "brand": "Capital One",
+          "title": "Capital One Credit Reporting Settlement",
+          "mode_default": "track_only",
+          "status": "open",
+          "deadline_date": null,
+          "official_claim_url": "https://www.creditreportingsettlement.com/",
+          "official_info_url": "https://www.creditreportingsettlement.com/",
+          "source": "src/data/top20Claims.ts"
+        }
+      ]
+    },
+    {
+      "brand_key": "amex",
+      "aliases": [
+        "amex",
+        "american express"
+      ],
+      "known_forms": [
+        {
+          "claim_id": "visa-mastercard-discover-amex-antitrust-illinois-4b7d2f19",
+          "brand": "Visa / Mastercard / Discover",
+          "title": "Amex Antitrust Settlement (Illinois Non-Rewards Card Members)",
+          "mode_default": "track_only",
+          "status": "open",
+          "deadline_date": "2026-05-19",
+          "official_claim_url": "https://www.claimform.amexantitrust.com/",
+          "official_info_url": "https://amexantitrust.com/",
+          "source": "src/data/top20Claims.ts"
+        }
+      ]
+    },
+    {
+      "brand_key": "wells_fargo",
+      "aliases": [
+        "wells fargo"
+      ],
+      "known_forms": [
+        {
+          "claim_id": "wells-fargo-free-trial-billing-fc314139",
+          "brand": "Wells Fargo",
+          "title": "Wells Fargo Free Trial / Recurring Billing Settlement",
+          "mode_default": "guided_webview",
+          "status": "open",
+          "deadline_date": "2026-03-04",
+          "official_claim_url": "https://freetrialrecurringbillingsettlement.com/Login",
+          "official_info_url": "https://freetrialrecurringbillingsettlement.com/",
+          "source": "src/data/top20Claims.ts"
+        },
+        {
+          "claim_id": "wells-fargo-cares-act-forbearance-california-9d86eb69",
+          "brand": "Wells Fargo",
+          "title": "Wells Fargo CARES Act Forbearance (California)",
+          "mode_default": "track_only",
+          "status": "open",
+          "deadline_date": null,
+          "official_claim_url": "https://www.caresactlitigation.com/",
+          "official_info_url": "https://www.caresactlitigation.com/",
+          "source": "docs/onboarding_quiz_claim_form_coverage_v1_2026-03-03.json"
+        }
+      ]
+    },
+    {
+      "brand_key": "discover",
+      "aliases": [
+        "discover"
+      ],
+      "known_forms": [
+        {
+          "claim_id": "visa-mastercard-discover-amex-antitrust-illinois-4b7d2f19",
+          "brand": "Visa / Mastercard / Discover",
+          "title": "Amex Antitrust Settlement (Illinois Non-Rewards Card Members)",
+          "mode_default": "track_only",
+          "status": "open",
+          "deadline_date": "2026-05-19",
+          "official_claim_url": "https://www.claimform.amexantitrust.com/",
+          "official_info_url": "https://amexantitrust.com/",
+          "source": "src/data/top20Claims.ts"
+        }
+      ]
+    },
+    {
+      "brand_key": "facebook",
+      "aliases": [
+        "facebook",
+        "meta"
+      ],
+      "known_forms": [
+        {
+          "claim_id": "facebook-user-privacy-settlement-2023-c0f9a8e1",
+          "brand": "Facebook",
+          "title": "Facebook User Privacy Settlement (Track)",
+          "mode_default": "track_only",
+          "status": "open",
+          "deadline_date": null,
+          "official_claim_url": "https://www.facebookuserprivacysettlement.com/",
+          "official_info_url": "https://www.facebookuserprivacysettlement.com/",
+          "source": "src/data/top20Claims.ts"
+        }
+      ]
+    },
+    {
+      "brand_key": "instagram",
+      "aliases": [
+        "instagram",
+        "meta",
+        "facebook"
+      ],
+      "known_forms": [
+        {
+          "claim_id": "facebook-user-privacy-settlement-2023-c0f9a8e1",
+          "brand": "Facebook",
+          "title": "Facebook User Privacy Settlement (Track)",
+          "mode_default": "track_only",
+          "status": "open",
+          "deadline_date": null,
+          "official_claim_url": "https://www.facebookuserprivacysettlement.com/",
+          "official_info_url": "https://www.facebookuserprivacysettlement.com/",
+          "source": "src/data/top20Claims.ts"
+        }
+      ]
+    },
+    {
+      "brand_key": "google",
+      "aliases": [
+        "google",
+        "alphabet",
+        "google play"
+      ],
+      "known_forms": [
+        {
+          "claim_id": "google-play-store-antitrust-0303b989",
+          "brand": "Google Play",
+          "title": "Google Play Store Antitrust Litigation",
+          "mode_default": "track_only",
+          "status": "open",
+          "deadline_date": null,
+          "official_claim_url": "https://googleplaystateagantitrustlitigation.com/",
+          "official_info_url": "https://googleplaystateagantitrustlitigation.com/",
+          "source": "src/data/top20Claims.ts"
+        }
+      ]
+    },
+    {
+      "brand_key": "siriusxm",
+      "aliases": [
+        "siriusxm",
+        "sirius xm"
+      ],
+      "known_forms": [
+        {
+          "claim_id": "siriusxm-tcpa-telemarketing-6ed7b7b9",
+          "brand": "SiriusXM",
+          "title": "SiriusXM TCPA Telemarketing Settlement",
+          "mode_default": "guided_webview",
+          "status": "open",
+          "deadline_date": "2026-03-21",
+          "official_claim_url": "https://www.sxmtcpasettlement.com/submit-claim",
+          "official_info_url": "https://www.sxmtcpasettlement.com/",
+          "source": "src/data/top20Claims.ts"
+        }
+      ]
+    }
+  ],
+  "unmatched": [
+    {
+      "brand_key": "walmart",
+      "aliases": [
+        "walmart"
+      ],
+      "query_hint": "walmart class action settlement claim form",
+      "status": "pending_research",
+      "official_claim_url": null,
+      "official_info_url": null,
+      "notes": "No known claim form in current verified local + seeded inventory."
+    },
+    {
+      "brand_key": "target",
+      "aliases": [
+        "target"
+      ],
+      "query_hint": "target class action settlement claim form",
+      "status": "pending_research",
+      "official_claim_url": null,
+      "official_info_url": null,
+      "notes": "No known claim form in current verified local + seeded inventory."
+    },
+    {
+      "brand_key": "costco",
+      "aliases": [
+        "costco"
+      ],
+      "query_hint": "costco class action settlement claim form",
+      "status": "pending_research",
+      "official_claim_url": null,
+      "official_info_url": null,
+      "notes": "No known claim form in current verified local + seeded inventory."
+    },
+    {
+      "brand_key": "starbucks",
+      "aliases": [
+        "starbucks"
+      ],
+      "query_hint": "starbucks class action settlement claim form",
+      "status": "pending_research",
+      "official_claim_url": null,
+      "official_info_url": null,
+      "notes": "No known claim form in current verified local + seeded inventory."
+    },
+    {
+      "brand_key": "uber",
+      "aliases": [
+        "uber"
+      ],
+      "query_hint": "uber class action settlement claim form",
+      "status": "pending_research",
+      "official_claim_url": null,
+      "official_info_url": null,
+      "notes": "No known claim form in current verified local + seeded inventory."
+    },
+    {
+      "brand_key": "kroger",
+      "aliases": [
+        "kroger"
+      ],
+      "query_hint": "kroger class action settlement claim form",
+      "status": "pending_research",
+      "official_claim_url": null,
+      "official_info_url": null,
+      "notes": "No known claim form in current verified local + seeded inventory."
+    },
+    {
+      "brand_key": "chase",
+      "aliases": [
+        "chase",
+        "jp morgan"
+      ],
+      "query_hint": "chase class action settlement claim form",
+      "status": "pending_research",
+      "official_claim_url": null,
+      "official_info_url": null,
+      "notes": "No known claim form in current verified local + seeded inventory."
+    },
+    {
+      "brand_key": "citi",
+      "aliases": [
+        "citi",
+        "citibank"
+      ],
+      "query_hint": "citi class action settlement claim form",
+      "status": "pending_research",
+      "official_claim_url": null,
+      "official_info_url": null,
+      "notes": "No known claim form in current verified local + seeded inventory."
+    },
+    {
+      "brand_key": "boa",
+      "aliases": [
+        "bank of america",
+        "boa"
+      ],
+      "query_hint": "bank of america class action settlement claim form",
+      "status": "pending_research",
+      "official_claim_url": null,
+      "official_info_url": null,
+      "notes": "No known claim form in current verified local + seeded inventory."
+    },
+    {
+      "brand_key": "paypal",
+      "aliases": [
+        "paypal",
+        "pay pal"
+      ],
+      "query_hint": "paypal class action settlement claim form",
+      "status": "pending_research",
+      "official_claim_url": null,
+      "official_info_url": null,
+      "notes": "No known claim form in current verified local + seeded inventory."
+    },
+    {
+      "brand_key": "att",
+      "aliases": [
+        "at&t",
+        "att"
+      ],
+      "query_hint": "at&t class action settlement claim form",
+      "status": "pending_research",
+      "official_claim_url": null,
+      "official_info_url": null,
+      "notes": "No known claim form in current verified local + seeded inventory."
+    },
+    {
+      "brand_key": "verizon",
+      "aliases": [
+        "verizon"
+      ],
+      "query_hint": "verizon class action settlement claim form",
+      "status": "pending_research",
+      "official_claim_url": null,
+      "official_info_url": null,
+      "notes": "No known claim form in current verified local + seeded inventory."
+    },
+    {
+      "brand_key": "tmobile",
+      "aliases": [
+        "t-mobile",
+        "tmobile"
+      ],
+      "query_hint": "t-mobile class action settlement claim form",
+      "status": "pending_research",
+      "official_claim_url": null,
+      "official_info_url": null,
+      "notes": "No known claim form in current verified local + seeded inventory."
+    },
+    {
+      "brand_key": "comcast",
+      "aliases": [
+        "comcast",
+        "xfinity"
+      ],
+      "query_hint": "comcast class action settlement claim form",
+      "status": "pending_research",
+      "official_claim_url": null,
+      "official_info_url": null,
+      "notes": "No known claim form in current verified local + seeded inventory."
+    },
+    {
+      "brand_key": "spectrum",
+      "aliases": [
+        "spectrum",
+        "charter"
+      ],
+      "query_hint": "spectrum class action settlement claim form",
+      "status": "pending_research",
+      "official_claim_url": null,
+      "official_info_url": null,
+      "notes": "No known claim form in current verified local + seeded inventory."
+    },
+    {
+      "brand_key": "cox",
+      "aliases": [
+        "cox"
+      ],
+      "query_hint": "cox class action settlement claim form",
+      "status": "pending_research",
+      "official_claim_url": null,
+      "official_info_url": null,
+      "notes": "No known claim form in current verified local + seeded inventory."
+    },
+    {
+      "brand_key": "optimum",
+      "aliases": [
+        "optimum",
+        "altice"
+      ],
+      "query_hint": "optimum class action settlement claim form",
+      "status": "pending_research",
+      "official_claim_url": null,
+      "official_info_url": null,
+      "notes": "No known claim form in current verified local + seeded inventory."
+    },
+    {
+      "brand_key": "centurylink",
+      "aliases": [
+        "centurylink",
+        "lumen"
+      ],
+      "query_hint": "centurylink class action settlement claim form",
+      "status": "pending_research",
+      "official_claim_url": null,
+      "official_info_url": null,
+      "notes": "No known claim form in current verified local + seeded inventory."
+    },
+    {
+      "brand_key": "apple",
+      "aliases": [
+        "apple"
+      ],
+      "query_hint": "apple class action settlement claim form",
+      "status": "pending_research",
+      "official_claim_url": null,
+      "official_info_url": null,
+      "notes": "No known claim form in current verified local + seeded inventory."
+    },
+    {
+      "brand_key": "ticketmaster",
+      "aliases": [
+        "ticketmaster",
+        "live nation"
+      ],
+      "query_hint": "ticketmaster class action settlement claim form",
+      "status": "pending_research",
+      "official_claim_url": null,
+      "official_info_url": null,
+      "notes": "No known claim form in current verified local + seeded inventory."
+    },
+    {
+      "brand_key": "netflix",
+      "aliases": [
+        "netflix"
+      ],
+      "query_hint": "netflix class action settlement claim form",
+      "status": "pending_research",
+      "official_claim_url": null,
+      "official_info_url": null,
+      "notes": "No known claim form in current verified local + seeded inventory."
+    },
+    {
+      "brand_key": "spotify",
+      "aliases": [
+        "spotify"
+      ],
+      "query_hint": "spotify class action settlement claim form",
+      "status": "pending_research",
+      "official_claim_url": null,
+      "official_info_url": null,
+      "notes": "No known claim form in current verified local + seeded inventory."
+    }
+  ]
+}

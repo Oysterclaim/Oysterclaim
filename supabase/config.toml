@@ -22,3 +22,43 @@ enabled = true
 # Allow token exchange without user JWT (user isn't signed in yet; PKCE secures the request)
 [functions.exchange-google-token]
 verify_jwt = false
+
+# Payment endpoints still validate user tokens inside function code via getUserId(req),
+# but we disable gateway JWT verification to avoid false "Invalid JWT" rejects.
+[functions.verify-card]
+verify_jwt = false
+
+[functions.charge-fee]
+verify_jwt = false
+
+[functions.gmail-sync-user]
+verify_jwt = false
+
+[functions.gmail-sync-batch]
+verify_jwt = false
+
+# Metrics endpoint enforces auth/admin checks inside function + SQL RPC gate.
+[functions.ops-metrics-snapshot]
+verify_jwt = false
+
+[functions.ops-metrics-snapshot-v2]
+verify_jwt = false
+
+[functions.ops-metrics-alerts]
+verify_jwt = false
+
+[functions.unclaimed-property-scan]
+verify_jwt = false
+
+# Supports both user JWT calls (app onboarding/profile) and internal secret calls.
+[functions.hibp-breach-scan]
+verify_jwt = false
+
+[functions.android-notification-signal]
+verify_jwt = false
+
+[functions.new-settlement-notifications]
+verify_jwt = false
+
+[functions.ingest-court-events]
+verify_jwt = false

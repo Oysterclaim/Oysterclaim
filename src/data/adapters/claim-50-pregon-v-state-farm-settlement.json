@@ -1,0 +1,41 @@
+{
+  "claim_id": "pregon-v-state-farm-settlement",
+  "mode": "guided_webview",
+  "version": "0.1.0",
+  "status": "draft",
+  "urls": {
+    "landing_url": "https://www.pregon-v-statefarm.com/",
+    "start_url": "https://www.pregon-v-statefarm.com/claim",
+    "claim_form_url": "https://www.pregon-v-statefarm.com/claim",
+    "docs_url": "https://www.pregon-v-statefarm.com/documents"
+  },
+  "allowlist": {
+    "allowed_hosts": [
+      "www.pregon-v-statefarm.com",
+      "pregon-v-statefarm.com"
+    ]
+  },
+  "requirements": {
+    "required_secrets": [],
+    "recommended_docs": []
+  },
+  "steps": [
+    {
+      "id": "entry",
+      "label": "Official Pregon v. State Farm Claim Upload",
+      "match": {
+        "url_contains": [
+          "pregon-v-statefarm.com"
+        ]
+      },
+      "instructions": [
+        "Use the official claim upload page to submit a signed claim form before the deadline.",
+        "If you prefer not to upload online, download the claim form from the official documents page and mail it to the settlement administrator."
+      ],
+      "prefill_actions": []
+    }
+  ],
+  "completion": {
+    "type": "user_confirmed_submit"
+  }
+}

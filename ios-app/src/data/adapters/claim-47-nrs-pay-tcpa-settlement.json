@@ -1,0 +1,40 @@
+{
+  "claim_id": "nrs-pay-tcpa-settlement",
+  "mode": "guided_webview",
+  "version": "0.1.0",
+  "status": "draft",
+  "urls": {
+    "landing_url": "https://nrstcpasettlement.com/",
+    "start_url": "https://nrstcpasettlement.com/Login",
+    "claim_form_url": "https://nrstcpasettlement.com/Login"
+  },
+  "allowlist": {
+    "allowed_hosts": [
+      "nrstcpasettlement.com",
+      "www.nrstcpasettlement.com"
+    ]
+  },
+  "requirements": {
+    "required_secrets": [],
+    "recommended_docs": []
+  },
+  "steps": [
+    {
+      "id": "entry",
+      "label": "Official NRS Pay TCPA Claim Form",
+      "match": {
+        "url_contains": [
+          "nrstcpasettlement.com"
+        ]
+      },
+      "instructions": [
+        "Use the official NRS Pay TCPA settlement site to start the online claim path.",
+        "If the login flow asks for notice details you do not have, check the official FAQ or notice for alternate submission instructions."
+      ],
+      "prefill_actions": []
+    }
+  ],
+  "completion": {
+    "type": "user_confirmed_submit"
+  }
+}

@@ -1,7 +1,7 @@
 {
   "claim_id": "amazon-prime-d31838ae",
   "mode": "guided_webview",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "status": "draft",
   "urls": {
     "landing_url": "https://subscriptionmembershipsettlement.com/",
@@ -27,7 +27,9 @@
       "id": "entry_decision",
       "label": "Choose Path",
       "match": {
-        "url_contains": ["veritaconnect.com/subscriptionmembershipsettlement"]
+        "url_contains": [
+          "veritaconnect.com/subscriptionmembershipsettlement"
+        ]
       },
       "instructions": [
         "Pick: 'I have a Claim ID and PIN' or 'I do NOT have a Claim ID and PIN'.",
@@ -39,19 +41,75 @@
       "id": "login_claim_id_pin",
       "label": "Login (Claim ID + PIN)",
       "match": {
-        "url_contains": ["/Claimant/Login"]
+        "url_contains": [
+          "/Claimant/Login"
+        ]
       },
       "instructions": [
         "Enter your Claim ID and PIN.",
         "Tap Log In on the official page."
       ],
-      "prefill_actions": []
+      "prefill_actions": [
+        {
+          "targets": [
+            {
+              "byName": "Claim8"
+            },
+            {
+              "byName": "ClaimID"
+            },
+            {
+              "byName": "ClaimId"
+            },
+            {
+              "byName": "ClaimNumber"
+            },
+            {
+              "byName": "NoticeID"
+            },
+            {
+              "bySelector": "input[name='Claim8'], input[name*='ClaimID'], input[id*='ClaimID'], input[name*='ClaimId'], input[id*='ClaimId'], input[name*='ClaimNumber'], input[id*='ClaimNumber'], input[name*='Notice'], input[id*='Notice']"
+            }
+          ],
+          "value": {
+            "source": "secret",
+            "type": "claim_id"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "PIN"
+            },
+            {
+              "byName": "Pin"
+            },
+            {
+              "byName": "Passcode"
+            },
+            {
+              "byName": "Password"
+            },
+            {
+              "bySelector": "input[name='PIN'], input[name*='PIN'], input[id*='PIN'], input[name*='Passcode'], input[id*='Passcode'], input[name*='pin'], input[id*='pin']"
+            }
+          ],
+          "value": {
+            "source": "secret",
+            "type": "pin"
+          }
+        }
+      ]
     },
     {
       "id": "claim_form_no_id",
       "label": "Claim Form",
       "match": {
-        "url_contains": ["/Claimant/UnknownClaimForm", "/Claimant/Index", "/Claimant/"]
+        "url_contains": [
+          "/Claimant/UnknownClaimForm",
+          "/Claimant/Index",
+          "/Claimant/"
+        ]
       },
       "instructions": [
         "Quick check: your name/address/email are filled in.",
@@ -59,36 +117,513 @@
       ],
       "prefill_actions": [
         {
-          "target": { "byName": "FirstName" },
-          "value": { "source": "profile", "key": "identity.first_name" }
+          "targets": [
+            {
+              "byName": "FirstName"
+            },
+            {
+              "byName": "First_Name"
+            },
+            {
+              "byName": "GivenName"
+            },
+            {
+              "bySelector": "input[autocomplete='given-name'], input[name*='FirstName'], input[id*='FirstName'], input[name*='first_name'], input[id*='first_name']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "identity.first_name"
+          }
         },
         {
-          "target": { "byName": "LastName" },
-          "value": { "source": "profile", "key": "identity.last_name" }
+          "targets": [
+            {
+              "byName": "LastName"
+            },
+            {
+              "byName": "Last_Name"
+            },
+            {
+              "byName": "FamilyName"
+            },
+            {
+              "bySelector": "input[autocomplete='family-name'], input[name*='LastName'], input[id*='LastName'], input[name*='last_name'], input[id*='last_name']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "identity.last_name"
+          }
         },
         {
-          "target": { "byName": "Addr1" },
-          "value": { "source": "profile", "key": "address.street1" }
+          "targets": [
+            {
+              "byName": "Addr1"
+            },
+            {
+              "byName": "Address"
+            },
+            {
+              "byName": "Address1"
+            },
+            {
+              "byName": "AmazonAddress"
+            },
+            {
+              "byName": "AmazonAddress1"
+            },
+            {
+              "byName": "AmazonStreet"
+            },
+            {
+              "bySelector": "input[autocomplete='address-line1'], input[name*='Addr1'], input[id*='Addr1'], input[name*='Address1'], input[id*='Address1'], textarea[name*='Address1'], textarea[id*='Address1'], input[name*='AmazonAddress'], input[id*='AmazonAddress'], textarea[name*='AmazonAddress'], textarea[id*='AmazonAddress'], input[name*='AmazonStreet'], input[id*='AmazonStreet']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "address.street1"
+          }
         },
         {
-          "target": { "byName": "City" },
-          "value": { "source": "profile", "key": "address.city" }
+          "targets": [
+            {
+              "byName": "City"
+            },
+            {
+              "bySelector": "input[autocomplete='address-level2'], input[name='City'], input[id='City'], input[name*='City'], input[id*='City']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "address.city"
+          }
         },
         {
-          "target": { "byName": "St" },
-          "value": { "source": "profile", "key": "address.region" }
+          "targets": [
+            {
+              "byName": "Country"
+            },
+            {
+              "byName": "CountryCode"
+            },
+            {
+              "byName": "CountryId"
+            },
+            {
+              "bySelector": "select[name*='Country'], select[id*='Country'], [role='combobox'][name*='Country'], [role='combobox'][id*='Country'], select[name*='country'], select[id*='country'], [role='combobox'][name*='country'], [role='combobox'][id*='country']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "address.country"
+          }
         },
         {
-          "target": { "byName": "Zip" },
-          "value": { "source": "profile", "key": "address.postal_code" }
+          "targets": [
+            {
+              "byName": "St"
+            },
+            {
+              "byName": "State"
+            },
+            {
+              "byName": "Province"
+            },
+            {
+              "byName": "Region"
+            },
+            {
+              "byName": "StateProvince"
+            },
+            {
+              "byName": "StateCode"
+            },
+            {
+              "bySelector": "select[name*='State'], select[id*='State'], select[name*='Province'], select[id*='Province'], [role='combobox'][name*='State'], [role='combobox'][id*='State'], [role='combobox'][name*='Province'], [role='combobox'][id*='Province'], select[name='St'], input[name='St']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "address.region"
+          }
         },
         {
-          "target": { "byName": "Email" },
-          "value": { "source": "profile", "key": "contact.email" }
+          "targets": [
+            {
+              "byName": "Zip"
+            },
+            {
+              "byName": "ZipCode"
+            },
+            {
+              "byName": "PostalCode"
+            },
+            {
+              "byName": "PostCode"
+            },
+            {
+              "bySelector": "input[name*='Zip'], input[id*='Zip'], input[name*='Postal'], input[id*='Postal'], select[name*='Zip'], select[name*='Postal'], input[name*='zip'], input[name*='postal']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "address.postal_code"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "Email"
+            },
+            {
+              "byName": "EmailAddress"
+            },
+            {
+              "byName": "EmailOrPhone"
+            },
+            {
+              "byName": "EmailOrMobile"
+            },
+            {
+              "byName": "MobileOrEmail"
+            },
+            {
+              "byName": "PhoneOrEmail"
+            },
+            {
+              "byName": "ContactEmail"
+            },
+            {
+              "byName": "AmazonEmail"
+            },
+            {
+              "bySelector": "input[type='email'], input[name*='Email'], input[id*='Email'], input[name*='email'], input[id*='email']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "contact.email"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "Phone"
+            },
+            {
+              "byName": "PhoneNumber"
+            },
+            {
+              "byName": "Mobile"
+            },
+            {
+              "byName": "MobileNumber"
+            },
+            {
+              "byName": "CellPhone"
+            },
+            {
+              "byName": "AmazonPhone"
+            },
+            {
+              "byName": "AmazonMobile"
+            },
+            {
+              "byName": "EmailOrPhone"
+            },
+            {
+              "byName": "EmailOrMobile"
+            },
+            {
+              "byName": "MobileOrEmail"
+            },
+            {
+              "byName": "PhoneOrEmail"
+            },
+            {
+              "bySelector": "input[type='tel'], input[name*='Phone'], input[id*='Phone'], input[name*='Mobile'], input[id*='Mobile'], input[name*='phone'], input[name*='mobile'], input[name*='AmazonPhone'], input[id*='AmazonPhone'], input[name*='AmazonMobile'], input[id*='AmazonMobile']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "contact.phone"
+          }
         }
       ]
     }
   ],
-  "completion": { "type": "user_confirmed_submit" }
+  "completion": {
+    "type": "user_confirmed_submit"
+  },
+  "field_inventory": {
+    "updated_at": "2026-03-03T00:23:35.348Z",
+    "fields": [
+      {
+        "key": "identity.first_name",
+        "source": "profile",
+        "required": true,
+        "targets": [
+          {
+            "byName": "FirstName"
+          },
+          {
+            "byName": "First_Name"
+          },
+          {
+            "byName": "GivenName"
+          },
+          {
+            "bySelector": "input[autocomplete='given-name'], input[name*='FirstName'], input[id*='FirstName'], input[name*='first_name'], input[id*='first_name']"
+          }
+        ]
+      },
+      {
+        "key": "identity.last_name",
+        "source": "profile",
+        "required": true,
+        "targets": [
+          {
+            "byName": "LastName"
+          },
+          {
+            "byName": "Last_Name"
+          },
+          {
+            "byName": "FamilyName"
+          },
+          {
+            "bySelector": "input[autocomplete='family-name'], input[name*='LastName'], input[id*='LastName'], input[name*='last_name'], input[id*='last_name']"
+          }
+        ]
+      },
+      {
+        "key": "contact.email",
+        "source": "profile",
+        "required": true,
+        "targets": [
+          {
+            "byName": "Email"
+          },
+          {
+            "byName": "EmailAddress"
+          },
+          {
+            "byName": "EmailOrPhone"
+          },
+          {
+            "byName": "EmailOrMobile"
+          },
+          {
+            "byName": "MobileOrEmail"
+          },
+          {
+            "byName": "PhoneOrEmail"
+          },
+          {
+            "byName": "ContactEmail"
+          },
+          {
+            "byName": "AmazonEmail"
+          },
+          {
+            "bySelector": "input[type='email'], input[name*='Email'], input[id*='Email'], input[name*='email'], input[id*='email']"
+          }
+        ]
+      },
+      {
+        "key": "contact.phone",
+        "source": "profile",
+        "required": true,
+        "targets": [
+          {
+            "byName": "Phone"
+          },
+          {
+            "byName": "PhoneNumber"
+          },
+          {
+            "byName": "Mobile"
+          },
+          {
+            "byName": "MobileNumber"
+          },
+          {
+            "byName": "CellPhone"
+          },
+          {
+            "byName": "AmazonPhone"
+          },
+          {
+            "byName": "AmazonMobile"
+          },
+          {
+            "byName": "EmailOrPhone"
+          },
+          {
+            "byName": "EmailOrMobile"
+          },
+          {
+            "byName": "MobileOrEmail"
+          },
+          {
+            "byName": "PhoneOrEmail"
+          },
+          {
+            "bySelector": "input[type='tel'], input[name*='Phone'], input[id*='Phone'], input[name*='Mobile'], input[id*='Mobile'], input[name*='phone'], input[name*='mobile'], input[name*='AmazonPhone'], input[id*='AmazonPhone'], input[name*='AmazonMobile'], input[id*='AmazonMobile']"
+          }
+        ]
+      },
+      {
+        "key": "address.street1",
+        "source": "profile",
+        "targets": [
+          {
+            "byName": "Addr1"
+          },
+          {
+            "byName": "Address"
+          },
+          {
+            "byName": "Address1"
+          },
+          {
+            "byName": "AmazonAddress"
+          },
+          {
+            "byName": "AmazonAddress1"
+          },
+          {
+            "byName": "AmazonStreet"
+          },
+          {
+            "bySelector": "input[autocomplete='address-line1'], input[name*='Addr1'], input[id*='Addr1'], input[name*='Address1'], input[id*='Address1'], textarea[name*='Address1'], textarea[id*='Address1'], input[name*='AmazonAddress'], input[id*='AmazonAddress'], textarea[name*='AmazonAddress'], textarea[id*='AmazonAddress'], input[name*='AmazonStreet'], input[id*='AmazonStreet']"
+          }
+        ]
+      },
+      {
+        "key": "address.city",
+        "source": "profile",
+        "targets": [
+          {
+            "byName": "City"
+          },
+          {
+            "bySelector": "input[autocomplete='address-level2'], input[name='City'], input[id='City'], input[name*='City'], input[id*='City']"
+          }
+        ]
+      },
+      {
+        "key": "address.region",
+        "source": "profile",
+        "targets": [
+          {
+            "byName": "St"
+          },
+          {
+            "byName": "State"
+          },
+          {
+            "byName": "Province"
+          },
+          {
+            "byName": "Region"
+          },
+          {
+            "byName": "StateProvince"
+          },
+          {
+            "byName": "StateCode"
+          },
+          {
+            "bySelector": "select[name*='State'], select[id*='State'], select[name*='Province'], select[id*='Province'], [role='combobox'][name*='State'], [role='combobox'][id*='State'], [role='combobox'][name*='Province'], [role='combobox'][id*='Province'], select[name='St'], input[name='St']"
+          }
+        ]
+      },
+      {
+        "key": "address.postal_code",
+        "source": "profile",
+        "targets": [
+          {
+            "byName": "Zip"
+          },
+          {
+            "byName": "ZipCode"
+          },
+          {
+            "byName": "PostalCode"
+          },
+          {
+            "byName": "PostCode"
+          },
+          {
+            "bySelector": "input[name*='Zip'], input[id*='Zip'], input[name*='Postal'], input[id*='Postal'], select[name*='Zip'], select[name*='Postal'], input[name*='zip'], input[name*='postal']"
+          }
+        ]
+      },
+      {
+        "key": "address.country",
+        "source": "profile",
+        "targets": [
+          {
+            "byName": "Country"
+          },
+          {
+            "byName": "CountryCode"
+          },
+          {
+            "byName": "CountryId"
+          },
+          {
+            "bySelector": "select[name*='Country'], select[id*='Country'], [role='combobox'][name*='Country'], [role='combobox'][id*='Country'], select[name*='country'], select[id*='country'], [role='combobox'][name*='country'], [role='combobox'][id*='country']"
+          }
+        ]
+      },
+      {
+        "key": "claim_id",
+        "source": "secret",
+        "targets": [
+          {
+            "byName": "Claim8"
+          },
+          {
+            "byName": "ClaimID"
+          },
+          {
+            "byName": "ClaimId"
+          },
+          {
+            "byName": "ClaimNumber"
+          },
+          {
+            "byName": "NoticeID"
+          },
+          {
+            "bySelector": "input[name='Claim8'], input[name*='ClaimID'], input[id*='ClaimID'], input[name*='ClaimId'], input[id*='ClaimId'], input[name*='ClaimNumber'], input[id*='ClaimNumber'], input[name*='Notice'], input[id*='Notice']"
+          }
+        ]
+      },
+      {
+        "key": "pin",
+        "source": "secret",
+        "targets": [
+          {
+            "byName": "PIN"
+          },
+          {
+            "byName": "Pin"
+          },
+          {
+            "byName": "Passcode"
+          },
+          {
+            "byName": "Password"
+          },
+          {
+            "bySelector": "input[name='PIN'], input[name*='PIN'], input[id*='PIN'], input[name*='Passcode'], input[id*='Passcode'], input[name*='pin'], input[id*='pin']"
+          }
+        ]
+      }
+    ]
+  }
 }
-

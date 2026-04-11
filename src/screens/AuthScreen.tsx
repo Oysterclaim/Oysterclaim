@@ -1,38 +1,38 @@
 import * as WebBrowser from "expo-web-browser";
-import { useCallback, useState } from "react";
+import Constants from "expo-constants";
+import {
+  useCallback,
+  useState } from "react";
 import {
   ActivityIndicator,
   Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
-  SafeAreaView,
   ScrollView,
   Share,
   Text,
   TextInput,
   View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuth } from "../contexts/AuthContext";
+import { getAuthErrorMessage } from "../lib/authErrors";
+import { beginLocalOAuthFlow, endLocalOAuthFlow } from "../lib/oauthFlow";
+import { completeSecureSupabaseOAuthFromUrl, prepareSecureOAuthRedirect } from "../lib/secureOAuth";
 import { isSupabaseConfigured, isSupabaseReachable, supabase } from "../lib/supabase";
 import { colors } from "../theme";
 
 const NETWORK_HINT =
   "Check: 1) Phone has internet. 2) In Supabase Dashboard your project is active. 3) In the app folder, .env has EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY set. Restart the app after changing .env.";
 
-/** Map Supabase auth errors to user-friendly messages. */
-function getAuthErrorMessage(err: unknown, mode: "signin" | "signup"): string {
-  const msg = err instanceof Error ? err.message : String(err);
-  const lower = msg.toLowerCase();
-  if (lower.includes("network request failed") || lower.includes("failed to fetch") || lower.includes("network error")) return "Can't reach the server. " + NETWORK_HINT;
-  if (lower.includes("signup requires a valid password") || lower.includes("password should be at least")) return "Password must be at least 6 characters.";
-  if (lower.includes("rate limit") || lower.includes("too many")) return "Too many attempts. Try again in a few minutes.";
-  if (lower.includes("user already registered") || lower.includes("already been registered")) return "An account with this email already exists. Sign in instead.";
-  if (lower.includes("email not confirmed")) return "Check your email and open the confirmation link, then sign in.";
-  if (lower.includes("invalid login credentials") || lower.includes("invalid_credentials")) return "Wrong email or password. Try again.";
-  if (msg) return (mode === "signup" ? "Sign up failed: " : "Sign in failed: ") + msg;
-  return mode === "signup" ? "Sign up failed. Try again." : "Sign in failed. Try again.";
-}
+const APP_CALLBACK_URL = "claimly://auth/callback";
+const authExtra =
+  (Constants.expoConfig as { extra?: { gmailRedirectUri?: string } } | undefined)?.extra ?? {};
+const AUTH_REDIRECT_URL =
+  (authExtra.gmailRedirectUri ?? process.env.EXPO_PUBLIC_GMAIL_REDIRECT_URI ?? APP_CALLBACK_URL).trim() ||
+  APP_CALLBACK_URL;
+const GOOGLE_SIGN_IN_ENABLED = true;
 
 type Props = {
   onAuthenticated: () => void;
@@ -40,7 +40,6 @@ type Props = {
 
 export function AuthScreen({ onAuthenticated }: Props) {
   const { refreshSession } = useAuth();
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -63,66 +62,81 @@ export function AuthScreen({ onAuthenticated }: Props) {
       if (!reachable) {
         Alert.alert(
           "Can't reach server",
-          "Your device couldn't connect to the server. Try: 1) Switch between Wi‑Fi and mobile data. 2) In Supabase Dashboard, make sure the project is not paused. 3) Restart the app (expo start --clear)."
+          "Your device couldn't connect to the server. Try: 1) Switch between Wi-Fi and mobile data. 2) In Supabase Dashboard, make sure the project is not paused. 3) Restart the app (expo start --clear)."
         );
         setLoading(false);
         return;
       }
-      if (mode === "signup") {
-        const { data, error } = await supabase.auth.signUp({ email: e, password: p });
-        if (error) throw error;
-        if (data?.user && !data.session) {
-          Alert.alert(
-            "Check your email",
-            "We sent a confirmation link to " + e + ". Open it, then come back and sign in below.",
-            [{ text: "OK", onPress: () => setMode("signin") }]
-          );
-          setLoading(false);
-          return;
-        }
-      } else {
-        const { error } = await supabase.auth.signInWithPassword({ email: e, password: p });
-        if (error) throw error;
-      }
+      const { error } = await supabase.auth.signInWithPassword({ email: e, password: p });
+      if (error) throw error;
       await refreshSession();
       onAuthenticated();
     } catch (err) {
-      Alert.alert("Error", getAuthErrorMessage(err, mode));
+      Alert.alert("Error", getAuthErrorMessage(err, "signin", NETWORK_HINT));
     } finally {
       setLoading(false);
     }
-  }, [email, password, mode, onAuthenticated, refreshSession]);
-
-  const SUPABASE_REDIRECT = "https://tryclaimly.app/auth/gmail";
+  }, [email, password, onAuthenticated, refreshSession]);
 
   const handleGoogleSignIn = useCallback(async () => {
     if (!isSupabaseConfigured) {
       Alert.alert("Not configured", NETWORK_HINT);
       return;
     }
+
     setGoogleLoading(true);
     try {
+      const secureRedirectUrl = await prepareSecureOAuthRedirect("auth_google", AUTH_REDIRECT_URL);
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo: SUPABASE_REDIRECT },
+        options: {
+          redirectTo: secureRedirectUrl,
+          skipBrowserRedirect: true,
+        },
       });
       if (error) throw error;
       if (!data?.url) {
         Alert.alert("Error", "No sign-in URL returned.");
-        setGoogleLoading(false);
         return;
       }
-      const result = await WebBrowser.openAuthSessionAsync(data.url, SUPABASE_REDIRECT);
-      if (result.type === "success" && result.url) {
-        await refreshSession();
-        const { data: sessionData } = await supabase.auth.getSession();
-        if (sessionData?.session) {
+
+      beginLocalOAuthFlow();
+      const result = await WebBrowser.openAuthSessionAsync(data.url, APP_CALLBACK_URL);
+      if (result.type !== "success" || !result.url) {
+        // Some devices/providers can return cancel/dismiss while session is actually created.
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+        if (session) {
+          await refreshSession();
           onAuthenticated();
+          return;
         }
+        if (result.type !== "cancel") {
+          Alert.alert("Error", "Google sign-in did not complete.");
+        }
+        return;
+      }
+
+      const callbackResult = await completeSecureSupabaseOAuthFromUrl("auth_google", result.url);
+      if (!callbackResult.ok) {
+        Alert.alert("Error", callbackResult.message ?? "Google sign-in callback failed.");
+        return;
+      }
+
+      await refreshSession();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      if (session) {
+        onAuthenticated();
+      } else {
+        Alert.alert("Error", "Google sign-in completed but no session was created.");
       }
     } catch (err) {
       Alert.alert("Error", err instanceof Error ? err.message : "Google sign-in failed.");
     } finally {
+      endLocalOAuthFlow();
       setGoogleLoading(false);
     }
   }, [onAuthenticated, refreshSession]);
@@ -130,14 +144,20 @@ export function AuthScreen({ onAuthenticated }: Props) {
   const handleGetSignInLink = useCallback(async () => {
     if (!isSupabaseConfigured) return;
     try {
+      const secureRedirectUrl = await prepareSecureOAuthRedirect("auth_google", AUTH_REDIRECT_URL);
       const { data } = await supabase.auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo: SUPABASE_REDIRECT },
+        options: {
+          redirectTo: secureRedirectUrl,
+          skipBrowserRedirect: true,
+        },
       });
       if (data?.url) {
         await Share.share({ message: data.url, url: data.url });
       }
-    } catch (_) {}
+    } catch {
+      // no-op
+    }
   }, []);
 
   return (
@@ -152,15 +172,9 @@ export function AuthScreen({ onAuthenticated }: Props) {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <Text style={styles.logo}>claimly</Text>
-          <Text style={styles.title}>
-            {mode === "signin" ? "Sign in" : "Create account"}
-          </Text>
-          <Text style={styles.subtitle}>
-            {mode === "signin"
-              ? "Use your email or Google to continue."
-              : "One account for all your claims."}
-          </Text>
+          <Text style={styles.logo}>oyster</Text>
+          <Text style={styles.title}>Sign in</Text>
+          <Text style={styles.subtitle}>Use your email to continue.</Text>
 
           <View style={styles.field}>
             <Text style={styles.label}>Email</Text>
@@ -182,15 +196,12 @@ export function AuthScreen({ onAuthenticated }: Props) {
               style={styles.input}
               value={password}
               onChangeText={setPassword}
-              placeholder="••••••••"
+              placeholder="........"
               placeholderTextColor={colors.textMuted}
               secureTextEntry
-              autoComplete={mode === "signin" ? "password" : "new-password"}
+              autoComplete="password"
               editable={!loading && !googleLoading}
             />
-            {mode === "signup" && (
-              <Text style={styles.hint}>At least 6 characters</Text>
-            )}
           </View>
 
           <Pressable
@@ -201,14 +212,11 @@ export function AuthScreen({ onAuthenticated }: Props) {
             {loading ? (
               <ActivityIndicator color="#fff" size="small" />
             ) : (
-              <Text style={styles.primaryButtonText}>
-                {mode === "signin" ? "Sign in" : "Sign up"}
-              </Text>
+              <Text style={styles.primaryButtonText}>Sign in</Text>
             )}
           </Pressable>
 
-          {/* Continue with Google hidden for now */}
-          {false && (
+          {GOOGLE_SIGN_IN_ENABLED ? (
             <>
               <View style={styles.divider}>
                 <View style={styles.dividerLine} />
@@ -226,27 +234,16 @@ export function AuthScreen({ onAuthenticated }: Props) {
                   <Text style={styles.secondaryButtonText}>Continue with Google</Text>
                 )}
               </Pressable>
+              <Pressable
+                style={styles.getLinkTouchable}
+                onPress={handleGetSignInLink}
+                disabled={loading || googleLoading}
+              >
+                <Text style={styles.getLinkText}>Page blank? Get link to open in your browser</Text>
+              </Pressable>
             </>
-          )}
-          <Pressable
-            style={styles.getLinkTouchable}
-            onPress={handleGetSignInLink}
-            disabled={loading || googleLoading}
-          >
-            <Text style={styles.getLinkText}>Page blank? Get link to open in your browser</Text>
-          </Pressable>
+          ) : null}
 
-          <Pressable
-            style={styles.switchMode}
-            onPress={() => setMode((m) => (m === "signin" ? "signup" : "signin"))}
-            disabled={loading || googleLoading}
-          >
-            <Text style={styles.switchModeText}>
-              {mode === "signin"
-                ? "Don't have an account? Sign up"
-                : "Already have an account? Sign in"}
-            </Text>
-          </Pressable>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -334,3 +331,4 @@ const styles = {
   switchMode: { marginTop: 24, alignItems: "center" as const },
   switchModeText: { fontSize: 14, color: colors.secondary },
 };
+

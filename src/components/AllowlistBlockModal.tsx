@@ -17,7 +17,7 @@ export function AllowlistBlockModal({ visible, blockedUrl, onOpenBrowser, onBack
         <View style={styles.modal}>
           <Text style={styles.title}>Page not supported</Text>
           <Text style={styles.message}>
-            This page isn't supported in Claimly yet. You can open it in your browser instead.
+            This page isn't supported in Oyster yet. You can open it in your browser instead.
           </Text>
           <Text style={styles.url}>{hostname}</Text>
 

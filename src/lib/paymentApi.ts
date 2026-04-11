@@ -5,12 +5,23 @@ const extra = (Constants.expoConfig as { extra?: { claimlyApiUrl?: string; supab
 const baseUrl = (extra.claimlyApiUrl ?? process.env.EXPO_PUBLIC_CLAIMLY_API_URL ?? "").replace(/\/$/, "");
 const anonKey = extra.supabaseAnonKey ?? process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? supabaseAnonKeyForEdgeFunctions ?? "";
 
-async function getAuthHeaders(): Promise<Record<string, string>> {
+async function getAuthHeaders(options?: { forceRefresh?: boolean }): Promise<Record<string, string>> {
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
     ...(anonKey ? { apikey: anonKey } : {}),
   };
   try {
+    if (options?.forceRefresh) {
+      const { data: { session: refreshed }, error: refreshError } = await supabase.auth.refreshSession();
+      if (refreshed?.access_token) {
+        headers.Authorization = `Bearer ${refreshed.access_token}`;
+        return headers;
+      }
+      if (refreshError) {
+        console.warn("[paymentApi] Failed to refresh session:", refreshError.message);
+      }
+    }
+
     const { data: { session }, error } = await supabase.auth.getSession();
     if (session?.access_token) {
       headers.Authorization = `Bearer ${session.access_token}`;
@@ -30,6 +41,25 @@ async function getAuthHeaders(): Promise<Record<string, string>> {
   return headers;
 }
 
+async function postWithAuthRetry(path: string, body: Record<string, unknown>): Promise<Response> {
+  let res = await fetch(`${baseUrl}${path}`, {
+    method: "POST",
+    headers: await getAuthHeaders(),
+    body: JSON.stringify(body),
+  });
+
+  if (res.status !== 401) return res;
+
+  // Retry once with forced refresh for stale/expired access tokens.
+  res = await fetch(`${baseUrl}${path}`, {
+    method: "POST",
+    headers: await getAuthHeaders({ forceRefresh: true }),
+    body: JSON.stringify(body),
+  });
+
+  return res;
+}
+
 export type VerifyCardResult = { ok: true } | { ok: false; status: number; message: string };
 
 export async function verifyCard(paymentMethodId: string, claimId?: string): Promise<VerifyCardResult> {
@@ -37,11 +67,7 @@ export async function verifyCard(paymentMethodId: string, claimId?: string): Pro
     return { ok: false, status: 0, message: "Payment server not configured. Set EXPO_PUBLIC_CLAIMLY_API_URL." };
   }
   try {
-    const res = await fetch(`${baseUrl}/verify-card`, {
-      method: "POST",
-      headers: await getAuthHeaders(),
-      body: JSON.stringify({ paymentMethodId, claimId }),
-    });
+    const res = await postWithAuthRetry("/verify-card", { paymentMethodId, claimId });
     const data = await res.json().catch(() => ({}));
     if (res.ok) {
       return { ok: true };
@@ -63,24 +89,35 @@ export async function verifyCard(paymentMethodId: string, claimId?: string): Pro
 
 export type ChargeFeeResult = { ok: true; amountChargedCents?: number } | { ok: false; status: number; message: string };
 
-export async function chargeFee(claimId: string, amountCents?: number): Promise<ChargeFeeResult> {
+export async function chargeFee(
+  claimId: string | null | undefined,
+  amountCents: number,
+  requestId?: string,
+): Promise<ChargeFeeResult> {
   if (!baseUrl) {
     return { ok: false, status: 0, message: "Payment server not configured. Set EXPO_PUBLIC_CLAIMLY_API_URL." };
   }
   try {
-    const res = await fetch(`${baseUrl}/charge-fee`, {
-      method: "POST",
-      headers: await getAuthHeaders(),
-      body: JSON.stringify({ claimId, amountCents }),
+    const res = await postWithAuthRetry("/charge-fee", {
+      ...(claimId ? { claimId } : {}),
+      amountCents,
+      ...(requestId ? { requestId } : {}),
     });
     const data = await res.json().catch(() => ({}));
     if (res.ok) {
       return { ok: true, amountChargedCents: data?.amountChargedCents };
     }
-    let message = data?.message ?? data?.error ?? (res.status === 402 ? "Payment failed. Try again or update your card." : res.status === 409 ? "Fee already paid." : "Something went wrong. Try again.");
+    let message =
+      data?.message ??
+      data?.error ??
+      (res.status === 402
+        ? "Payment failed. Try again or update your card."
+        : res.status === 409
+          ? "Support already received."
+          : "Something went wrong. Try again.");
     if (res.status === 401) {
       if (message.includes("Authorization") || message.includes("JWT") || message.includes("session") || message.includes("token")) {
-        message = "Your session expired. Please sign in again and try charging the fee.";
+        message = "Your session expired. Please sign in again and try again.";
       } else {
         message = "Authentication failed. Please sign in again.";
       }

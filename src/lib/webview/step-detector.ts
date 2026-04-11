@@ -6,6 +6,7 @@ import type { Adapter, Step } from "../adapters/types";
  * e.g. "/Claimant/UnknownClaimForm" wins over "veritaconnect.com/subscriptionmembershipsettlement".
  */
 export function detectStep(url: string, adapter: Adapter): Step | null {
+  const safeUrl = String(url || "");
   let best: { step: Step; specificity: number } | null = null;
 
   for (const step of adapter.steps) {
@@ -13,7 +14,7 @@ export function detectStep(url: string, adapter: Adapter): Step | null {
 
     if (step.match.url_contains && step.match.url_contains.length > 0) {
       for (const pattern of step.match.url_contains) {
-        if (url.includes(pattern)) {
+        if (safeUrl.includes(pattern)) {
           const base = pattern.length;
           const pathOnlyBonus = pattern.startsWith("/") ? 200 : 0;
           specificity = Math.max(specificity, base + pathOnlyBonus);
@@ -25,7 +26,7 @@ export function detectStep(url: string, adapter: Adapter): Step | null {
     if (step.match.url_regex) {
       try {
         const regex = new RegExp(step.match.url_regex);
-        if (regex.test(url)) {
+        if (regex.test(safeUrl)) {
           specificity = Math.max(specificity, (step.match.url_regex.length || 0) + 100);
         }
       } catch (e) {

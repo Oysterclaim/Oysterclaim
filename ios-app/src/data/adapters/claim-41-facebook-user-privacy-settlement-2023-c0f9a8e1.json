@@ -1,0 +1,39 @@
+{
+  "claim_id": "facebook-user-privacy-settlement-2023-c0f9a8e1",
+  "mode": "track_only",
+  "version": "0.1.0",
+  "status": "draft",
+  "urls": {
+    "landing_url": "https://www.facebookuserprivacysettlement.com/",
+    "start_url": "https://www.facebookuserprivacysettlement.com/"
+  },
+  "allowlist": {
+    "allowed_hosts": [
+      "www.facebookuserprivacysettlement.com",
+      "facebookuserprivacysettlement.com"
+    ]
+  },
+  "requirements": {
+    "required_secrets": [],
+    "recommended_docs": []
+  },
+  "steps": [
+    {
+      "id": "track_info",
+      "label": "Track Updates",
+      "match": {
+        "url_contains": [
+          "facebookuserprivacysettlement.com"
+        ]
+      },
+      "instructions": [
+        "This settlement is track-only; filing window is closed.",
+        "Use the official site to monitor payout updates, FAQs, and administrator notices."
+      ],
+      "prefill_actions": []
+    }
+  ],
+  "completion": {
+    "type": "user_confirmed_submit"
+  }
+}

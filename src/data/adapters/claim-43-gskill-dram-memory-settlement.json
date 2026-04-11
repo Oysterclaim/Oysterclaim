@@ -1,0 +1,43 @@
+{
+  "claim_id": "gskill-dram-memory-settlement",
+  "mode": "guided_webview",
+  "version": "0.1.0",
+  "status": "draft",
+  "urls": {
+    "landing_url": "https://www.gskilldramsettlement.com/",
+    "start_url": "https://www.gskilldramsettlement.com/submit-claim",
+    "claim_form_url": "https://www.gskilldramsettlement.com/submit-claim",
+    "docs_url": "https://www.gskilldramsettlement.com/important-documents"
+  },
+  "allowlist": {
+    "allowed_hosts": [
+      "www.gskilldramsettlement.com",
+      "gskilldramsettlement.com"
+    ]
+  },
+  "requirements": {
+    "required_secrets": [],
+    "recommended_docs": [
+      "proof_of_purchase"
+    ]
+  },
+  "steps": [
+    {
+      "id": "entry",
+      "label": "Official G.Skill Settlement Form",
+      "match": {
+        "url_contains": [
+          "gskilldramsettlement.com"
+        ]
+      },
+      "instructions": [
+        "Open the official G.Skill settlement site and use the submit-claim path to begin.",
+        "Keep proof of purchase handy if you are claiming more than the no-proof allowance or if the administrator asks for verification."
+      ],
+      "prefill_actions": []
+    }
+  ],
+  "completion": {
+    "type": "user_confirmed_submit"
+  }
+}

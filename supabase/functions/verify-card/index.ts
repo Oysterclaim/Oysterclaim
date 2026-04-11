@@ -21,29 +21,19 @@ Deno.serve(async (req) => {
     return Response.json({ error: "Method not allowed" }, { status: 405, headers: corsHeaders });
   }
 
-  let userId = await getUserId(req);
-
-  // Dev mode: if no auth and DEV_MODE env var is set, use a test user_id
+  const userId = await getUserId(req);
   if (!userId) {
-    const devMode = Deno.env.get("DEV_MODE") === "true";
-    const testUserId = Deno.env.get("TEST_USER_ID");
-    if (devMode && testUserId) {
-      userId = testUserId;
-      console.warn("[verify-card] Using test user_id in dev mode:", testUserId);
-    } else {
-      const authHeader = req.headers.get("Authorization");
-      if (!authHeader || !authHeader.startsWith("Bearer ")) {
-        return Response.json(
-          { error: "Missing Authorization header. Sign in in the app first, then try adding your card again." },
-          { status: 401, headers: corsHeaders }
-        );
-      }
-      // Same project required: app must use same Supabase project as this function (EXPO_PUBLIC_CLAIMLY_API_URL = this project's /functions/v1)
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
       return Response.json(
-        { error: "Session invalid or expired. In the app, sign out and sign in again, then try adding your card." },
+        { error: "Missing Authorization header. Sign in in the app first, then try adding your card again." },
         { status: 401, headers: corsHeaders }
       );
     }
+    return Response.json(
+      { error: "Session invalid or expired. In the app, sign out and sign in again, then try adding your card." },
+      { status: 401, headers: corsHeaders }
+    );
   }
 
   let body: { paymentMethodId?: string; claimId?: string };
@@ -90,15 +80,21 @@ Deno.serve(async (req) => {
     await stripe.paymentMethods.attach(paymentMethodId, { customer: customerId });
     await stripe.customers.update(customerId, { invoice_settings: { default_payment_method: paymentMethodId } });
 
-    const paymentIntent = await stripe.paymentIntents.create({
-      amount: 50,
-      currency: "usd",
-      customer: customerId,
-      payment_method: paymentMethodId,
-      confirm: true,
-      capture_method: "manual",
-      automatic_payment_methods: { enabled: false },
-    });
+    const paymentIntent = await stripe.paymentIntents.create(
+      {
+        amount: 50,
+        currency: "usd",
+        customer: customerId,
+        payment_method: paymentMethodId,
+        payment_method_types: ["card"],
+        confirm: true,
+        capture_method: "manual",
+        automatic_payment_methods: { enabled: false },
+      },
+      {
+        idempotencyKey: `verify_${userId}_${paymentMethodId}`,
+      }
+    );
 
     if (paymentIntent.status === "requires_capture") {
       await stripe.paymentIntents.cancel(paymentIntent.id);

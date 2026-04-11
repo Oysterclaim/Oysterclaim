@@ -1,0 +1,15 @@
+{
+  "generated_at_utc": "2026-03-03T23:39:31.286Z",
+  "seed_file": "docs\\brand_picker_seed_v1_2026-03-03.json",
+  "rows": 18,
+  "priorities": {
+    "p0": 5,
+    "p1": 7,
+    "p2": 6
+  },
+  "outputs": {
+    "checklist_csv": "docs\\brand_picker_verification_checklist_v1_2026-03-03.csv",
+    "p0_csv": "docs\\brand_picker_verification_p0_v1_2026-03-03.csv",
+    "p0_brief_md": "docs\\brand_picker_verification_p0_brief_v1_2026-03-03.md"
+  }
+}

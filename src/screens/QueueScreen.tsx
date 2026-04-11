@@ -1,11 +1,38 @@
 import { useMemo, useState, useRef, useEffect } from "react";
-import { Alert, FlatList, Pressable, SafeAreaView, Text, View, Animated, Dimensions, TouchableOpacity, Image } from "react-native";
+import { useCallback } from "react";
+import { Alert,
+  FlatList,
+  Pressable,
+  Text,
+  View,
+  Animated,
+  Dimensions,
+  TouchableOpacity,
+  InteractionManager,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { useFocusEffect } from "@react-navigation/native";
+import { BrandLogo } from "../components/BrandLogo";
+import { SupportOysterHeaderAction } from "../components/SupportOysterHeaderAction";
 import type { RootStackParamList } from "../navigation/types";
-import { TOP20_CLAIMS } from "../data/top20Claims";
 import { colors } from "../theme";
 import { useQueue } from "../state/QueueContext";
-import { FeePaymentModal } from "../components/FeePaymentModal";
+import { hydrateDiscoveryClaimsByIds } from "../lib/discoveryClaims";
+import type { ClaimCard } from "../types";
+import {
+  formatClaimTitleForDisplay,
+  sortClaimsByBrandPriority,
+  formatClaimDeadline,
+  formatClaimIdRequirement,
+  formatClaimProofRequirement,
+  formatClaimUpTo,
+  isClaimClosed,
+  matchesClaimCountry,
+  shouldShowClaimForProfileLocation,
+} from "../lib/claims";
+import { filterClaimsForInlineWebFiling } from "../lib/webClaimFilingSupport";
+import { readProfile } from "../storage/profile";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Queue">;
 
@@ -13,7 +40,11 @@ export function QueueScreen({ navigation }: Props) {
   const queue = useQueue();
   const [menuOpen, setMenuOpen] = useState(false);
   const [headerHeight, setHeaderHeight] = useState(0);
-  const [feeModal, setFeeModal] = useState<{ claimId: string; amountCents: number } | null>(null);
+  const [profileCountry, setProfileCountry] = useState("US");
+  const [profileRegion, setProfileRegion] = useState("");
+  const [profileCity, setProfileCity] = useState("");
+  const [hydratedClaimCards, setHydratedClaimCards] = useState<ClaimCard[]>([]);
+  const [removingClaimId, setRemovingClaimId] = useState<string | null>(null);
   const drawerWidth = Math.min(320, Math.round(Dimensions.get("window").width * 0.78));
   const drawerAnim = useRef(new Animated.Value(-drawerWidth)).current;
 
@@ -33,10 +64,59 @@ export function QueueScreen({ navigation }: Props) {
     setMenuOpen(false);
   }
 
+  const queuedIds = useMemo(
+    () => queue.ids.filter((id) => (queue.statusById[id] ?? "queued") === "queued"),
+    [queue.ids, queue.statusById],
+  );
+  const queuedIdsKey = useMemo(() => queuedIds.join("|"), [queuedIds]);
+
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      const task = InteractionManager.runAfterInteractions(() => {
+        void readProfile()
+          .then((profile) => {
+            if (!active) return;
+            setProfileCountry(String(profile.country || "US").trim().toUpperCase() === "CA" ? "CA" : "US");
+            setProfileRegion(String(profile.region || "").trim());
+            setProfileCity(String(profile.city || "").trim());
+          })
+          .catch(() => {
+            if (!active) return;
+            setProfileCountry("US");
+            setProfileRegion("");
+            setProfileCity("");
+          });
+
+        void (async () => {
+          try {
+            const cards = await hydrateDiscoveryClaimsByIds(queuedIds);
+            if (!active) return;
+            setHydratedClaimCards(cards);
+          } catch {
+            if (!active) return;
+            setHydratedClaimCards([]);
+          }
+        })();
+      });
+      return () => {
+        active = false;
+        task.cancel();
+      };
+    }, [queuedIds, queuedIdsKey]),
+  );
+
   const claims = useMemo(() => {
-    const byId = new Map(TOP20_CLAIMS.map((c) => [c.claim_id, c]));
-    return queue.ids.map((id) => byId.get(id)).filter(Boolean);
-  }, [queue.ids]);
+    const byId = new Map(hydratedClaimCards.map((c) => [c.claim_id, c]));
+    const filtered = queue.ids
+      .filter((id) => (queue.statusById[id] ?? "queued") === "queued")
+      .map((id) => byId.get(id))
+      .filter((claim): claim is NonNullable<typeof claim> => Boolean(claim))
+      .filter((claim) => matchesClaimCountry(claim, profileCountry))
+      .filter((claim) => !isClaimClosed(claim))
+      .filter((claim) => shouldShowClaimForProfileLocation(claim, profileRegion, profileCity));
+    return filterClaimsForInlineWebFiling(sortClaimsByBrandPriority(filtered));
+  }, [hydratedClaimCards, profileCity, profileCountry, profileRegion, queue.ids, queue.statusById]);
 
   const counts = useMemo(() => {
     let guided = 0;
@@ -52,10 +132,15 @@ export function QueueScreen({ navigation }: Props) {
   }, [claims]);
 
   const remove = async (claimId: string) => {
+    const id = String(claimId || "").trim();
+    if (!id || removingClaimId) return;
+    setRemovingClaimId(id);
     try {
-      await queue.remove(claimId);
+      await queue.remove(id);
     } catch (err) {
-      Alert.alert("Couldn’t remove", err instanceof Error ? err.message : String(err));
+      Alert.alert("Couldn't remove", err instanceof Error ? err.message : String(err));
+    } finally {
+      setRemovingClaimId((current) => (current === id ? null : current));
     }
   };
 
@@ -64,17 +149,14 @@ export function QueueScreen({ navigation }: Props) {
       <View style={styles.header} onLayout={(e) => setHeaderHeight(e.nativeEvent.layout.height)}>
         <View style={styles.headerLeftRow}>
           <Pressable onPress={toggleMenu} style={styles.menuButton} accessibilityLabel="Open menu">
-            <Text style={styles.menuIcon}>☰</Text>
+            <Text style={styles.menuIcon}>{"\u2630"}</Text>
           </Pressable>
           <View style={styles.brandContainer}>
-            <Text style={styles.logoText}>claimly</Text>
+            <Text style={styles.logoText}>oyster</Text>
           </View>
         </View>
-        <View style={styles.headerRight}>
-          <Pressable onPress={() => {}} style={styles.bellButton} accessibilityLabel="Notifications">
-            <Image source={require("../../pictures/bell_icon.png")} style={styles.bellImage} />
-          </Pressable>
-        </View>
+        <View style={styles.headerRight} />
+        <SupportOysterHeaderAction />
       </View>
 
       {menuOpen ? (
@@ -89,16 +171,25 @@ export function QueueScreen({ navigation }: Props) {
             closeMenu();
           }}
         >
-          <Text style={styles.drawerItemText}>Home</Text>
+          <Text style={styles.drawerItemText}>Claims</Text>
         </TouchableOpacity>
         <TouchableOpacity
-          style={styles.drawerItem}
+          style={[styles.drawerItem, styles.drawerItemActive]}
           onPress={() => {
             navigation.navigate("Queue");
             closeMenu();
           }}
         >
-          <Text style={styles.drawerItemText}>Queue</Text>
+          <Text style={[styles.drawerItemText, styles.drawerItemTextActive]}>Queue</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.drawerItem}
+          onPress={() => {
+            navigation.navigate("MyClaims");
+            closeMenu();
+          }}
+        >
+          <Text style={styles.drawerItemText}>Your claims</Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={styles.drawerItem}
@@ -113,8 +204,8 @@ export function QueueScreen({ navigation }: Props) {
 
       <View style={styles.container}>
         <View style={styles.hero}>
-          <Text style={styles.h1}>Your queue</Text>
-          <Text style={styles.sub}>One button. You run it. Claimly keeps you moving.</Text>
+          <Text style={styles.h1}>Queue</Text>
+          <Text style={styles.sub}>Review claims before filing.</Text>
           {counts.totalUpTo > 0 ? (
             <Text style={styles.totalUpTo}> Up to ${counts.totalUpTo.toLocaleString()}</Text>
           ) : null}
@@ -123,14 +214,17 @@ export function QueueScreen({ navigation }: Props) {
             <Text style={styles.pill}>{counts.track} track</Text>
           </View>
           <Pressable
-            onPress={() => navigation.navigate("Run")}
+            onPress={() => navigation.navigate("Claims")}
             disabled={counts.total === 0}
             style={({ pressed }) => [
               styles.primaryButton,
               { opacity: counts.total === 0 ? 0.45 : pressed ? 0.85 : 1 },
             ]}
           >
-            <Text style={styles.primaryButtonText}>Run my queue</Text>
+            <Text style={styles.primaryButtonText}>Open claims</Text>
+          </Pressable>
+          <Pressable onPress={() => navigation.navigate("MyClaims")} style={styles.secondaryHeroButton}>
+            <Text style={styles.secondaryHeroButtonText}>Your claims</Text>
           </Pressable>
         </View>
 
@@ -144,44 +238,30 @@ export function QueueScreen({ navigation }: Props) {
           }
           renderItem={({ item }) => {
             if (!item) return null;
-            const status = queue.statusById[item.claim_id] || "queued";
-            const statusLabel =
-              status === "fee_paid"
-                ? "Fee paid"
-                : status === "paid"
-                  ? "Paid"
-                  : status === "submitted_user"
-                    ? "Submitted (you)"
-                    : "Queued";
-            const feeAmountCents =
-              item.payout_up_to != null ? Math.round(item.payout_up_to * 0.2 * 100) : 1000;
             return (
               <View style={styles.card}>
-                <Text style={styles.brand}>{item.brand.toUpperCase()}</Text>
-                <Text style={styles.title}>{item.title}</Text>
-                <Text style={styles.meta}>
-                  Mode: {item.mode_default === "guided_webview" ? "Guided" : "Track"} · Status: {statusLabel}
-                  {item.payout_up_to != null ? ` · Up to $${item.payout_up_to.toLocaleString()}` : ""}
-                </Text>
+                <View style={styles.cardRow}>
+                  <BrandLogo brand={item.brand} size={44} borderRadius={10} imageStyle={styles.cardLogo} />
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.title}>{formatClaimTitleForDisplay(item, profileCountry)}</Text>
+                    <Text style={styles.meta}>
+                      Mode: {item.mode_default === "guided_webview" ? "Guided" : "Track"}
+                    </Text>
+                    <Text style={styles.meta}>ID: {formatClaimIdRequirement(item)}</Text>
+                    <Text style={styles.meta}>Proof: {formatClaimProofRequirement(item)}</Text>
+                    <Text style={styles.meta}>Deadline: {formatClaimDeadline(item)}</Text>
+                    <Text style={styles.meta}>{formatClaimUpTo(item.payout_up_to)}</Text>
+                  </View>
+                </View>
                 <View style={styles.row}>
-                  {status === "paid" ? (
-                    <Pressable
-                      onPress={() => setFeeModal({ claimId: item.claim_id, amountCents: feeAmountCents })}
-                      style={styles.feeButton}
-                    >
-                      <Text style={styles.feeButtonText}>Pay 20% fee</Text>
-                    </Pressable>
-                  ) : null}
-                  {status === "submitted_user" ? (
-                    <Pressable
-                      onPress={() => void queue.setStatus(item.claim_id, "paid")}
-                      style={styles.secondaryButton}
-                    >
-                      <Text style={styles.secondaryButtonText}>Mark as paid</Text>
-                    </Pressable>
-                  ) : null}
-                  <Pressable onPress={() => void remove(item.claim_id)} style={styles.dangerButton}>
-                    <Text style={styles.dangerButtonText}>Remove</Text>
+                  <Pressable
+                    onPress={() => void remove(item.claim_id)}
+                    style={[styles.dangerButton, removingClaimId === item.claim_id ? { opacity: 0.65 } : null]}
+                    disabled={Boolean(removingClaimId)}
+                  >
+                    <Text style={styles.dangerButtonText}>
+                      {removingClaimId === item.claim_id ? "Removing..." : "Remove"}
+                    </Text>
                   </Pressable>
                 </View>
               </View>
@@ -190,19 +270,6 @@ export function QueueScreen({ navigation }: Props) {
           contentContainerStyle={{ paddingBottom: 24 }}
         />
       </View>
-      {feeModal ? (
-        <FeePaymentModal
-          visible={true}
-          claimId={feeModal.claimId}
-          amountCents={feeModal.amountCents}
-          onSuccess={() => {
-            void queue.setStatus(feeModal.claimId, "fee_paid");
-            setFeeModal(null);
-            Alert.alert("Fee paid", "Thanks! Your 20% fee has been charged.");
-          }}
-          onCancel={() => setFeeModal(null)}
-        />
-      ) : null}
     </SafeAreaView>
   );
 }
@@ -211,8 +278,7 @@ const styles = {
   safe: { flex: 1, backgroundColor: colors.bg },
   header: {
     paddingHorizontal: 18,
-    paddingTop: 36,
-    paddingBottom: 12,
+    paddingVertical: 12,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
     flexDirection: "row" as const,
@@ -223,6 +289,15 @@ const styles = {
   headerBack: { width: 44, height: 36, alignItems: "center" as const, justifyContent: "center" as const },
   headerBackText: { fontSize: 18, fontWeight: "900" as const, color: colors.primary },
   headerTitle: { fontSize: 20, fontWeight: "900" as const, color: colors.primary },
+  headerButton: {
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 999,
+    backgroundColor: "#fff",
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  headerButtonText: { fontSize: 14, fontWeight: "700" as const, color: colors.primary },
   container: { flex: 1, paddingHorizontal: 18, paddingTop: 14 },
   hero: { backgroundColor: "#fff", borderWidth: 1, borderColor: colors.border, borderRadius: 22, padding: 16, marginBottom: 12 },
   h1: { fontSize: 22, fontWeight: "900" as const, color: colors.primary },
@@ -232,21 +307,29 @@ const styles = {
   pill: { borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, fontSize: 12, fontWeight: "800" as const, color: colors.primary },
   primaryButton: { marginTop: 12, backgroundColor: colors.primary, borderRadius: 16, paddingVertical: 14, alignItems: "center" as const },
   primaryButtonText: { fontSize: 15, fontWeight: "900" as const, color: "#fff" },
+  secondaryHeroButton: {
+    marginTop: 10,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: "#fff",
+    borderRadius: 16,
+    paddingVertical: 12,
+    alignItems: "center" as const,
+  },
+  secondaryHeroButtonText: { fontSize: 14, fontWeight: "900" as const, color: colors.primary },
   empty: { backgroundColor: "#fff", borderWidth: 1, borderColor: colors.border, borderRadius: 22, padding: 16 },
   emptyText: { color: colors.textMuted, fontSize: 14 },
   card: { backgroundColor: "#fff", borderWidth: 1, borderColor: colors.border, borderRadius: 22, padding: 16, marginBottom: 10 },
+  cardRow: { flexDirection: "row" as const, alignItems: "center" as const, gap: 12 },
+  cardLogo: { width: 44, height: 44, resizeMode: "contain" as const, borderRadius: 8 },
   brand: { fontSize: 11, fontWeight: "800" as const, letterSpacing: 1.4, color: "rgba(21,63,51,0.55)" },
   title: { marginTop: 6, fontSize: 16, fontWeight: "900" as const, color: colors.primary },
   meta: { marginTop: 8, fontSize: 13, color: colors.textMuted },
   row: { marginTop: 10, flexDirection: "row" as const, gap: 10, flexWrap: "wrap" as const },
-  secondaryButton: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: "#fff" },
-  secondaryButtonText: { fontSize: 13, fontWeight: "900" as const, color: colors.primary },
-  feeButton: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 14, backgroundColor: colors.primary },
-  feeButtonText: { fontSize: 13, fontWeight: "900" as const, color: "#fff" },
   dangerButton: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 14, borderWidth: 1, borderColor: "rgba(180,35,24,0.25)", backgroundColor: colors.dangerBg },
   dangerButtonText: { fontSize: 13, fontWeight: "900" as const, color: colors.danger },
   headerLeftRow: { flexDirection: "row" as const, alignItems: "center" as const },
-  menuButton: { width: 40, height: 40, justifyContent: "center" as const, alignItems: "center" as const, marginRight: 8 },
+  menuButton: { width: 48, height: 40, justifyContent: "center" as const, alignItems: "center" as const, marginRight: 8 },
   menuIcon: { fontSize: 20, color: colors.primary },
   drawerOverlay: { position: "absolute" as const, left: 0, top: 0, right: 0, bottom: 0, backgroundColor: "rgba(0,0,0,0.25)" },
   drawer: {
@@ -264,14 +347,18 @@ const styles = {
   },
   drawerTitle: { fontSize: 18, fontWeight: "800" as const, marginBottom: 12, color: colors.primary },
   drawerItem: { paddingVertical: 12 },
+  drawerItemActive: {
+    borderRadius: 12,
+    paddingHorizontal: 10,
+    backgroundColor: "rgba(33,122,85,0.10)",
+    borderWidth: 1,
+    borderColor: "rgba(33,122,85,0.25)",
+  },
   drawerItemDisabled: { paddingVertical: 12, opacity: 0.6 },
   drawerItemText: { fontSize: 16, color: colors.primary, fontWeight: "700" as const },
+  drawerItemTextActive: { color: colors.secondary },
   brandContainer: { flexDirection: "row" as const, alignItems: "center" as const },
   logoText: { fontSize: 28, fontFamily: "FF Fago", color: colors.secondary, fontWeight: "900" as const },
-  logo: { fontSize: 26, fontWeight: "700" as const, color: colors.primary },
   headerRight: { flexDirection: "row" as const, alignItems: "center" as const },
-  bellButton: { width: 52, height: 52, alignItems: "center" as const, justifyContent: "center" as const, marginLeft: 8, borderRadius: 999, backgroundColor: "transparent" },
-  bellIcon: { fontSize: 20, color: "#fff" },
-  bellImage: { width: 30, height: 30, resizeMode: "contain" as const },
 };
 

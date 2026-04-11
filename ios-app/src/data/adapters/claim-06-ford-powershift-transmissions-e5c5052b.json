@@ -1,0 +1,468 @@
+{
+  "claim_id": "ford-powershift-transmissions-e5c5052b",
+  "mode": "guided_webview",
+  "version": "0.1.3",
+  "status": "draft",
+  "urls": {
+    "landing_url": "https://fordtransmissionsettlement.com/",
+    "start_url": "https://fordtransmissionsettlement.com/submit-a-claim.aspx",
+    "portal_url": "https://kccsecure.com/fordtransmissionsettlement/Claimant/Index",
+    "docs_url": "https://fordtransmissionsettlement.com/case-documents.aspx"
+  },
+  "allowlist": {
+    "allowed_hosts": [
+      "fordtransmissionsettlement.com",
+      "www.fordtransmissionsettlement.com",
+      "kccsecure.com",
+      "www.google.com",
+      "www.gstatic.com",
+      "www.recaptcha.net"
+    ]
+  },
+  "requirements": {
+    "required_secrets": [
+      "claim_id"
+    ],
+    "recommended_docs": [
+      "repair_order",
+      "proof_of_payment",
+      "invoice"
+    ]
+  },
+  "steps": [
+    {
+      "id": "entry",
+      "label": "Claim Entry",
+      "match": {
+        "url_contains": [
+          "fordtransmissionsettlement.com/submit-a-claim.aspx"
+        ]
+      },
+      "instructions": [
+        "Open the official claim entry link on this page.",
+        "Continue to the secure claimant portal."
+      ],
+      "prefill_actions": []
+    },
+    {
+      "id": "login",
+      "label": "Login",
+      "match": {
+        "url_contains": [
+          "/Claimant/Index",
+          "/Claimant/Login"
+        ]
+      },
+      "instructions": [
+        "Enter your Claim ID to sign in.",
+        "If the official form asks for VIN details, enter them on the official page."
+      ],
+      "prefill_actions": [
+        {
+          "targets": [
+            {
+              "byName": "Claim8"
+            },
+            {
+              "byName": "ClaimID"
+            },
+            {
+              "byName": "ClaimId"
+            },
+            {
+              "byName": "ClaimNumber"
+            },
+            {
+              "byName": "NoticeID"
+            },
+            {
+              "bySelector": "input[name='Claim8'], input[name*='ClaimID'], input[id*='ClaimID'], input[name*='ClaimId'], input[id*='ClaimId'], input[name*='ClaimNumber'], input[id*='ClaimNumber'], input[name*='Notice'], input[id*='Notice']"
+            }
+          ],
+          "value": {
+            "source": "secret",
+            "type": "claim_id"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "PIN"
+            },
+            {
+              "byName": "Pin"
+            },
+            {
+              "byName": "VINLast7"
+            },
+            {
+              "byName": "Last7VIN"
+            },
+            {
+              "bySelector": "input[name='PIN'], input[name*='VINLast7'], input[id*='VINLast7'], input[name*='Last7'], input[id*='Last7'], input[name*='pin'], input[id*='pin']"
+            }
+          ],
+          "value": {
+            "source": "secret",
+            "type": "vin_last7"
+          }
+        }
+      ]
+    },
+    {
+      "id": "select_claim_type",
+      "label": "Choose Claim Type",
+      "match": {
+        "url_contains": [
+          "/Claimant/SelectClaim"
+        ]
+      },
+      "instructions": [
+        "Pick the claim form type that matches your situation.",
+        "Continue on the official page."
+      ],
+      "prefill_actions": []
+    },
+    {
+      "id": "claim_form_generic",
+      "label": "Claim Form",
+      "match": {
+        "url_contains": [
+          "/Claimant/"
+        ]
+      },
+      "instructions": [
+        "Quick check: your contact info is filled in.",
+        "Fill the vehicle + eligibility questions, then submit on the official page."
+      ],
+      "prefill_actions": [
+        {
+          "targets": [
+            {
+              "byName": "FirstName"
+            },
+            {
+              "byName": "ClaimantFirstName"
+            },
+            {
+              "bySelector": "input[autocomplete='given-name'], input[name*='FirstName'], input[id*='FirstName']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "identity.first_name"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "LastName"
+            },
+            {
+              "byName": "ClaimantLastName"
+            },
+            {
+              "bySelector": "input[autocomplete='family-name'], input[name*='LastName'], input[id*='LastName']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "identity.last_name"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "Addr1"
+            },
+            {
+              "byName": "Address"
+            },
+            {
+              "byName": "Address1"
+            },
+            {
+              "bySelector": "input[autocomplete='address-line1'], input[name*='Addr1'], input[id*='Addr1'], input[name*='Address'], input[id*='Address'], textarea[name*='Address'], textarea[id*='Address']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "address.street1"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "City"
+            },
+            {
+              "bySelector": "input[autocomplete='address-level2'], input[name='City'], input[id='City'], input[name*='City'], input[id*='City']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "address.city"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "State"
+            },
+            {
+              "byName": "Province"
+            },
+            {
+              "bySelector": "select[autocomplete='address-level1'], select[name*='State'], select[id*='State'], select[name*='Province'], select[id*='Province'], [role='combobox'][name*='State'], [role='combobox'][id*='State']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "address.region"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "Zip"
+            },
+            {
+              "byName": "ZipCode"
+            },
+            {
+              "byName": "PostalCode"
+            },
+            {
+              "bySelector": "input[autocomplete='postal-code'], input[name*='Zip'], input[id*='Zip'], input[name*='Postal'], input[id*='Postal']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "address.postal_code"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "Email"
+            },
+            {
+              "byName": "EmailAddress"
+            },
+            {
+              "bySelector": "input[type='email'], input[autocomplete='email'], input[name*='Email'], input[id*='Email']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "contact.email"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "Phone"
+            },
+            {
+              "byName": "PhoneNumber"
+            },
+            {
+              "byName": "CellPhone"
+            },
+            {
+              "bySelector": "input[type='tel'], input[autocomplete='tel'], input[name*='Phone'], input[id*='Phone'], input[name*='Mobile'], input[id*='Mobile']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "contact.phone"
+          }
+        }
+      ]
+    }
+  ],
+  "completion": {
+    "type": "user_confirmed_submit"
+  },
+  "field_inventory": {
+    "updated_at": "2026-03-03T00:23:35.348Z",
+    "fields": [
+      {
+        "key": "identity.first_name",
+        "source": "profile",
+        "required": true,
+        "targets": [
+          {
+            "byName": "FirstName"
+          },
+          {
+            "byName": "ClaimantFirstName"
+          },
+          {
+            "bySelector": "input[autocomplete='given-name'], input[name*='FirstName'], input[id*='FirstName']"
+          }
+        ]
+      },
+      {
+        "key": "identity.last_name",
+        "source": "profile",
+        "required": true,
+        "targets": [
+          {
+            "byName": "LastName"
+          },
+          {
+            "byName": "ClaimantLastName"
+          },
+          {
+            "bySelector": "input[autocomplete='family-name'], input[name*='LastName'], input[id*='LastName']"
+          }
+        ]
+      },
+      {
+        "key": "contact.email",
+        "source": "profile",
+        "required": true,
+        "targets": [
+          {
+            "byName": "Email"
+          },
+          {
+            "byName": "EmailAddress"
+          },
+          {
+            "bySelector": "input[type='email'], input[autocomplete='email'], input[name*='Email'], input[id*='Email']"
+          }
+        ]
+      },
+      {
+        "key": "contact.phone",
+        "source": "profile",
+        "required": true,
+        "targets": [
+          {
+            "byName": "Phone"
+          },
+          {
+            "byName": "PhoneNumber"
+          },
+          {
+            "byName": "CellPhone"
+          },
+          {
+            "bySelector": "input[type='tel'], input[autocomplete='tel'], input[name*='Phone'], input[id*='Phone'], input[name*='Mobile'], input[id*='Mobile']"
+          }
+        ]
+      },
+      {
+        "key": "address.street1",
+        "source": "profile",
+        "targets": [
+          {
+            "byName": "Addr1"
+          },
+          {
+            "byName": "Address"
+          },
+          {
+            "byName": "Address1"
+          },
+          {
+            "bySelector": "input[autocomplete='address-line1'], input[name*='Addr1'], input[id*='Addr1'], input[name*='Address'], input[id*='Address'], textarea[name*='Address'], textarea[id*='Address']"
+          }
+        ]
+      },
+      {
+        "key": "address.city",
+        "source": "profile",
+        "targets": [
+          {
+            "byName": "City"
+          },
+          {
+            "bySelector": "input[autocomplete='address-level2'], input[name='City'], input[id='City'], input[name*='City'], input[id*='City']"
+          }
+        ]
+      },
+      {
+        "key": "address.region",
+        "source": "profile",
+        "targets": [
+          {
+            "byName": "State"
+          },
+          {
+            "byName": "Province"
+          },
+          {
+            "bySelector": "select[autocomplete='address-level1'], select[name*='State'], select[id*='State'], select[name*='Province'], select[id*='Province'], [role='combobox'][name*='State'], [role='combobox'][id*='State']"
+          }
+        ]
+      },
+      {
+        "key": "address.postal_code",
+        "source": "profile",
+        "targets": [
+          {
+            "byName": "Zip"
+          },
+          {
+            "byName": "ZipCode"
+          },
+          {
+            "byName": "PostalCode"
+          },
+          {
+            "bySelector": "input[autocomplete='postal-code'], input[name*='Zip'], input[id*='Zip'], input[name*='Postal'], input[id*='Postal']"
+          }
+        ]
+      },
+      {
+        "key": "claim_id",
+        "source": "secret",
+        "required": true,
+        "targets": [
+          {
+            "byName": "Claim8"
+          },
+          {
+            "byName": "ClaimID"
+          },
+          {
+            "byName": "ClaimId"
+          },
+          {
+            "byName": "ClaimNumber"
+          },
+          {
+            "byName": "NoticeID"
+          },
+          {
+            "bySelector": "input[name='Claim8'], input[name*='ClaimID'], input[id*='ClaimID'], input[name*='ClaimId'], input[id*='ClaimId'], input[name*='ClaimNumber'], input[id*='ClaimNumber'], input[name*='Notice'], input[id*='Notice']"
+          }
+        ]
+      },
+      {
+        "key": "vin_last7",
+        "source": "secret",
+        "targets": [
+          {
+            "byName": "PIN"
+          },
+          {
+            "byName": "Pin"
+          },
+          {
+            "byName": "VINLast7"
+          },
+          {
+            "byName": "Last7VIN"
+          },
+          {
+            "bySelector": "input[name='PIN'], input[name*='VINLast7'], input[id*='VINLast7'], input[name*='Last7'], input[id*='Last7'], input[name*='pin'], input[id*='pin']"
+          }
+        ]
+      }
+    ]
+  }
+}

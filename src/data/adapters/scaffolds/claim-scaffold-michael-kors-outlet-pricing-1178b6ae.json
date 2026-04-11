@@ -1,0 +1,56 @@
+{
+  "claim_id": "michael-kors-outlet-pricing-1178b6ae",
+  "mode": "guided_webview",
+  "version": "0.1.0",
+  "status": "draft",
+  "urls": {
+    "landing_url": "https://www.michaelkorsoutletsettlement2026.com/",
+    "start_url": "https://www.michaelkorsoutletsettlement2026.com/",
+    "claim_form_url": "https://www.michaelkorsoutletsettlement2026.com/"
+  },
+  "allowlist": {
+    "allowed_hosts": [
+      "www.michaelkorsoutletsettlement2026.com"
+    ]
+  },
+  "requirements": {
+    "required_secrets": [],
+    "recommended_docs": [
+      "proof_of_purchase",
+      "receipt"
+    ]
+  },
+  "steps": [
+    {
+      "id": "entry",
+      "label": "Notice / Eligibility",
+      "match": {
+        "url_contains": [
+          "michaelkorsoutletsettlement2026.com"
+        ]
+      },
+      "instructions": [
+        "Review the eligibility dates and purchase criteria.",
+        "Choose notice-based filing or no-notice filing as shown on the site."
+      ],
+      "prefill_actions": []
+    },
+    {
+      "id": "claim_form",
+      "label": "Claim Form",
+      "match": {
+        "url_contains": [
+          "claim"
+        ]
+      },
+      "instructions": [
+        "Complete claimant and purchase details.",
+        "Submit the claim on the official page and return to Oyster to mark filed."
+      ],
+      "prefill_actions": []
+    }
+  ],
+  "completion": {
+    "type": "user_confirmed_submit"
+  }
+}

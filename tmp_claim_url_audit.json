@@ -1,0 +1,1307 @@
+[
+  {
+    "id": "amazon-prime-d31838ae",
+    "deadline": "2026-07-27",
+    "payout": "51",
+    "info": "https://subscriptionmembershipsettlement.com/",
+    "claim": "https://veritaconnect.com/subscriptionmembershipsettlement",
+    "claimCheck": {
+      "url": "https://veritaconnect.com/subscriptionmembershipsettlement",
+      "status": 403,
+      "finalUrl": "https://veritaconnect.com/subscriptionmembershipsettlement",
+      "error": null,
+      "dnsOk": true,
+      "host": "veritaconnect.com"
+    }
+  },
+  {
+    "id": "visa-mastercard-discover-amex-antitrust-illinois-4b7d2f19",
+    "deadline": "2026-05-19",
+    "payout": "null",
+    "info": "https://amexantitrust.com/",
+    "claim": "https://www.claimform.amexantitrust.com/",
+    "claimCheck": {
+      "url": "https://www.claimform.amexantitrust.com/",
+      "status": 200,
+      "finalUrl": "https://www.claimform.amexantitrust.com/",
+      "error": null,
+      "dnsOk": true,
+      "host": "www.claimform.amexantitrust.com"
+    }
+  },
+  {
+    "id": "google-play-store-antitrust-0303b989",
+    "deadline": "null",
+    "payout": "null",
+    "info": "https://googleplaystateagantitrustlitigation.com/",
+    "claim": "https://googleplaystateagantitrustlitigation.com/",
+    "claimCheck": {
+      "url": "https://googleplaystateagantitrustlitigation.com/",
+      "status": 200,
+      "finalUrl": "https://googleplaystateagantitrustlitigation.com/",
+      "error": null,
+      "dnsOk": true,
+      "host": "googleplaystateagantitrustlitigation.com"
+    }
+  },
+  {
+    "id": "facebook-user-privacy-settlement-2023-c0f9a8e1",
+    "deadline": "null",
+    "payout": "null",
+    "info": "https://www.facebookuserprivacysettlement.com/",
+    "claim": "https://www.facebookuserprivacysettlement.com/",
+    "claimCheck": {
+      "url": "https://www.facebookuserprivacysettlement.com/",
+      "status": 200,
+      "finalUrl": "https://www.facebookuserprivacysettlement.com/",
+      "error": null,
+      "dnsOk": true,
+      "host": "www.facebookuserprivacysettlement.com"
+    }
+  },
+  {
+    "id": "hyundai-kia-vehicle-theft-settlement-5cf8d3a7",
+    "deadline": "2027-03-31",
+    "payout": "4500",
+    "info": "https://www.acusettlement.com/hyundaikia/claim",
+    "claim": "https://www.acusettlement.com/hyundaikia/claim",
+    "claimCheck": {
+      "url": "https://www.acusettlement.com/hyundaikia/claim",
+      "status": 200,
+      "finalUrl": "https://www.acusettlement.com/hyundaikia/claim",
+      "error": null,
+      "dnsOk": true,
+      "host": "www.acusettlement.com"
+    }
+  },
+  {
+    "id": "balance-of-nature-supplements-7df3b2e6",
+    "deadline": "2026-03-11",
+    "payout": "30",
+    "info": "https://www.supplements-settlement.com/",
+    "claim": "https://www.supplements-settlement.com/claim",
+    "claimCheck": {
+      "url": "https://www.supplements-settlement.com/claim",
+      "status": 200,
+      "finalUrl": "https://www.supplements-settlement.com/claim",
+      "error": null,
+      "dnsOk": true,
+      "host": "www.supplements-settlement.com"
+    }
+  },
+  {
+    "id": "justplay-bipa-biometric-illinois-33e8f9a1",
+    "deadline": "2026-03-16",
+    "payout": "null",
+    "info": "https://justplaybipasettlement.com/",
+    "claim": "https://justplaybipasettlement.com/form/claim",
+    "claimCheck": {
+      "url": "https://justplaybipasettlement.com/form/claim",
+      "status": 200,
+      "finalUrl": "https://justplaybipasettlement.com/form/claim",
+      "error": null,
+      "dnsOk": true,
+      "host": "justplaybipasettlement.com"
+    }
+  },
+  {
+    "id": "toyota-camry-hvac-california-e32435ae",
+    "deadline": "2026-05-31",
+    "payout": "250",
+    "info": "https://www.toyotacaliforniahvacsettlement.com/en/Home/SubmitClaim",
+    "claim": "https://www.toyotacaliforniahvacsettlement.com/en/Claim",
+    "claimCheck": {
+      "url": "https://www.toyotacaliforniahvacsettlement.com/en/Claim",
+      "status": 403,
+      "finalUrl": "https://www.toyotacaliforniahvacsettlement.com/en/Claim",
+      "error": null,
+      "dnsOk": true,
+      "host": "www.toyotacaliforniahvacsettlement.com"
+    }
+  },
+  {
+    "id": "toyota-of-north-miami-unwanted-texts-996804c4",
+    "deadline": "2026-04-09",
+    "payout": "500",
+    "info": "https://frlautomotivetcpacase.com/",
+    "claim": "https://karpielfrlautomotive.claims-administrator.com/",
+    "claimCheck": {
+      "url": "https://karpielfrlautomotive.claims-administrator.com/",
+      "status": 200,
+      "finalUrl": "https://karpielfrlautomotive.claims-administrator.com/",
+      "error": null,
+      "dnsOk": true,
+      "host": "karpielfrlautomotive.claims-administrator.com"
+    }
+  },
+  {
+    "id": "ford-powershift-transmissions-e5c5052b",
+    "deadline": "null",
+    "payout": "2325",
+    "info": "https://fordtransmissionsettlement.com/",
+    "claim": "https://fordtransmissionsettlement.com/submit-a-claim.aspx",
+    "claimCheck": {
+      "url": "https://fordtransmissionsettlement.com/submit-a-claim.aspx",
+      "status": 403,
+      "finalUrl": "https://fordtransmissionsettlement.com/submit-a-claim.aspx",
+      "error": null,
+      "dnsOk": true,
+      "host": "fordtransmissionsettlement.com"
+    }
+  },
+  {
+    "id": "wells-fargo-free-trial-billing-fc314139",
+    "deadline": "2026-03-04",
+    "payout": "150",
+    "info": "https://freetrialrecurringbillingsettlement.com/",
+    "claim": "https://freetrialrecurringbillingsettlement.com/Login",
+    "claimCheck": {
+      "url": "https://freetrialrecurringbillingsettlement.com/Login",
+      "status": 403,
+      "finalUrl": "https://freetrialrecurringbillingsettlement.com/Login",
+      "error": null,
+      "dnsOk": true,
+      "host": "freetrialrecurringbillingsettlement.com"
+    }
+  },
+  {
+    "id": "robinhood-order-flow-8bb59ae1",
+    "deadline": "2026-07-13",
+    "payout": "25",
+    "info": "https://www.robinhoodorderflowsettlement.com/",
+    "claim": "https://forms.ksacms.com/efiling/fr/eform/robinhoodorderflowsettlement_claimform/new",
+    "claimCheck": {
+      "url": "https://forms.ksacms.com/efiling/fr/eform/robinhoodorderflowsettlement_claimform/new",
+      "status": 403,
+      "finalUrl": "https://forms.ksacms.com/efiling/fr/eform/robinhoodorderflowsettlement_claimform/new",
+      "error": null,
+      "dnsOk": true,
+      "host": "forms.ksacms.com"
+    }
+  },
+  {
+    "id": "new-york-times-subscriptions-e3eb8652",
+    "deadline": "2026-03-03",
+    "payout": "140",
+    "info": "https://newyorkagsettlement.com/",
+    "claim": "https://nyagnewyorktimes.claims-administrator.com/",
+    "claimCheck": {
+      "url": "https://nyagnewyorktimes.claims-administrator.com/",
+      "status": 200,
+      "finalUrl": "https://nyagnewyorktimes.claims-administrator.com/",
+      "error": null,
+      "dnsOk": true,
+      "host": "nyagnewyorktimes.claims-administrator.com"
+    }
+  },
+  {
+    "id": "toyota-airbag-control-units-1f372897",
+    "deadline": "2028-12-11",
+    "payout": "250",
+    "info": "https://www.airbagcontrolunitsettlement.com/",
+    "claim": "",
+    "claimCheck": {
+      "url": "",
+      "status": null,
+      "finalUrl": null,
+      "error": "Invalid URL",
+      "dnsOk": null,
+      "host": null
+    }
+  },
+  {
+    "id": "capital-one-credit-reports-06b2bf95",
+    "deadline": "null",
+    "payout": "null",
+    "info": "https://www.creditreportingsettlement.com/",
+    "claim": "https://www.creditreportingsettlement.com/",
+    "claimCheck": {
+      "url": "https://www.creditreportingsettlement.com/",
+      "status": 200,
+      "finalUrl": "https://www.creditreportingsettlement.com/",
+      "error": null,
+      "dnsOk": true,
+      "host": "www.creditreportingsettlement.com"
+    }
+  },
+  {
+    "id": "kaiser-permanente-out-of-network-claims-cdfa1229",
+    "deadline": "null",
+    "payout": "null",
+    "info": "https://www.outofnetworkhealthclaims.com/",
+    "claim": "https://www.outofnetworkhealthclaims.com/submit-claim",
+    "claimCheck": {
+      "url": "https://www.outofnetworkhealthclaims.com/submit-claim",
+      "status": 200,
+      "finalUrl": "https://www.outofnetworkhealthclaims.com/submit-claim",
+      "error": null,
+      "dnsOk": true,
+      "host": "www.outofnetworkhealthclaims.com"
+    }
+  },
+  {
+    "id": "kaiser-data-privacy-727ecb28",
+    "deadline": "2026-03-12",
+    "payout": "40",
+    "info": "https://kaiserprivacysettlement.com/online-claim-form/",
+    "claim": "https://kaiserprivacysettlement.com/online-claim-form/",
+    "claimCheck": {
+      "url": "https://kaiserprivacysettlement.com/online-claim-form/",
+      "status": 200,
+      "finalUrl": "https://kaiserprivacysettlement.com/online-claim-form/",
+      "error": null,
+      "dnsOk": true,
+      "host": "kaiserprivacysettlement.com"
+    }
+  },
+  {
+    "id": "doordash-california-driver-restitution-3f4c2c91",
+    "deadline": "2026-03-18",
+    "payout": "null",
+    "info": "https://doordashrestitutioneligibledrivers.com/",
+    "claim": "https://doordashrestitutioneligibledrivers.com/form/claim/",
+    "claimCheck": {
+      "url": "https://doordashrestitutioneligibledrivers.com/form/claim/",
+      "status": 200,
+      "finalUrl": "https://doordashrestitutioneligibledrivers.com/form/claim/",
+      "error": null,
+      "dnsOk": true,
+      "host": "doordashrestitutioneligibledrivers.com"
+    }
+  },
+  {
+    "id": "siriusxm-tcpa-telemarketing-6ed7b7b9",
+    "deadline": "2026-03-21",
+    "payout": "null",
+    "info": "https://www.sxmtcpasettlement.com/",
+    "claim": "https://www.sxmtcpasettlement.com/submit-claim",
+    "claimCheck": {
+      "url": "https://www.sxmtcpasettlement.com/submit-claim",
+      "status": 200,
+      "finalUrl": "https://www.sxmtcpasettlement.com/submit-claim",
+      "error": null,
+      "dnsOk": true,
+      "host": "www.sxmtcpasettlement.com"
+    }
+  },
+  {
+    "id": "michael-kors-outlet-pricing-1178b6ae",
+    "deadline": "2026-03-20",
+    "payout": "30",
+    "info": "https://www.michaelkorsoutletsettlement2026.com/",
+    "claim": "https://www.michaelkorsoutletsettlement2026.com/form/claim/",
+    "claimCheck": {
+      "url": "https://www.michaelkorsoutletsettlement2026.com/form/claim/",
+      "status": 200,
+      "finalUrl": "https://www.michaelkorsoutletsettlement2026.com/form/claim/",
+      "error": null,
+      "dnsOk": true,
+      "host": "www.michaelkorsoutletsettlement2026.com"
+    }
+  },
+  {
+    "id": "panda-express-data-breach-b0f10a74",
+    "deadline": "2026-04-10",
+    "payout": "5000",
+    "info": "https://prgbreachsettlement.com/home/",
+    "claim": "https://prgbreachsettlement-claimform.azurewebsites.net/",
+    "claimCheck": {
+      "url": "https://prgbreachsettlement-claimform.azurewebsites.net/",
+      "status": 200,
+      "finalUrl": "https://prgbreachsettlement-claimform.azurewebsites.net/",
+      "error": null,
+      "dnsOk": true,
+      "host": "prgbreachsettlement-claimform.azurewebsites.net"
+    }
+  },
+  {
+    "id": "dollar-general-shelf-pricing-b8b0306b",
+    "deadline": "2026-04-13",
+    "payout": "20",
+    "info": "https://dgpricesettlement.com/",
+    "claim": "https://dgpricesettlement.com/submit-claim",
+    "claimCheck": {
+      "url": "https://dgpricesettlement.com/submit-claim",
+      "status": 200,
+      "finalUrl": "https://dgpricesettlement.com/submit-claim",
+      "error": null,
+      "dnsOk": true,
+      "host": "dgpricesettlement.com"
+    }
+  },
+  {
+    "id": "tinder-age-discrimination-california-9ad65f2b",
+    "deadline": "2026-08-18",
+    "payout": "null",
+    "info": "https://www.tindercalclassaction.com/",
+    "claim": "https://veritaconnect.com/tindercalclassaction/Claimant/VerificationForm",
+    "claimCheck": {
+      "url": "https://veritaconnect.com/tindercalclassaction/Claimant/VerificationForm",
+      "status": 403,
+      "finalUrl": "https://veritaconnect.com/tindercalclassaction/Claimant/VerificationForm",
+      "error": null,
+      "dnsOk": true,
+      "host": "veritaconnect.com"
+    }
+  },
+  {
+    "id": "la-times-cipa-tracker-3b13aa5c",
+    "deadline": "2026-05-20",
+    "payout": "5",
+    "info": "https://www.latimescipasettlement.com/faq",
+    "claim": "https://forms.ksacms.com/efiling/fr/singlepage/MirmalekvLATimes/new?form-version=1",
+    "claimCheck": {
+      "url": "https://forms.ksacms.com/efiling/fr/singlepage/MirmalekvLATimes/new?form-version=1",
+      "status": 403,
+      "finalUrl": "https://forms.ksacms.com/efiling/fr/singlepage/MirmalekvLATimes/new?form-version=1",
+      "error": null,
+      "dnsOk": true,
+      "host": "forms.ksacms.com"
+    }
+  },
+  {
+    "id": "hackerone-data-breach-settlement-ce65b973",
+    "deadline": "2026-04-17",
+    "payout": "5000",
+    "info": "https://www.claimdepot.com/settlements/hackerone-data-breach-settlement",
+    "claim": "https://www.hackeronesettlement.com/form/claim/",
+    "claimCheck": {
+      "url": "https://www.hackeronesettlement.com/form/claim/",
+      "status": null,
+      "finalUrl": null,
+      "error": "dns:ENOTFOUND",
+      "dnsOk": false,
+      "host": "www.hackeronesettlement.com"
+    }
+  },
+  {
+    "id": "everest-data-breach-settlement-f0692705",
+    "deadline": "2026-04-14",
+    "payout": "5000",
+    "info": "https://www.claimdepot.com/settlements/everest-data-breach-settlement",
+    "claim": "https://www.everestdatasettlement.com/form/claim",
+    "claimCheck": {
+      "url": "https://www.everestdatasettlement.com/form/claim",
+      "status": null,
+      "finalUrl": null,
+      "error": "dns:ENOTFOUND",
+      "dnsOk": false,
+      "host": "www.everestdatasettlement.com"
+    }
+  },
+  {
+    "id": "eqisum-data-breach-settlement-81a102d4",
+    "deadline": "2026-04-08",
+    "payout": "5000",
+    "info": "https://www.claimdepot.com/settlements/eqisum-data-breach-settlement",
+    "claim": "https://eqisumsettlement.com/form/claim",
+    "claimCheck": {
+      "url": "https://eqisumsettlement.com/form/claim",
+      "status": null,
+      "finalUrl": null,
+      "error": "dns:ENOTFOUND",
+      "dnsOk": false,
+      "host": "eqisumsettlement.com"
+    }
+  },
+  {
+    "id": "southern-california-edison-utility-collections-settlemen-1a9b4405",
+    "deadline": "2026-06-13",
+    "payout": "null",
+    "info": "https://www.claimdepot.com/settlements/southern-california-edison-utility-collections-settlement",
+    "claim": "https://www.utilitycollectionssettlement.com/form/claim",
+    "claimCheck": {
+      "url": "https://www.utilitycollectionssettlement.com/form/claim",
+      "status": null,
+      "finalUrl": null,
+      "error": "dns:ENOTFOUND",
+      "dnsOk": false,
+      "host": "www.utilitycollectionssettlement.com"
+    }
+  },
+  {
+    "id": "powerschool-data-breach-settlement-726a8e28",
+    "deadline": "2026-06-02",
+    "payout": "null",
+    "info": "https://www.claimdepot.com/settlements/powerschool-data-breach-settlement",
+    "claim": "https://www.powerschooldatasettlement.com/form/claim",
+    "claimCheck": {
+      "url": "https://www.powerschooldatasettlement.com/form/claim",
+      "status": null,
+      "finalUrl": null,
+      "error": "dns:ENOTFOUND",
+      "dnsOk": false,
+      "host": "www.powerschooldatasettlement.com"
+    }
+  },
+  {
+    "id": "cathay-bank-data-breach-settlement-0e1186e1",
+    "deadline": "2026-04-18",
+    "payout": "5000",
+    "info": "https://www.claimdepot.com/settlements/cathay-bank-data-breach-settlement",
+    "claim": "https://cathaybankdatabreachsettlement.com/form/claim",
+    "claimCheck": {
+      "url": "https://cathaybankdatabreachsettlement.com/form/claim",
+      "status": null,
+      "finalUrl": null,
+      "error": "dns:ENOTFOUND",
+      "dnsOk": false,
+      "host": "cathaybankdatabreachsettlement.com"
+    }
+  },
+  {
+    "id": "infiniti-cvt-settlement-2626f85f",
+    "deadline": "2026-05-08",
+    "payout": "null",
+    "info": "https://www.claimdepot.com/settlements/infiniti-cvt-settlement",
+    "claim": "https://www.infiniticvtsettlement.com/form/claim",
+    "claimCheck": {
+      "url": "https://www.infiniticvtsettlement.com/form/claim",
+      "status": null,
+      "finalUrl": null,
+      "error": "dns:ENOTFOUND",
+      "dnsOk": false,
+      "host": "www.infiniticvtsettlement.com"
+    }
+  },
+  {
+    "id": "smith-s-employee-data-breach-settlement-9c24321b",
+    "deadline": "2026-04-14",
+    "payout": "5000",
+    "info": "https://www.claimdepot.com/settlements/smiths-employee-data-breach-settlement",
+    "claim": "https://www.smithsemployeedatabreachsettlement.com/form/claim",
+    "claimCheck": {
+      "url": "https://www.smithsemployeedatabreachsettlement.com/form/claim",
+      "status": null,
+      "finalUrl": null,
+      "error": "dns:ENOTFOUND",
+      "dnsOk": false,
+      "host": "www.smithsemployeedatabreachsettlement.com"
+    }
+  },
+  {
+    "id": "ideal-barber-supply-data-breach-settlement-65de23da",
+    "deadline": "2026-05-26",
+    "payout": "5000",
+    "info": "https://www.claimdepot.com/settlements/ideal-barber-supply-data-breach-settlement",
+    "claim": "https://www.idealbarbersupplysettlement.com/form/claim",
+    "claimCheck": {
+      "url": "https://www.idealbarbersupplysettlement.com/form/claim",
+      "status": null,
+      "finalUrl": null,
+      "error": "dns:ENOTFOUND",
+      "dnsOk": false,
+      "host": "www.idealbarbersupplysettlement.com"
+    }
+  },
+  {
+    "id": "lifelock-data-breach-settlement-7d055e14",
+    "deadline": "2026-05-19",
+    "payout": "null",
+    "info": "https://www.claimdepot.com/settlements/lifelock-data-breach-settlement",
+    "claim": "https://www.lifelockdataincidentsettlement.com/form/claim",
+    "claimCheck": {
+      "url": "https://www.lifelockdataincidentsettlement.com/form/claim",
+      "status": null,
+      "finalUrl": null,
+      "error": "dns:ENOTFOUND",
+      "dnsOk": false,
+      "host": "www.lifelockdataincidentsettlement.com"
+    }
+  },
+  {
+    "id": "choose-health-adr-practices-settlement-c5226145",
+    "deadline": "2026-03-30",
+    "payout": "null",
+    "info": "https://www.claimdepot.com/settlements/choose-health-adr-practices-settlement",
+    "claim": "https://www.choosehealthclassactionsettlement.com/form/claim",
+    "claimCheck": {
+      "url": "https://www.choosehealthclassactionsettlement.com/form/claim",
+      "status": null,
+      "finalUrl": null,
+      "error": "dns:ENOTFOUND",
+      "dnsOk": false,
+      "host": "www.choosehealthclassactionsettlement.com"
+    }
+  },
+  {
+    "id": "g-skill-rgb-software-privacy-settlement-d1e4ee6b",
+    "deadline": "2026-04-11",
+    "payout": "null",
+    "info": "https://www.claimdepot.com/settlements/gskill-rgb-software-privacy-settlement",
+    "claim": "https://gskillrgbsoftwaresettlement.com/form/claim",
+    "claimCheck": {
+      "url": "https://gskillrgbsoftwaresettlement.com/form/claim",
+      "status": null,
+      "finalUrl": null,
+      "error": "dns:ENOTFOUND",
+      "dnsOk": false,
+      "host": "gskillrgbsoftwaresettlement.com"
+    }
+  },
+  {
+    "id": "joint-juice-deceptive-marketing-settlement-781f0ea0",
+    "deadline": "2026-04-10",
+    "payout": "null",
+    "info": "https://www.claimdepot.com/settlements/joint-juice-deceptive-marketing-settlement",
+    "claim": "https://jointjuicesettlement.com/submit-claim/",
+    "claimCheck": {
+      "url": "https://jointjuicesettlement.com/submit-claim/",
+      "status": 404,
+      "finalUrl": "https://www.jointjuicesettlement.com/submit-claim/",
+      "error": null,
+      "dnsOk": true,
+      "host": "jointjuicesettlement.com"
+    }
+  },
+  {
+    "id": "revitalash-false-advertising-settlement-70708bbb",
+    "deadline": "2026-04-14",
+    "payout": "null",
+    "info": "https://www.claimdepot.com/settlements/revitalash-false-advertising-settlement",
+    "claim": "https://www.revitalashclassactionsettlement.com/form/claim/",
+    "claimCheck": {
+      "url": "https://www.revitalashclassactionsettlement.com/form/claim/",
+      "status": null,
+      "finalUrl": null,
+      "error": "dns:ENOTFOUND",
+      "dnsOk": false,
+      "host": "www.revitalashclassactionsettlement.com"
+    }
+  },
+  {
+    "id": "traeger-pellet-grills-settlement-431c714f",
+    "deadline": "2026-05-23",
+    "payout": "null",
+    "info": "https://www.claimdepot.com/settlements/traeger-pellet-grills-settlement",
+    "claim": "https://www.traegergrillsettlement.com/form/claim",
+    "claimCheck": {
+      "url": "https://www.traegergrillsettlement.com/form/claim",
+      "status": null,
+      "finalUrl": null,
+      "error": "dns:ENOTFOUND",
+      "dnsOk": false,
+      "host": "www.traegergrillsettlement.com"
+    }
+  },
+  {
+    "id": "suntrust-overdraft-fees-settlement-9fcbf1eb",
+    "deadline": "2026-08-31",
+    "payout": "300",
+    "info": "https://topclassactions.com/lawsuit-settlements/open-lawsuit-settlements/240m-suntrust-overdraft-fees-class-action-settlement/",
+    "claim": "https://www.suntrustoverdraftsettlement.com/submit-a-claim-form",
+    "claimCheck": {
+      "url": "https://www.suntrustoverdraftsettlement.com/submit-a-claim-form",
+      "status": null,
+      "finalUrl": null,
+      "error": "dns:ENOTFOUND",
+      "dnsOk": false,
+      "host": "www.suntrustoverdraftsettlement.com"
+    }
+  },
+  {
+    "id": "gamefowl-feed-antitrust-settlement-95d5738d",
+    "deadline": "2026-06-27",
+    "payout": "100",
+    "info": "https://topclassactions.com/lawsuit-settlements/open-lawsuit-settlements/19-1m-gamefowl-feed-antitrust-class-action-settlement/",
+    "claim": "https://gamefowlfeedsettlement.com/",
+    "claimCheck": {
+      "url": "https://gamefowlfeedsettlement.com/",
+      "status": null,
+      "finalUrl": null,
+      "error": "dns:ENOTFOUND",
+      "dnsOk": false,
+      "host": "gamefowlfeedsettlement.com"
+    }
+  },
+  {
+    "id": "westlake-services-consumer-fees-settlement-239f8703",
+    "deadline": "2026-05-18",
+    "payout": "128",
+    "info": "https://topclassactions.com/lawsuit-settlements/open-lawsuit-settlements/1-2m-westlake-services-consumer-fees-class-action-settlement/",
+    "claim": "https://www.klarefeesettlement.com/submit-claim/",
+    "claimCheck": {
+      "url": "https://www.klarefeesettlement.com/submit-claim/",
+      "status": 404,
+      "finalUrl": "https://www.klarefeesettlement.com/submit-claim/",
+      "error": null,
+      "dnsOk": true,
+      "host": "www.klarefeesettlement.com"
+    }
+  },
+  {
+    "id": "uprise-data-breach-settlement-d6b8b1b8",
+    "deadline": "2026-05-11",
+    "payout": "3000",
+    "info": "https://topclassactions.com/lawsuit-settlements/open-lawsuit-settlements/4-95m-uprise-data-breach-class-action-settlement/",
+    "claim": "https://uprisedatabreachsettlement.com/claim-form/",
+    "claimCheck": {
+      "url": "https://uprisedatabreachsettlement.com/claim-form/",
+      "status": null,
+      "finalUrl": null,
+      "error": "dns:ENOTFOUND",
+      "dnsOk": false,
+      "host": "uprisedatabreachsettlement.com"
+    }
+  },
+  {
+    "id": "granite-data-breach-settlement-1f93c4e0",
+    "deadline": "2026-04-27",
+    "payout": "5000",
+    "info": "https://topclassactions.com/lawsuit-settlements/open-lawsuit-settlements/3m-granite-data-breach-class-action-settlement/",
+    "claim": "https://www.granitedatabreachsettlement.com/submit-claim-form",
+    "claimCheck": {
+      "url": "https://www.granitedatabreachsettlement.com/submit-claim-form",
+      "status": null,
+      "finalUrl": null,
+      "error": "dns:ENOTFOUND",
+      "dnsOk": false,
+      "host": "www.granitedatabreachsettlement.com"
+    }
+  },
+  {
+    "id": "gryphon-healthcare-data-breach-settlement-d78d0e80",
+    "deadline": "2026-04-16",
+    "payout": "5000",
+    "info": "https://topclassactions.com/lawsuit-settlements/open-lawsuit-settlements/2-8m-gryphon-healthcare-data-breach-class-action-settlement",
+    "claim": "https://gryphonhealthcaredatasettlement.com/form/claim",
+    "claimCheck": {
+      "url": "https://gryphonhealthcaredatasettlement.com/form/claim",
+      "status": 200,
+      "finalUrl": "https://gryphonhealthcaredatasettlement.com/form/claim",
+      "error": null,
+      "dnsOk": true,
+      "host": "gryphonhealthcaredatasettlement.com"
+    }
+  },
+  {
+    "id": "aadhaar-data-breach-settlement-490cf3b7",
+    "deadline": "2026-05-28",
+    "payout": "2000",
+    "info": "https://topclassactions.com/lawsuit-settlements/open-lawsuit-settlements/2-58m-aadhaar-data-breach-class-action-settlement/",
+    "claim": "https://aadhaardatabreachsettlement.com/",
+    "claimCheck": {
+      "url": "https://aadhaardatabreachsettlement.com/",
+      "status": null,
+      "finalUrl": null,
+      "error": "dns:ENOTFOUND",
+      "dnsOk": false,
+      "host": "aadhaardatabreachsettlement.com"
+    }
+  },
+  {
+    "id": "easypost-data-breach-settlement-2661b81b",
+    "deadline": "2026-04-28",
+    "payout": "3000",
+    "info": "https://topclassactions.com/lawsuit-settlements/open-lawsuit-settlements/2-5m-easypost-data-breach-class-action-settlement/",
+    "claim": "https://easypostdatasettlement.com/",
+    "claimCheck": {
+      "url": "https://easypostdatasettlement.com/",
+      "status": null,
+      "finalUrl": null,
+      "error": "dns:ENOTFOUND",
+      "dnsOk": false,
+      "host": "easypostdatasettlement.com"
+    }
+  },
+  {
+    "id": "aaa-insurance-class-action-settlement-bd11e698",
+    "deadline": "2026-04-29",
+    "payout": "25000",
+    "info": "https://www.claimdepot.com/settlements/aaa-uim-settlement",
+    "claim": "https://aaauimsettlement.com/Login",
+    "claimCheck": {
+      "url": "https://aaauimsettlement.com/Login",
+      "status": 403,
+      "finalUrl": "https://aaauimsettlement.com/Login",
+      "error": null,
+      "dnsOk": true,
+      "host": "aaauimsettlement.com"
+    }
+  },
+  {
+    "id": "aetna-lgbtq-infertility-coverage-settlement-689b8e9e",
+    "deadline": "2026-06-29",
+    "payout": "10000",
+    "info": "https://www.claimdepot.com/settlements/california-infertility-settlement",
+    "claim": "https://www.californiainfertilitysettlement.com/berton-v-aetna-claim-form-login/",
+    "claimCheck": {
+      "url": "https://www.californiainfertilitysettlement.com/berton-v-aetna-claim-form-login/",
+      "status": 403,
+      "finalUrl": "https://www.californiainfertilitysettlement.com/berton-v-aetna-claim-form-login/",
+      "error": null,
+      "dnsOk": true,
+      "host": "www.californiainfertilitysettlement.com"
+    }
+  },
+  {
+    "id": "akeela-inc-data-breach-class-action-settlement-1f99fdc2",
+    "deadline": "2026-05-25",
+    "payout": "null",
+    "info": "https://www.claimdepot.com/settlements/akeela-settlement",
+    "claim": "https://akeelasettlement.com/form/claim",
+    "claimCheck": {
+      "url": "https://akeelasettlement.com/form/claim",
+      "status": 200,
+      "finalUrl": "https://akeelasettlement.com/form/claim",
+      "error": null,
+      "dnsOk": true,
+      "host": "akeelasettlement.com"
+    }
+  },
+  {
+    "id": "alphacentric-securities-class-action-settlement-837b38b9",
+    "deadline": "2026-05-26",
+    "payout": "10",
+    "info": "https://www.claimdepot.com/settlements/alphacentric-securities-litigation",
+    "claim": "https://alphacentricsecuritieslitigation.com/file-online-claim-form/",
+    "claimCheck": {
+      "url": "https://alphacentricsecuritieslitigation.com/file-online-claim-form/",
+      "status": 200,
+      "finalUrl": "https://alphacentricsecuritieslitigation.com/file-online-claim-form/",
+      "error": null,
+      "dnsOk": true,
+      "host": "alphacentricsecuritieslitigation.com"
+    }
+  },
+  {
+    "id": "arizona-ag-reaches-hefty-bag-false-advertising-settlemen-136aa540",
+    "deadline": "2026-10-01",
+    "payout": "null",
+    "info": "https://www.claimdepot.com/settlements/azag-hefty-settlement",
+    "claim": "https://consumer-complaint.azag.gov/PublicComplaint/complainant.aspx",
+    "claimCheck": {
+      "url": "https://consumer-complaint.azag.gov/PublicComplaint/complainant.aspx",
+      "status": 200,
+      "finalUrl": "https://consumer-complaint.azag.gov/publiccomplaint/begin.aspx",
+      "error": null,
+      "dnsOk": true,
+      "host": "consumer-complaint.azag.gov"
+    }
+  },
+  {
+    "id": "choose-your-horizon-california-privacy-settlement-1f41fe7c",
+    "deadline": "2026-04-23",
+    "payout": "261",
+    "info": "https://www.claimdepot.com/settlements/cyh-settlement",
+    "claim": "https://cyhsettlement.com/form/open",
+    "claimCheck": {
+      "url": "https://cyhsettlement.com/form/open",
+      "status": 200,
+      "finalUrl": "https://cyhsettlement.com/form/open",
+      "error": null,
+      "dnsOk": true,
+      "host": "cyhsettlement.com"
+    }
+  },
+  {
+    "id": "cmls-iii-securities-class-action-settlement-73a37560",
+    "deadline": "2026-05-25",
+    "payout": "8",
+    "info": "https://www.claimdepot.com/settlements/cmls-iii-stockholder-settlement",
+    "claim": "https://www.cmlsiiistockholdersettlement.com/claim",
+    "claimCheck": {
+      "url": "https://www.cmlsiiistockholdersettlement.com/claim",
+      "status": 200,
+      "finalUrl": "https://www.cmlsiiistockholdersettlement.com/claim",
+      "error": null,
+      "dnsOk": true,
+      "host": "www.cmlsiiistockholdersettlement.com"
+    }
+  },
+  {
+    "id": "coos-county-family-health-data-breach-settlement-8c86f415",
+    "deadline": "2026-04-14",
+    "payout": "5000",
+    "info": "https://www.claimdepot.com/settlements/coos-county-settlement",
+    "claim": "https://forms.ksacms.com/efiling/fr/eform/Gonzalez-Pennington_v_coos_county/new?form-version=1&fr-wizard-page=section-1",
+    "claimCheck": {
+      "url": "https://forms.ksacms.com/efiling/fr/eform/Gonzalez-Pennington_v_coos_county/new?form-version=1&fr-wizard-page=section-1",
+      "status": 403,
+      "finalUrl": "https://forms.ksacms.com/efiling/fr/eform/Gonzalez-Pennington_v_coos_county/new?form-version=1&fr-wizard-page=section-1",
+      "error": null,
+      "dnsOk": true,
+      "host": "forms.ksacms.com"
+    }
+  },
+  {
+    "id": "cornerstone-specialty-hospitals-data-breach-settlement-44748c34",
+    "deadline": "2026-05-08",
+    "payout": "12500",
+    "info": "https://www.claimdepot.com/settlements/cs-healthcare-settlement",
+    "claim": "https://cshealthcaresettlement.eagclaims.com/",
+    "claimCheck": {
+      "url": "https://cshealthcaresettlement.eagclaims.com/",
+      "status": 403,
+      "finalUrl": "https://cshealthcaresettlement.eagclaims.com/",
+      "error": null,
+      "dnsOk": true,
+      "host": "cshealthcaresettlement.eagclaims.com"
+    }
+  },
+  {
+    "id": "cumming-management-group-class-action-settlement-bed58fe4",
+    "deadline": "2026-04-27",
+    "payout": "1732",
+    "info": "https://www.claimdepot.com/settlements/cumming-epoa-settlement",
+    "claim": "https://epoasettlement-january-28-2026.com/form/claim",
+    "claimCheck": {
+      "url": "https://epoasettlement-january-28-2026.com/form/claim",
+      "status": 200,
+      "finalUrl": "https://epoasettlement-january-28-2026.com/form/claim",
+      "error": null,
+      "dnsOk": true,
+      "host": "epoasettlement-january-28-2026.com"
+    }
+  },
+  {
+    "id": "district-of-columbia-title-insurance-settlement-177452ec",
+    "deadline": "2026-05-05",
+    "payout": "500",
+    "info": "https://www.claimdepot.com/settlements/dcoag-title-insurance-restitution",
+    "claim": "https://dccombinedtitleinsurance.claims-administrator.com/",
+    "claimCheck": {
+      "url": "https://dccombinedtitleinsurance.claims-administrator.com/",
+      "status": 200,
+      "finalUrl": "https://dccombinedtitleinsurance.claims-administrator.com/",
+      "error": null,
+      "dnsOk": true,
+      "host": "dccombinedtitleinsurance.claims-administrator.com"
+    }
+  },
+  {
+    "id": "eureka-casino-hotel-data-breach-class-action-settlement-2b7211a8",
+    "deadline": "2026-05-11",
+    "payout": "5000",
+    "info": "https://www.claimdepot.com/settlements/ech-data-settlement",
+    "claim": "https://www.echdatasettlement.com/submit-claim",
+    "claimCheck": {
+      "url": "https://www.echdatasettlement.com/submit-claim",
+      "status": 200,
+      "finalUrl": "https://www.echdatasettlement.com/submit-claim",
+      "error": null,
+      "dnsOk": true,
+      "host": "www.echdatasettlement.com"
+    }
+  },
+  {
+    "id": "general-physician-data-breach-class-action-settlement-8034c0e4",
+    "deadline": "2026-05-27",
+    "payout": "5000",
+    "info": "https://www.claimdepot.com/settlements/general-physician-data-incident-settlement",
+    "claim": "https://forms.ksacms.com/efiling/fr/eform/GeneralPhysicianDataIncidentSettlement_claimform/new?form-version=1&fr-wizard-page=section-1",
+    "claimCheck": {
+      "url": "https://forms.ksacms.com/efiling/fr/eform/GeneralPhysicianDataIncidentSettlement_claimform/new?form-version=1&fr-wizard-page=section-1",
+      "status": 403,
+      "finalUrl": "https://forms.ksacms.com/efiling/fr/eform/GeneralPhysicianDataIncidentSettlement_claimform/new?form-version=1&fr-wizard-page=section-1",
+      "error": null,
+      "dnsOk": true,
+      "host": "forms.ksacms.com"
+    }
+  },
+  {
+    "id": "ideal-image-website-tracking-class-action-settlement-0b06e46e",
+    "deadline": "2026-04-27",
+    "payout": "17",
+    "info": "https://www.claimdepot.com/settlements/ideal-image-settlement",
+    "claim": "https://forms.ksacms.com/efiling/fr/eform/IDEALIMAGESETTLEMENT_claimform/new?form-version=1&fr-wizard-page=section-1",
+    "claimCheck": {
+      "url": "https://forms.ksacms.com/efiling/fr/eform/IDEALIMAGESETTLEMENT_claimform/new?form-version=1&fr-wizard-page=section-1",
+      "status": 403,
+      "finalUrl": "https://forms.ksacms.com/efiling/fr/eform/IDEALIMAGESETTLEMENT_claimform/new?form-version=1&fr-wizard-page=section-1",
+      "error": null,
+      "dnsOk": true,
+      "host": "forms.ksacms.com"
+    }
+  },
+  {
+    "id": "infiniti-of-clarendon-hills-tcpa-settlement-a8fcdf02",
+    "deadline": "2026-05-23",
+    "payout": "150",
+    "info": "https://www.claimdepot.com/settlements/infiniti-tcpa-settlement",
+    "claim": "https://infinititcpasettlement.com/form/claim",
+    "claimCheck": {
+      "url": "https://infinititcpasettlement.com/form/claim",
+      "status": 200,
+      "finalUrl": "https://infinititcpasettlement.com/form/claim",
+      "error": null,
+      "dnsOk": true,
+      "host": "infinititcpasettlement.com"
+    }
+  },
+  {
+    "id": "jbs-usa-food-beef-and-pork-worker-wage-settlement-1f651cfe",
+    "deadline": "2026-10-07",
+    "payout": "null",
+    "info": "https://www.claimdepot.com/settlements/beef-pork-wages",
+    "claim": "https://beefporkwages.com/participate",
+    "claimCheck": {
+      "url": "https://beefporkwages.com/participate",
+      "status": 200,
+      "finalUrl": "https://beefporkwages.com/participate",
+      "error": null,
+      "dnsOk": true,
+      "host": "beefporkwages.com"
+    }
+  },
+  {
+    "id": "kittles-home-furnishings-data-breach-class-action-settle-3fc386cf",
+    "deadline": "2026-05-18",
+    "payout": "5590",
+    "info": "https://www.claimdepot.com/settlements/kittles-home-furnishings-settlement",
+    "claim": "https://www.kittleshomefurnishingssettlement.com/ballard-v-kittles-claim-form-login/",
+    "claimCheck": {
+      "url": "https://www.kittleshomefurnishingssettlement.com/ballard-v-kittles-claim-form-login/",
+      "status": 403,
+      "finalUrl": "https://www.kittleshomefurnishingssettlement.com/ballard-v-kittles-claim-form-login/",
+      "error": null,
+      "dnsOk": true,
+      "host": "www.kittleshomefurnishingssettlement.com"
+    }
+  },
+  {
+    "id": "lee-enterprises-data-breach-class-action-settlement-76c77de3",
+    "deadline": "2026-05-26",
+    "payout": "3000",
+    "info": "https://www.claimdepot.com/settlements/lee-enterprises-settlement",
+    "claim": "https://leeenterprisessettlement.com/form/claim",
+    "claimCheck": {
+      "url": "https://leeenterprisessettlement.com/form/claim",
+      "status": 200,
+      "finalUrl": "https://leeenterprisessettlement.com/form/claim",
+      "error": null,
+      "dnsOk": true,
+      "host": "leeenterprisessettlement.com"
+    }
+  },
+  {
+    "id": "lifelock-norton-tcpa-class-action-settlement-1de9865f",
+    "deadline": "2026-04-13",
+    "payout": "625",
+    "info": "https://www.claimdepot.com/settlements/jackson-ivr-settlement",
+    "claim": "https://forms.ksacms.com/efiling/fr/eform/jackson_v_gen_claimform/new?form-version=1&fr-wizard-page=section-1",
+    "claimCheck": {
+      "url": "https://forms.ksacms.com/efiling/fr/eform/jackson_v_gen_claimform/new?form-version=1&fr-wizard-page=section-1",
+      "status": 403,
+      "finalUrl": "https://forms.ksacms.com/efiling/fr/eform/jackson_v_gen_claimform/new?form-version=1&fr-wizard-page=section-1",
+      "error": null,
+      "dnsOk": true,
+      "host": "forms.ksacms.com"
+    }
+  },
+  {
+    "id": "m-a-ford-data-breach-class-action-settlement-7aca30bd",
+    "deadline": "2026-05-25",
+    "payout": "6000",
+    "info": "https://www.claimdepot.com/settlements/ma-ford-settlement",
+    "claim": "https://mafordsettlement.com/form/claim",
+    "claimCheck": {
+      "url": "https://mafordsettlement.com/form/claim",
+      "status": 200,
+      "finalUrl": "https://mafordsettlement.com/form/claim",
+      "error": null,
+      "dnsOk": true,
+      "host": "mafordsettlement.com"
+    }
+  },
+  {
+    "id": "masimo-million-class-action-securities-settlement-01cffde2",
+    "deadline": "2026-04-28",
+    "payout": "1",
+    "info": "https://www.claimdepot.com/settlements/masimo-securities-settlement",
+    "claim": "https://www.claimform.masimosecuritiessettlement.com/",
+    "claimCheck": {
+      "url": "https://www.claimform.masimosecuritiessettlement.com/",
+      "status": 403,
+      "finalUrl": "https://www.claimform.masimosecuritiessettlement.com/",
+      "error": null,
+      "dnsOk": true,
+      "host": "www.claimform.masimosecuritiessettlement.com"
+    }
+  },
+  {
+    "id": "monterey-county-jail-class-action-settlement-15d28446",
+    "deadline": "2026-04-20",
+    "payout": "110",
+    "info": "https://www.claimdepot.com/settlements/monterey-jail-settlement",
+    "claim": "https://forms.ksacms.com/efiling/fr/eform/hernandez_v_county_of_monterey_claimform/new?form-version=1&fr-wizard-page=instructions",
+    "claimCheck": {
+      "url": "https://forms.ksacms.com/efiling/fr/eform/hernandez_v_county_of_monterey_claimform/new?form-version=1&fr-wizard-page=instructions",
+      "status": 403,
+      "finalUrl": "https://forms.ksacms.com/efiling/fr/eform/hernandez_v_county_of_monterey_claimform/new?form-version=1&fr-wizard-page=instructions",
+      "error": null,
+      "dnsOk": true,
+      "host": "forms.ksacms.com"
+    }
+  },
+  {
+    "id": "nissan-north-america-data-breach-settlement-867e5f34",
+    "deadline": "2026-05-26",
+    "payout": "4950",
+    "info": "https://www.claimdepot.com/settlements/nna-data-settlement",
+    "claim": "https://forms.ksacms.com/efiling/fr/eform/taylor_v_nissan_north_america_claimform/new?form-version=1&fr-wizard-page=section-1",
+    "claimCheck": {
+      "url": "https://forms.ksacms.com/efiling/fr/eform/taylor_v_nissan_north_america_claimform/new?form-version=1&fr-wizard-page=section-1",
+      "status": 403,
+      "finalUrl": "https://forms.ksacms.com/efiling/fr/eform/taylor_v_nissan_north_america_claimform/new?form-version=1&fr-wizard-page=section-1",
+      "error": null,
+      "dnsOk": true,
+      "host": "forms.ksacms.com"
+    }
+  },
+  {
+    "id": "osprey-blacksky-securities-class-action-settlement-1b5b6442",
+    "deadline": "2026-06-19",
+    "payout": "10",
+    "info": "https://www.claimdepot.com/settlements/osprey-stockholder-settlement",
+    "claim": "https://www.claimform.ospreystockholdersettlement.com/",
+    "claimCheck": {
+      "url": "https://www.claimform.ospreystockholdersettlement.com/",
+      "status": 403,
+      "finalUrl": "https://www.claimform.ospreystockholdersettlement.com/",
+      "error": null,
+      "dnsOk": true,
+      "host": "www.claimform.ospreystockholdersettlement.com"
+    }
+  },
+  {
+    "id": "norton-healthcare-data-breach-class-action-settlement-63c876b4",
+    "deadline": "null",
+    "payout": "2500",
+    "info": "https://topclassactions.com/lawsuit-settlements/open-lawsuit-settlements/11m-norton-healthcare-data-breach-class-action-settlement/",
+    "claim": "https://forms.ksacms.com/efiling/fr/eform/nortondataincidentsettlement_claimform/new?form-version=1",
+    "claimCheck": {
+      "url": "https://forms.ksacms.com/efiling/fr/eform/nortondataincidentsettlement_claimform/new?form-version=1",
+      "status": 403,
+      "finalUrl": "https://forms.ksacms.com/efiling/fr/eform/nortondataincidentsettlement_claimform/new?form-version=1",
+      "error": null,
+      "dnsOk": true,
+      "host": "forms.ksacms.com"
+    }
+  },
+  {
+    "id": "grubhub-delivery-fees-class-action-settlement-43b0088a",
+    "deadline": "null",
+    "payout": "null",
+    "info": "https://topclassactions.com/lawsuit-settlements/open-lawsuit-settlements/5m-grubhub-delivery-fees-class-action-settlement/",
+    "claim": "https://ghdeliveryfeesettlement.com/Login",
+    "claimCheck": {
+      "url": "https://ghdeliveryfeesettlement.com/Login",
+      "status": 403,
+      "finalUrl": "https://ghdeliveryfeesettlement.com/Login",
+      "error": null,
+      "dnsOk": true,
+      "host": "ghdeliveryfeesettlement.com"
+    }
+  },
+  {
+    "id": "pharmerica-data-breach-class-action-settlement-6d9e0b25",
+    "deadline": "null",
+    "payout": "10000",
+    "info": "https://topclassactions.com/lawsuit-settlements/open-lawsuit-settlements/5-3m-pharmerica-data-breach-class-action-settlement/",
+    "claim": "https://forms.ksacms.com/efiling/fr/eform/pharmerica_claimform/new?form-version=1&fr-wizard-page=section-1",
+    "claimCheck": {
+      "url": "https://forms.ksacms.com/efiling/fr/eform/pharmerica_claimform/new?form-version=1&fr-wizard-page=section-1",
+      "status": 403,
+      "finalUrl": "https://forms.ksacms.com/efiling/fr/eform/pharmerica_claimform/new?form-version=1&fr-wizard-page=section-1",
+      "error": null,
+      "dnsOk": true,
+      "host": "forms.ksacms.com"
+    }
+  },
+  {
+    "id": "pacific-life-misleading-illustrations-class-action-settl-c909181f",
+    "deadline": "null",
+    "payout": "null",
+    "info": "https://topclassactions.com/lawsuit-settlements/open-lawsuit-settlements/58-3m-pacific-life-misleading-illustrations-class-action-settlement/",
+    "claim": "https://forms.ksacms.com/efiling/fr/eform/abigail_mamboleo_v_plic_claimform/new?form-version=1&fr-wizard-page=section-1",
+    "claimCheck": {
+      "url": "https://forms.ksacms.com/efiling/fr/eform/abigail_mamboleo_v_plic_claimform/new?form-version=1&fr-wizard-page=section-1",
+      "status": 403,
+      "finalUrl": "https://forms.ksacms.com/efiling/fr/eform/abigail_mamboleo_v_plic_claimform/new?form-version=1&fr-wizard-page=section-1",
+      "error": null,
+      "dnsOk": true,
+      "host": "forms.ksacms.com"
+    }
+  },
+  {
+    "id": "g-skill-ddr-4-desktop-class-action-settlement-e513acd4",
+    "deadline": "null",
+    "payout": "null",
+    "info": "https://topclassactions.com/lawsuit-settlements/open-lawsuit-settlements/2-4m-g-skill-ddr-4-desktop-class-action-settlement/",
+    "claim": "https://www.gskilldramsettlement.com/submit-claim",
+    "claimCheck": {
+      "url": "https://www.gskilldramsettlement.com/submit-claim",
+      "status": 200,
+      "finalUrl": "https://www.gskilldramsettlement.com/submit-claim",
+      "error": null,
+      "dnsOk": true,
+      "host": "www.gskilldramsettlement.com"
+    }
+  },
+  {
+    "id": "chrysler-200-emissions-warranty-coverage-class-action-se-dd5deef6",
+    "deadline": "null",
+    "payout": "null",
+    "info": "https://topclassactions.com/lawsuit-settlements/open-lawsuit-settlements/chrysler-200-emissions-warranty-coverage-class-action-settlement/",
+    "claim": "https://forms.ksacms.com/efiling/fr/eform/ThompsonvFCAUS_claimform/new?form-version=1&fr-wizard-page=section-1",
+    "claimCheck": {
+      "url": "https://forms.ksacms.com/efiling/fr/eform/ThompsonvFCAUS_claimform/new?form-version=1&fr-wizard-page=section-1",
+      "status": 403,
+      "finalUrl": "https://forms.ksacms.com/efiling/fr/eform/ThompsonvFCAUS_claimform/new?form-version=1&fr-wizard-page=section-1",
+      "error": null,
+      "dnsOk": true,
+      "host": "forms.ksacms.com"
+    }
+  },
+  {
+    "id": "lockton-southeast-data-breach-class-action-settlement-5ffc39dd",
+    "deadline": "null",
+    "payout": "5000",
+    "info": "https://topclassactions.com/lawsuit-settlements/open-lawsuit-settlements/9-9m-lockton-southeast-data-breach-class-action-settlement/",
+    "claim": "https://forms.ksacms.com/efiling/fr/eform/beasley_v_lockton_claimform/new?form-version=1",
+    "claimCheck": {
+      "url": "https://forms.ksacms.com/efiling/fr/eform/beasley_v_lockton_claimform/new?form-version=1",
+      "status": 403,
+      "finalUrl": "https://forms.ksacms.com/efiling/fr/eform/beasley_v_lockton_claimform/new?form-version=1",
+      "error": null,
+      "dnsOk": true,
+      "host": "forms.ksacms.com"
+    }
+  },
+  {
+    "id": "hopskipdrive-data-breach-class-action-settlement-a4124c11",
+    "deadline": "2026-04-14",
+    "payout": "5000",
+    "info": "https://topclassactions.com/lawsuit-settlements/open-lawsuit-settlements/1-99m-hopskipdrive-data-breach-class-action-settlement/",
+    "claim": "https://hopskipdrivedatasettlement.com/submit-claim",
+    "claimCheck": {
+      "url": "https://hopskipdrivedatasettlement.com/submit-claim",
+      "status": 200,
+      "finalUrl": "https://hopskipdrivedatasettlement.com/submit-claim",
+      "error": null,
+      "dnsOk": true,
+      "host": "hopskipdrivedatasettlement.com"
+    }
+  },
+  {
+    "id": "copa-america-final-match-access-settlement-302a0de5",
+    "deadline": "null",
+    "payout": "null",
+    "info": "https://topclassactions.com/lawsuit-settlements/open-lawsuit-settlements/14m-copa-america-final-match-access-settlement/",
+    "claim": "https://finalmatchsettlement.com/submit-claim",
+    "claimCheck": {
+      "url": "https://finalmatchsettlement.com/submit-claim",
+      "status": 200,
+      "finalUrl": "https://finalmatchsettlement.com/submit-claim",
+      "error": null,
+      "dnsOk": true,
+      "host": "finalmatchsettlement.com"
+    }
+  },
+  {
+    "id": "target-wage-transparency-class-action-settlement-644dcaa4",
+    "deadline": "2026-03-31",
+    "payout": "1712",
+    "info": "https://topclassactions.com/lawsuit-settlements/open-lawsuit-settlements/2-225m-target-wage-transparency-class-action-settlement/",
+    "claim": "https://epoasettlement-jan-02-2026.com/form/claim",
+    "claimCheck": {
+      "url": "https://epoasettlement-jan-02-2026.com/form/claim",
+      "status": 200,
+      "finalUrl": "https://epoasettlement-jan-02-2026.com/form/claim",
+      "error": null,
+      "dnsOk": true,
+      "host": "epoasettlement-jan-02-2026.com"
+    }
+  },
+  {
+    "id": "mclaren-health-care-corp-data-breach-settlement-34d813e8",
+    "deadline": "null",
+    "payout": "5000",
+    "info": "https://topclassactions.com/lawsuit-settlements/open-lawsuit-settlements/14m-mclaren-health-care-corp-data-breach-settlement/",
+    "claim": "https://www.mhccsettlement.com/submit-claim",
+    "claimCheck": {
+      "url": "https://www.mhccsettlement.com/submit-claim",
+      "status": 200,
+      "finalUrl": "https://www.mhccsettlement.com/submit-claim",
+      "error": null,
+      "dnsOk": true,
+      "host": "www.mhccsettlement.com"
+    }
+  },
+  {
+    "id": "legacy-health-privacy-class-action-settlement-46c4a865",
+    "deadline": "2026-03-16",
+    "payout": "15",
+    "info": "https://topclassactions.com/lawsuit-settlements/open-lawsuit-settlements/legacy-health-privacy-class-action-settlement/",
+    "claim": "https://pixellegacyhealthsettlement.com/form/claim",
+    "claimCheck": {
+      "url": "https://pixellegacyhealthsettlement.com/form/claim",
+      "status": 200,
+      "finalUrl": "https://pixellegacyhealthsettlement.com/form/claim",
+      "error": null,
+      "dnsOk": true,
+      "host": "pixellegacyhealthsettlement.com"
+    }
+  },
+  {
+    "id": "doordash-restaurant-listings-chicago-city-settlement-dc7edbdc",
+    "deadline": "2026-03-30",
+    "payout": "null",
+    "info": "https://topclassactions.com/lawsuit-settlements/open-lawsuit-settlements/doordash-restaurant-listings-chicago-city-settlement/",
+    "claim": "https://www.chicagodoordashsettlement.com/chicago-door-dash-claim-form-login",
+    "claimCheck": {
+      "url": "https://www.chicagodoordashsettlement.com/chicago-door-dash-claim-form-login",
+      "status": 403,
+      "finalUrl": "https://www.chicagodoordashsettlement.com/chicago-door-dash-claim-form-login",
+      "error": null,
+      "dnsOk": true,
+      "host": "www.chicagodoordashsettlement.com"
+    }
+  },
+  {
+    "id": "northwell-health-pixel-tracking-class-action-settlement-871c22b7",
+    "deadline": "null",
+    "payout": "15",
+    "info": "https://topclassactions.com/lawsuit-settlements/open-lawsuit-settlements/northwell-health-pixel-tracking-class-action-settlement/",
+    "claim": "https://www.nwpixelsettlement.com/form/claim",
+    "claimCheck": {
+      "url": "https://www.nwpixelsettlement.com/form/claim",
+      "status": 200,
+      "finalUrl": "https://www.nwpixelsettlement.com/form/claim/",
+      "error": null,
+      "dnsOk": true,
+      "host": "www.nwpixelsettlement.com"
+    }
+  },
+  {
+    "id": "revitalash-and-revitabrow-ingredient-side-effects-class--faf2140d",
+    "deadline": "2026-04-20",
+    "payout": "110",
+    "info": "https://topclassactions.com/lawsuit-settlements/open-lawsuit-settlements/4-17m-revitalash-and-revitabrow-ingredient-side-effects-class-action-settlement/",
+    "claim": "https://www.eyeserumsettlement.com/claim",
+    "claimCheck": {
+      "url": "https://www.eyeserumsettlement.com/claim",
+      "status": 403,
+      "finalUrl": "https://www.eyeserumsettlement.com/claim",
+      "error": null,
+      "dnsOk": true,
+      "host": "www.eyeserumsettlement.com"
+    }
+  },
+  {
+    "id": "dollar-general-price-overcharge-class-action-settlement-6dbb70a8",
+    "deadline": "null",
+    "payout": "20",
+    "info": "https://topclassactions.com/lawsuit-settlements/open-lawsuit-settlements/8-5m-dollar-general-price-overcharge-class-action-settlement/",
+    "claim": "https://www.dgpricesettlement.com/submit-claim",
+    "claimCheck": {
+      "url": "https://www.dgpricesettlement.com/submit-claim",
+      "status": 200,
+      "finalUrl": "https://www.dgpricesettlement.com/submit-claim",
+      "error": null,
+      "dnsOk": true,
+      "host": "www.dgpricesettlement.com"
+    }
+  }
+]

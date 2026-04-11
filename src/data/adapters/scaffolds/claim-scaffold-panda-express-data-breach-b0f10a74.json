@@ -1,0 +1,57 @@
+{
+  "claim_id": "panda-express-data-breach-b0f10a74",
+  "mode": "guided_webview",
+  "version": "0.1.0",
+  "status": "draft",
+  "urls": {
+    "landing_url": "https://prgbreachsettlement.com/home/",
+    "start_url": "https://prgbreachsettlement.com/home/",
+    "claim_form_url": "https://prgbreachsettlement.com/home/"
+  },
+  "allowlist": {
+    "allowed_hosts": [
+      "prgbreachsettlement.com"
+    ]
+  },
+  "requirements": {
+    "required_secrets": [],
+    "recommended_docs": [
+      "invoice",
+      "id_document",
+      "other"
+    ]
+  },
+  "steps": [
+    {
+      "id": "entry",
+      "label": "Notice / Identity Verification",
+      "match": {
+        "url_contains": [
+          "prgbreachsettlement.com"
+        ]
+      },
+      "instructions": [
+        "Choose the claim path based on whether you received a notice.",
+        "Complete identity verification steps shown by the administrator."
+      ],
+      "prefill_actions": []
+    },
+    {
+      "id": "claim_form",
+      "label": "Loss + Time Claim Form",
+      "match": {
+        "url_contains": [
+          "claim"
+        ]
+      },
+      "instructions": [
+        "Enter your contact details and any out-of-pocket loss information.",
+        "Upload supporting documents if requesting reimbursement."
+      ],
+      "prefill_actions": []
+    }
+  ],
+  "completion": {
+    "type": "user_confirmed_submit"
+  }
+}

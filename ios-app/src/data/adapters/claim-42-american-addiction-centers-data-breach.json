@@ -1,0 +1,43 @@
+{
+  "claim_id": "american-addiction-centers-data-breach",
+  "mode": "guided_webview",
+  "version": "0.1.0",
+  "status": "draft",
+  "urls": {
+    "landing_url": "https://www.aacsettlement.com/",
+    "start_url": "https://forms.ksacms.com/efiling/fr/eform/AACSettlement_claimform/new?form-version=1",
+    "claim_form_url": "https://forms.ksacms.com/efiling/fr/eform/AACSettlement_claimform/new?form-version=1",
+    "docs_url": "https://www.aacsettlement.com/documents"
+  },
+  "allowlist": {
+    "allowed_hosts": [
+      "www.aacsettlement.com",
+      "aacsettlement.com",
+      "forms.ksacms.com"
+    ]
+  },
+  "requirements": {
+    "required_secrets": [],
+    "recommended_docs": []
+  },
+  "steps": [
+    {
+      "id": "entry",
+      "label": "Official AAC Settlement Form",
+      "match": {
+        "url_contains": [
+          "aacsettlement.com",
+          "AACSettlement_claimform"
+        ]
+      },
+      "instructions": [
+        "Open the official American Addiction Centers settlement site and start the online claim form.",
+        "If the online form is unavailable, use the Documents page on the official site to print and mail the claim form."
+      ],
+      "prefill_actions": []
+    }
+  ],
+  "completion": {
+    "type": "user_confirmed_submit"
+  }
+}

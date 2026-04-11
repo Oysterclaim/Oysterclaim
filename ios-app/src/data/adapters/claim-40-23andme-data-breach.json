@@ -1,0 +1,42 @@
+{
+  "claim_id": "23andme-data-breach",
+  "mode": "guided_webview",
+  "version": "0.1.0",
+  "status": "draft",
+  "urls": {
+    "landing_url": "https://23andmedatasettlement.com",
+    "start_url": "https://23andmedatasettlement.com",
+    "claim_form_url": "https://23andmedatasettlement.com"
+  },
+  "allowlist": {
+    "allowed_hosts": [
+      "23andmedatasettlement.com",
+      "www.23andmedatasettlement.com"
+    ]
+  },
+  "requirements": {
+    "required_secrets": [],
+    "recommended_docs": [
+      "id_document"
+    ]
+  },
+  "steps": [
+    {
+      "id": "entry",
+      "label": "Official 23andMe Settlement Portal",
+      "match": {
+        "url_contains": [
+          "23andmedatasettlement.com"
+        ]
+      },
+      "instructions": [
+        "Open the official 23andMe settlement site and choose the claim filing path.",
+        "Follow the administrator instructions and submit on the official form."
+      ],
+      "prefill_actions": []
+    }
+  ],
+  "completion": {
+    "type": "user_confirmed_submit"
+  }
+}

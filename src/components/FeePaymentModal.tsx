@@ -1,64 +1,43 @@
-import { useState } from "react";
 import { Modal, Pressable, Text, View, type ViewStyle } from "react-native";
-import { chargeFee } from "../lib/paymentApi";
+import { emitAppEvent } from "../lib/appEvents";
+import { isDonationEnabled } from "../lib/donations";
 import { colors } from "../theme";
 
 type Props = {
   visible: boolean;
-  claimId: string;
+  claimId?: string | null;
   amountCents: number;
   onSuccess: () => void;
   onCancel: () => void;
 };
 
-function formatDollars(cents: number): string {
-  return "$" + (cents / 100).toFixed(2);
-}
-
-export function FeePaymentModal({ visible, claimId, amountCents, onSuccess, onCancel }: Props) {
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
+export function FeePaymentModal({ visible, claimId, amountCents, onCancel }: Props) {
   if (!visible) return null;
-
-  const handlePayFee = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await chargeFee(claimId, amountCents);
-      if (result.ok) {
-        onSuccess();
-      } else {
-        setError(result.message ?? "Payment failed. Try again.");
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong. Try again.");
-    } finally {
-      setLoading(false);
-    }
-  };
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
       <View style={styles.overlay}>
         <View style={styles.modal}>
-          <Text style={styles.title}>You got paid</Text>
+          <Text style={styles.title}>Support Oyster</Text>
           <Text style={styles.body}>
-            Pay your 20% fee: {formatDollars(amountCents)}
+            {isDonationEnabled()
+              ? "Opening the secure donation page failed. Try again from the heart button."
+              : "Add EXPO_PUBLIC_OYSTER_DONATION_URL to enable one-tap donations without adding card collection to the app."}
           </Text>
-          {error ? <Text style={styles.errorText}>{error}</Text> : null}
-          <View style={styles.actions}>
-            <Pressable onPress={onCancel} style={styles.cancelButton} disabled={loading}>
-              <Text style={styles.cancelButtonText}>Cancel</Text>
-            </Pressable>
-            <Pressable
-              onPress={handlePayFee}
-              style={[styles.primaryButton, loading && styles.primaryButtonDisabled]}
-              disabled={loading}
-            >
-              <Text style={styles.primaryButtonText}>{loading ? "Processing…" : "Pay fee"}</Text>
-            </Pressable>
-          </View>
+          <Pressable
+            onPress={() => {
+              void emitAppEvent("donation_unavailable_dismissed", {
+                properties: {
+                  claim_id: claimId ?? null,
+                  suggested_amount_cents: amountCents,
+                },
+              });
+              onCancel();
+            }}
+            style={styles.primaryButton}
+          >
+            <Text style={styles.primaryButtonText}>Got it</Text>
+          </Pressable>
         </View>
       </View>
     </Modal>
@@ -71,63 +50,36 @@ const styles = {
     backgroundColor: "rgba(0,0,0,0.5)",
     justifyContent: "center" as const,
     alignItems: "center" as const,
-    padding: 20,
+    padding: 22,
   },
   modal: {
     backgroundColor: "#fff",
     borderRadius: 22,
-    padding: 20,
+    padding: 22,
     width: "100%",
-    maxWidth: 400,
+    maxWidth: 360,
   } as ViewStyle,
   title: {
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: "900" as const,
     color: colors.primary,
-    marginBottom: 8,
+    marginBottom: 10,
   },
   body: {
-    fontSize: 16,
+    fontSize: 15,
     color: colors.textMuted,
     lineHeight: 22,
     marginBottom: 20,
   },
-  errorText: {
-    fontSize: 13,
-    color: colors.danger,
-    marginBottom: 12,
-  },
-  actions: {
-    flexDirection: "row" as const,
-    gap: 10,
-  },
-  cancelButton: {
-    flex: 1,
-    backgroundColor: "#fff",
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 12,
-    paddingVertical: 14,
-    alignItems: "center" as const,
-  },
-  cancelButtonText: {
-    fontSize: 14,
-    fontWeight: "900" as const,
-    color: colors.textMuted,
-  },
   primaryButton: {
-    flex: 2,
     backgroundColor: colors.primary,
-    borderRadius: 12,
+    borderRadius: 8,
     paddingVertical: 14,
     alignItems: "center" as const,
-  },
-  primaryButtonDisabled: {
-    opacity: 0.6,
   },
   primaryButtonText: {
+    color: "#fff",
     fontSize: 15,
     fontWeight: "900" as const,
-    color: "#fff",
   },
 };

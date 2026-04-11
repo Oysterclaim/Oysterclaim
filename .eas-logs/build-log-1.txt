@@ -1,0 +1,2 @@
+{"name":"turtle-api","hostname":"turtle-api-76b95bd8b8-sk9c2","pid":1,"service":"turtle-api","phase":"QUEUE","level":30,"marker":"START_PHASE","msg":"Start phase: QUEUE","time":"2026-02-27T22:56:30.906Z","v":0}
+{"name":"turtle-api","hostname":"turtle-api-76b95bd8b8-sk9c2","pid":1,"service":"turtle-api","phase":"QUEUE","level":30,"msg":"Build is waiting in the queue","time":"2026-02-27T22:56:30.907Z","v":0}

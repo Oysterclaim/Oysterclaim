@@ -1,11 +1,27 @@
 import type { ProfileData } from "../../storage/profile";
+import { formatPostalForCountry, getCountryLabel, getRegionLabel } from "../geo";
+
+const PROFILE_KEY_ALIAS_MAP: Record<string, string> = {
+  "identity.firstname": "identity.first_name",
+  "identity.lastname": "identity.last_name",
+  "address.street": "address.street1",
+  "address.state": "address.region",
+  "address.postalcode": "address.postal_code",
+  "address.zip": "address.postal_code",
+  "contact.phone_number": "contact.phone",
+};
+
+export function normalizeProfileKey(key: string): string {
+  const normalized = key.toLowerCase().trim();
+  return PROFILE_KEY_ALIAS_MAP[normalized] || normalized;
+}
 
 /**
  * Map adapter profile key to ProfileData field.
  * Keys are normalized to lowercase for matching.
  */
 export function resolveProfileValue(key: string, profile: ProfileData): string {
-  const normalized = key.toLowerCase().trim();
+  const normalized = normalizeProfileKey(key);
 
   // Identity
   if (normalized === "identity.first_name" || normalized === "identity.firstname") {
@@ -26,17 +42,17 @@ export function resolveProfileValue(key: string, profile: ProfileData): string {
     return profile.city;
   }
   if (normalized === "address.region" || normalized === "address.state") {
-    return profile.region;
+    return getRegionLabel(profile.country, profile.region);
   }
   if (
     normalized === "address.postal_code" ||
     normalized === "address.postalcode" ||
     normalized === "address.zip"
   ) {
-    return profile.postalCode;
+    return formatPostalForCountry(profile.country, profile.postalCode);
   }
   if (normalized === "address.country") {
-    return profile.country;
+    return getCountryLabel(profile.country);
   }
 
   // Contact

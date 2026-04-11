@@ -1,0 +1,102 @@
+{
+  "claim_id": "the-lampo-group-unwanted-texts-81affb2f",
+  "mode": "guided_webview",
+  "version": "0.1.0",
+  "status": "draft",
+  "urls": {
+    "landing_url": "https://lampotcpasettlement.com/form/claim",
+    "start_url": "https://lampotcpasettlement.com/form/claim",
+    "portal_url": "https://lampotcpasettlement.com/form/claim"
+  },
+  "allowlist": {
+    "allowed_hosts": [
+      "lampotcpasettlement.com",
+      "www.google.com",
+      "www.gstatic.com",
+      "www.recaptcha.net"
+    ]
+  },
+  "requirements": {
+    "required_secrets": [
+      "notice_id",
+      "pin"
+    ],
+    "recommended_docs": []
+  },
+  "steps": [
+    {
+      "id": "login",
+      "label": "Login",
+      "match": {
+        "url_contains": [
+          "/form/claim"
+        ]
+      },
+      "instructions": [
+        "Enter Notice ID + PIN.",
+        "Continue on the official page."
+      ],
+      "prefill_actions": [
+        {
+          "target": {
+            "byName": "skauth1"
+          },
+          "value": {
+            "source": "secret",
+            "type": "notice_id"
+          }
+        },
+        {
+          "target": {
+            "byName": "skauth2"
+          },
+          "value": {
+            "source": "secret",
+            "type": "pin"
+          }
+        }
+      ]
+    },
+    {
+      "id": "claim_form",
+      "label": "Claim Form",
+      "match": {
+        "url_contains": [
+          "lampotcpasettlement.com"
+        ]
+      },
+      "instructions": [
+        "Confirm your details, then submit on the official page."
+      ],
+      "prefill_actions": []
+    }
+  ],
+  "completion": {
+    "type": "user_confirmed_submit"
+  },
+  "field_inventory": {
+    "updated_at": "2026-03-03T00:23:35.348Z",
+    "fields": [
+      {
+        "key": "claim_id",
+        "source": "secret",
+        "required": true,
+        "targets": [
+          {
+            "byName": "skauth1"
+          }
+        ]
+      },
+      {
+        "key": "pin",
+        "source": "secret",
+        "required": true,
+        "targets": [
+          {
+            "byName": "skauth2"
+          }
+        ]
+      }
+    ]
+  }
+}

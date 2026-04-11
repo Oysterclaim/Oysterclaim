@@ -1,7 +1,7 @@
 {
   "claim_id": "toyota-airbag-control-units-1f372897",
   "mode": "guided_webview",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "status": "draft",
   "urls": {
     "landing_url": "https://www.airbagcontrolunitsettlement.com/",
@@ -19,41 +19,836 @@
     ]
   },
   "requirements": {
-    "required_secrets": ["vin"],
-    "recommended_docs": ["repair_order", "proof_of_payment", "invoice"]
+    "required_secrets": [
+      "vin"
+    ],
+    "recommended_docs": [
+      "repair_order",
+      "proof_of_payment",
+      "invoice"
+    ]
   },
   "steps": [
     {
       "id": "vin_lookup",
       "label": "VIN Lookup",
-      "match": { "url_contains": ["Form/5966c4e3-f427-4a03-a8e7-2c91fd84b2fb"] },
-      "instructions": ["Enter your VIN.", "Continue on the official page."],
+      "match": {
+        "url_contains": [
+          "Form/5966c4e3-f427-4a03-a8e7-2c91fd84b2fb"
+        ]
+      },
+      "instructions": [
+        "Enter your VIN.",
+        "Continue on the official page."
+      ],
       "prefill_actions": [
         {
-          "target": { "byName": "Claim.UDRs.OrigVIN" },
-          "value": { "source": "secret", "type": "vin" }
+          "targets": [
+            {
+              "byName": "Claim.UDRs.OrigVIN"
+            },
+            {
+              "byName": "Claim.OrigVIN"
+            },
+            {
+              "byName": "VIN"
+            },
+            {
+              "byId": "Claim.UDRs.OrigVIN"
+            },
+            {
+              "bySelector": "input[name*='VIN'], input[id*='VIN']"
+            }
+          ],
+          "value": {
+            "source": "secret",
+            "type": "vin"
+          }
         }
       ]
     },
     {
       "id": "id_gate",
       "label": "Class Member ID (Optional)",
-      "match": { "url_contains": ["Form/82f55fba-6714-4652-9fff-7d8312ab05d9"] },
+      "match": {
+        "url_contains": [
+          "Form/82f55fba-6714-4652-9fff-7d8312ab05d9"
+        ]
+      },
       "instructions": [
-        "If you know your Class Member ID, enter it. If not, choose the 'I don't know it' option.",
+        "Choose Yes if you have a Class Member ID, otherwise choose No.",
         "If you see a CAPTCHA, solve it on the official page."
       ],
-      "prefill_actions": []
+      "prefill_actions": [
+        {
+          "targets": [
+            {
+              "byName": "refNum1"
+            },
+            {
+              "byId": "refNum1"
+            },
+            {
+              "byName": "Claim.ClassMemberID"
+            },
+            {
+              "byName": "ClassMemberID"
+            },
+            {
+              "byName": "Claim8"
+            },
+            {
+              "byName": "ClaimID"
+            },
+            {
+              "byName": "ClaimNumber"
+            },
+            {
+              "byName": "NoticeID"
+            },
+            {
+              "bySelector": "input[name*='ClassMember'], input[id*='ClassMember'], input[name*='refNum'], input[id*='refNum'], input[name*='ClaimID'], input[id*='ClaimID'], input[name*='ClaimNumber'], input[id*='ClaimNumber'], input[name*='Notice'], input[id*='Notice']"
+            }
+          ],
+          "value": {
+            "source": "secret",
+            "type": "claim_id"
+          }
+        }
+      ]
     },
     {
-      "id": "claim_form",
-      "label": "Claim Form + Uploads",
-      "match": { "url_contains": ["DynamicForms2/6655/Form/82f55fba-6714-4652-9fff-7d8312ab05d9"] },
+      "id": "claim_form_with_notice_id",
+      "label": "Claim Form (With Class Member ID)",
+      "match": {
+        "url_contains": [
+          "Form/d2ce06b3-33b7-4699-89ac-88e18298b85f"
+        ]
+      },
       "instructions": [
         "Quick check: your contact info is filled in.",
-        "Upload your supporting docs (repair orders / invoices), then submit."
+        "Upload supporting docs and submit on the official page."
       ],
-      "prefill_actions": [],
+      "prefill_actions": [
+        {
+          "targets": [
+            {
+              "byName": "FirstName"
+            },
+            {
+              "byName": "Claim.FirstName"
+            },
+            {
+              "byName": "Claim.FirstName1"
+            },
+            {
+              "byId": "FirstName"
+            },
+            {
+              "byId": "Claim.FirstName"
+            },
+            {
+              "bySelector": "input[name*='FirstName'], input[id*='FirstName'], input[autocomplete='given-name']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "identity.first_name"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "LastName"
+            },
+            {
+              "byName": "Claim.LastName"
+            },
+            {
+              "byName": "Claim.LasttName2"
+            },
+            {
+              "byId": "LastName"
+            },
+            {
+              "byId": "Claim.LastName"
+            },
+            {
+              "bySelector": "input[name*='LastName'], input[id*='LastName'], input[autocomplete='family-name']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "identity.last_name"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "Address"
+            },
+            {
+              "byName": "Claim.Address"
+            },
+            {
+              "byName": "Addr1"
+            },
+            {
+              "byId": "Address"
+            },
+            {
+              "bySelector": "input[name*='Address'], input[id*='Address'], textarea[name*='Address'], textarea[id*='Address']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "address.street1"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "City"
+            },
+            {
+              "byName": "Claim.City"
+            },
+            {
+              "byId": "City"
+            },
+            {
+              "bySelector": "input[name='City'], input[name*='City'], input[id*='City']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "address.city"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "Country"
+            },
+            {
+              "byName": "Claim.Country"
+            },
+            {
+              "byName": "CountryCode"
+            },
+            {
+              "bySelector": "select[name*='Country'], select[id*='Country'], input[name*='Country'], input[id*='Country'], [role='combobox'][name*='Country'], [role='combobox'][id*='Country']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "address.country"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "State"
+            },
+            {
+              "byName": "Claim.State"
+            },
+            {
+              "byName": "Province"
+            },
+            {
+              "bySelector": "select[name*='State'], select[id*='State'], select[name*='Province'], select[id*='Province'], [role='combobox'][name*='State'], [role='combobox'][id*='State']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "address.region"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "Zip"
+            },
+            {
+              "byName": "ZipCode"
+            },
+            {
+              "byName": "PostalCode"
+            },
+            {
+              "byName": "Claim.Zip"
+            },
+            {
+              "bySelector": "input[name*='Zip'], input[id*='Zip'], input[name*='Postal'], input[id*='Postal']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "address.postal_code"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "Email"
+            },
+            {
+              "byName": "Claim.Email"
+            },
+            {
+              "byName": "EmailAddress"
+            },
+            {
+              "bySelector": "input[type='email'], input[name*='Email'], input[id*='Email']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "contact.email"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "DaytimePhone"
+            },
+            {
+              "byName": "Claim.DaytimePhone"
+            },
+            {
+              "byName": "EveningPhone"
+            },
+            {
+              "byName": "Claim.EveningPhone"
+            },
+            {
+              "byName": "Phone"
+            },
+            {
+              "bySelector": "input[type='tel'], input[name*='Phone'], input[id*='Phone'], input[name*='Daytime'], input[id*='Daytime'], input[name*='Evening'], input[id*='Evening']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "contact.phone"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "Claim.UDRs.OrigVIN"
+            },
+            {
+              "byName": "Claim.OrigVIN"
+            },
+            {
+              "byName": "VIN"
+            },
+            {
+              "bySelector": "input[name*='VIN'], input[id*='VIN']"
+            }
+          ],
+          "value": {
+            "source": "secret",
+            "type": "vin"
+          }
+        }
+      ],
+      "doc_prompts": [
+        {
+          "doc_type": "repair_order",
+          "label": "Repair order / invoice",
+          "why": "Proof of repair and amounts paid",
+          "site_file_selector": "input[type=file][name=document0]"
+        }
+      ]
+    },
+    {
+      "id": "claim_form_no_notice_id",
+      "label": "Claim Form (No Class Member ID)",
+      "match": {
+        "url_contains": [
+          "Form/2c4a7af7-08ba-4b26-9e4a-df3a96617959"
+        ]
+      },
+      "instructions": [
+        "Quick check: your contact info is filled in.",
+        "Upload supporting docs and submit on the official page."
+      ],
+      "prefill_actions": [
+        {
+          "targets": [
+            {
+              "byName": "FirstName"
+            },
+            {
+              "byName": "Claim.FirstName"
+            },
+            {
+              "byName": "Claim.FirstName1"
+            },
+            {
+              "byId": "FirstName"
+            },
+            {
+              "byId": "Claim.FirstName"
+            },
+            {
+              "bySelector": "input[name*='FirstName'], input[id*='FirstName'], input[autocomplete='given-name']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "identity.first_name"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "LastName"
+            },
+            {
+              "byName": "Claim.LastName"
+            },
+            {
+              "byName": "Claim.LasttName2"
+            },
+            {
+              "byId": "LastName"
+            },
+            {
+              "byId": "Claim.LastName"
+            },
+            {
+              "bySelector": "input[name*='LastName'], input[id*='LastName'], input[autocomplete='family-name']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "identity.last_name"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "Address"
+            },
+            {
+              "byName": "Claim.Address"
+            },
+            {
+              "byName": "Addr1"
+            },
+            {
+              "byId": "Address"
+            },
+            {
+              "bySelector": "input[name*='Address'], input[id*='Address'], textarea[name*='Address'], textarea[id*='Address']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "address.street1"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "City"
+            },
+            {
+              "byName": "Claim.City"
+            },
+            {
+              "byId": "City"
+            },
+            {
+              "bySelector": "input[name='City'], input[name*='City'], input[id*='City']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "address.city"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "Country"
+            },
+            {
+              "byName": "Claim.Country"
+            },
+            {
+              "byName": "CountryCode"
+            },
+            {
+              "bySelector": "select[name*='Country'], select[id*='Country'], input[name*='Country'], input[id*='Country'], [role='combobox'][name*='Country'], [role='combobox'][id*='Country']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "address.country"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "State"
+            },
+            {
+              "byName": "Claim.State"
+            },
+            {
+              "byName": "Province"
+            },
+            {
+              "bySelector": "select[name*='State'], select[id*='State'], select[name*='Province'], select[id*='Province'], [role='combobox'][name*='State'], [role='combobox'][id*='State']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "address.region"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "Zip"
+            },
+            {
+              "byName": "ZipCode"
+            },
+            {
+              "byName": "PostalCode"
+            },
+            {
+              "byName": "Claim.Zip"
+            },
+            {
+              "bySelector": "input[name*='Zip'], input[id*='Zip'], input[name*='Postal'], input[id*='Postal']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "address.postal_code"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "Email"
+            },
+            {
+              "byName": "Claim.Email"
+            },
+            {
+              "byName": "EmailAddress"
+            },
+            {
+              "bySelector": "input[type='email'], input[name*='Email'], input[id*='Email']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "contact.email"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "DaytimePhone"
+            },
+            {
+              "byName": "Claim.DaytimePhone"
+            },
+            {
+              "byName": "EveningPhone"
+            },
+            {
+              "byName": "Claim.EveningPhone"
+            },
+            {
+              "byName": "Phone"
+            },
+            {
+              "bySelector": "input[type='tel'], input[name*='Phone'], input[id*='Phone'], input[name*='Daytime'], input[id*='Daytime'], input[name*='Evening'], input[id*='Evening']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "contact.phone"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "Claim.UDRs.OrigVIN"
+            },
+            {
+              "byName": "Claim.OrigVIN"
+            },
+            {
+              "byName": "VIN"
+            },
+            {
+              "bySelector": "input[name*='VIN'], input[id*='VIN']"
+            }
+          ],
+          "value": {
+            "source": "secret",
+            "type": "vin"
+          }
+        }
+      ],
+      "doc_prompts": [
+        {
+          "doc_type": "repair_order",
+          "label": "Repair order / invoice",
+          "why": "Proof of repair and amounts paid",
+          "site_file_selector": "input[type=file][name=document0]"
+        }
+      ]
+    },
+    {
+      "id": "claim_form_fallback",
+      "label": "Claim Form",
+      "match": {
+        "url_contains": [
+          "DynamicForms2/6655/Form/"
+        ]
+      },
+      "instructions": [
+        "Quick check: your contact info is filled in.",
+        "Upload supporting docs and submit on the official page."
+      ],
+      "prefill_actions": [
+        {
+          "targets": [
+            {
+              "byName": "FirstName"
+            },
+            {
+              "byName": "Claim.FirstName"
+            },
+            {
+              "byName": "Claim.FirstName1"
+            },
+            {
+              "byId": "FirstName"
+            },
+            {
+              "byId": "Claim.FirstName"
+            },
+            {
+              "bySelector": "input[name*='FirstName'], input[id*='FirstName'], input[autocomplete='given-name']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "identity.first_name"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "LastName"
+            },
+            {
+              "byName": "Claim.LastName"
+            },
+            {
+              "byName": "Claim.LasttName2"
+            },
+            {
+              "byId": "LastName"
+            },
+            {
+              "byId": "Claim.LastName"
+            },
+            {
+              "bySelector": "input[name*='LastName'], input[id*='LastName'], input[autocomplete='family-name']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "identity.last_name"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "Address"
+            },
+            {
+              "byName": "Claim.Address"
+            },
+            {
+              "byName": "Addr1"
+            },
+            {
+              "byId": "Address"
+            },
+            {
+              "bySelector": "input[name*='Address'], input[id*='Address'], textarea[name*='Address'], textarea[id*='Address']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "address.street1"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "City"
+            },
+            {
+              "byName": "Claim.City"
+            },
+            {
+              "byId": "City"
+            },
+            {
+              "bySelector": "input[name='City'], input[name*='City'], input[id*='City']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "address.city"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "Country"
+            },
+            {
+              "byName": "Claim.Country"
+            },
+            {
+              "byName": "CountryCode"
+            },
+            {
+              "bySelector": "select[name*='Country'], select[id*='Country'], input[name*='Country'], input[id*='Country'], [role='combobox'][name*='Country'], [role='combobox'][id*='Country']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "address.country"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "State"
+            },
+            {
+              "byName": "Claim.State"
+            },
+            {
+              "byName": "Province"
+            },
+            {
+              "bySelector": "select[name*='State'], select[id*='State'], select[name*='Province'], select[id*='Province'], [role='combobox'][name*='State'], [role='combobox'][id*='State']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "address.region"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "Zip"
+            },
+            {
+              "byName": "ZipCode"
+            },
+            {
+              "byName": "PostalCode"
+            },
+            {
+              "byName": "Claim.Zip"
+            },
+            {
+              "bySelector": "input[name*='Zip'], input[id*='Zip'], input[name*='Postal'], input[id*='Postal']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "address.postal_code"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "Email"
+            },
+            {
+              "byName": "Claim.Email"
+            },
+            {
+              "byName": "EmailAddress"
+            },
+            {
+              "bySelector": "input[type='email'], input[name*='Email'], input[id*='Email']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "contact.email"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "DaytimePhone"
+            },
+            {
+              "byName": "Claim.DaytimePhone"
+            },
+            {
+              "byName": "EveningPhone"
+            },
+            {
+              "byName": "Claim.EveningPhone"
+            },
+            {
+              "byName": "Phone"
+            },
+            {
+              "bySelector": "input[type='tel'], input[name*='Phone'], input[id*='Phone'], input[name*='Daytime'], input[id*='Daytime'], input[name*='Evening'], input[id*='Evening']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "contact.phone"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "Claim.UDRs.OrigVIN"
+            },
+            {
+              "byName": "Claim.OrigVIN"
+            },
+            {
+              "byName": "VIN"
+            },
+            {
+              "bySelector": "input[name*='VIN'], input[id*='VIN']"
+            }
+          ],
+          "value": {
+            "source": "secret",
+            "type": "vin"
+          }
+        }
+      ],
       "doc_prompts": [
         {
           "doc_type": "repair_order",
@@ -64,6 +859,257 @@
       ]
     }
   ],
-  "completion": { "type": "user_confirmed_submit" }
+  "completion": {
+    "type": "user_confirmed_submit"
+  },
+  "field_inventory": {
+    "updated_at": "2026-03-03T00:23:35.348Z",
+    "fields": [
+      {
+        "key": "identity.first_name",
+        "source": "profile",
+        "required": true,
+        "targets": [
+          {
+            "byName": "FirstName"
+          },
+          {
+            "byName": "Claim.FirstName"
+          },
+          {
+            "byName": "Claim.FirstName1"
+          },
+          {
+            "byId": "FirstName"
+          },
+          {
+            "byId": "Claim.FirstName"
+          },
+          {
+            "bySelector": "input[name*='FirstName'], input[id*='FirstName'], input[autocomplete='given-name']"
+          }
+        ]
+      },
+      {
+        "key": "identity.last_name",
+        "source": "profile",
+        "required": true,
+        "targets": [
+          {
+            "byName": "LastName"
+          },
+          {
+            "byName": "Claim.LastName"
+          },
+          {
+            "byName": "Claim.LasttName2"
+          },
+          {
+            "byId": "LastName"
+          },
+          {
+            "byId": "Claim.LastName"
+          },
+          {
+            "bySelector": "input[name*='LastName'], input[id*='LastName'], input[autocomplete='family-name']"
+          }
+        ]
+      },
+      {
+        "key": "contact.email",
+        "source": "profile",
+        "required": true,
+        "targets": [
+          {
+            "byName": "Email"
+          },
+          {
+            "byName": "Claim.Email"
+          },
+          {
+            "byName": "EmailAddress"
+          },
+          {
+            "bySelector": "input[type='email'], input[name*='Email'], input[id*='Email']"
+          }
+        ]
+      },
+      {
+        "key": "contact.phone",
+        "source": "profile",
+        "required": true,
+        "targets": [
+          {
+            "byName": "DaytimePhone"
+          },
+          {
+            "byName": "Claim.DaytimePhone"
+          },
+          {
+            "byName": "EveningPhone"
+          },
+          {
+            "byName": "Claim.EveningPhone"
+          },
+          {
+            "byName": "Phone"
+          },
+          {
+            "bySelector": "input[type='tel'], input[name*='Phone'], input[id*='Phone'], input[name*='Daytime'], input[id*='Daytime'], input[name*='Evening'], input[id*='Evening']"
+          }
+        ]
+      },
+      {
+        "key": "address.street1",
+        "source": "profile",
+        "targets": [
+          {
+            "byName": "Address"
+          },
+          {
+            "byName": "Claim.Address"
+          },
+          {
+            "byName": "Addr1"
+          },
+          {
+            "byId": "Address"
+          },
+          {
+            "bySelector": "input[name*='Address'], input[id*='Address'], textarea[name*='Address'], textarea[id*='Address']"
+          }
+        ]
+      },
+      {
+        "key": "address.city",
+        "source": "profile",
+        "targets": [
+          {
+            "byName": "City"
+          },
+          {
+            "byName": "Claim.City"
+          },
+          {
+            "byId": "City"
+          },
+          {
+            "bySelector": "input[name='City'], input[name*='City'], input[id*='City']"
+          }
+        ]
+      },
+      {
+        "key": "address.region",
+        "source": "profile",
+        "targets": [
+          {
+            "byName": "State"
+          },
+          {
+            "byName": "Claim.State"
+          },
+          {
+            "byName": "Province"
+          },
+          {
+            "bySelector": "select[name*='State'], select[id*='State'], select[name*='Province'], select[id*='Province'], [role='combobox'][name*='State'], [role='combobox'][id*='State']"
+          }
+        ]
+      },
+      {
+        "key": "address.postal_code",
+        "source": "profile",
+        "targets": [
+          {
+            "byName": "Zip"
+          },
+          {
+            "byName": "ZipCode"
+          },
+          {
+            "byName": "PostalCode"
+          },
+          {
+            "byName": "Claim.Zip"
+          },
+          {
+            "bySelector": "input[name*='Zip'], input[id*='Zip'], input[name*='Postal'], input[id*='Postal']"
+          }
+        ]
+      },
+      {
+        "key": "address.country",
+        "source": "profile",
+        "targets": [
+          {
+            "byName": "Country"
+          },
+          {
+            "byName": "Claim.Country"
+          },
+          {
+            "byName": "CountryCode"
+          },
+          {
+            "bySelector": "select[name*='Country'], select[id*='Country'], input[name*='Country'], input[id*='Country'], [role='combobox'][name*='Country'], [role='combobox'][id*='Country']"
+          }
+        ]
+      },
+      {
+        "key": "vin",
+        "source": "secret",
+        "required": true,
+        "targets": [
+          {
+            "byName": "Claim.UDRs.OrigVIN"
+          },
+          {
+            "byName": "Claim.OrigVIN"
+          },
+          {
+            "byName": "VIN"
+          },
+          {
+            "byId": "Claim.UDRs.OrigVIN"
+          },
+          {
+            "bySelector": "input[name*='VIN'], input[id*='VIN']"
+          }
+        ]
+      },
+      {
+        "key": "claim_id",
+        "source": "secret",
+        "targets": [
+          {
+            "byName": "refNum1"
+          },
+          {
+            "byId": "refNum1"
+          },
+          {
+            "byName": "Claim.ClassMemberID"
+          },
+          {
+            "byName": "ClassMemberID"
+          },
+          {
+            "byName": "Claim8"
+          },
+          {
+            "byName": "ClaimID"
+          },
+          {
+            "byName": "ClaimNumber"
+          },
+          {
+            "byName": "NoticeID"
+          },
+          {
+            "bySelector": "input[name*='ClassMember'], input[id*='ClassMember'], input[name*='refNum'], input[id*='refNum'], input[name*='ClaimID'], input[id*='ClaimID'], input[name*='ClaimNumber'], input[id*='ClaimNumber'], input[name*='Notice'], input[id*='Notice']"
+          }
+        ]
+      }
+    ]
+  }
 }
-

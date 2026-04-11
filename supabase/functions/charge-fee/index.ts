@@ -21,31 +21,22 @@ Deno.serve(async (req) => {
     return Response.json({ error: "Method not allowed" }, { status: 405, headers: corsHeaders });
   }
 
-  let userId = await getUserId(req);
-  
-  // Dev mode: if no auth and DEV_MODE env var is set, use a test user_id
+  const userId = await getUserId(req);
   if (!userId) {
-    const devMode = Deno.env.get("DEV_MODE") === "true";
-    const testUserId = Deno.env.get("TEST_USER_ID");
-    if (devMode && testUserId) {
-      userId = testUserId;
-      console.warn("[charge-fee] Using test user_id in dev mode:", testUserId);
-    } else {
-      const authHeader = req.headers.get("Authorization");
-      if (!authHeader) {
-        return Response.json(
-          { error: "Missing Authorization header. Sign in to your account first, or set DEV_MODE=true and TEST_USER_ID in Edge Function secrets for testing." },
-          { status: 401, headers: corsHeaders }
-        );
-      }
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader) {
       return Response.json(
-        { error: "Invalid or expired session. Please sign in again." },
+        { error: "Missing Authorization header. Sign in to your account first." },
         { status: 401, headers: corsHeaders }
       );
     }
+    return Response.json(
+      { error: "Invalid or expired session. Please sign in again." },
+      { status: 401, headers: corsHeaders }
+    );
   }
 
-  let body: { claimId?: string; amountCents?: number };
+  let body: { claimId?: string; amountCents?: number; requestId?: string };
   try {
     body = await req.json();
   } catch {
@@ -53,8 +44,19 @@ Deno.serve(async (req) => {
   }
 
   const claimId = body.claimId?.trim();
-  if (!claimId) {
-    return Response.json({ error: "claimId required" }, { status: 400, headers: corsHeaders });
+  const requestId = body.requestId?.trim();
+  const amountCents = Number(body.amountCents);
+  if (!Number.isFinite(amountCents) || !Number.isInteger(amountCents) || amountCents < 50) {
+    return Response.json(
+      { error: "Valid support amount is required before charging." },
+      { status: 400, headers: corsHeaders },
+    );
+  }
+  if (!claimId && !requestId) {
+    return Response.json(
+      { error: "requestId required when charging generic support." },
+      { status: 400, headers: corsHeaders },
+    );
   }
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
@@ -71,30 +73,45 @@ Deno.serve(async (req) => {
     return Response.json({ error: "No payment method on file" }, { status: 400, headers: corsHeaders });
   }
 
-  const { data: existingCharge } = await supabase
-    .from("claim_fee_charges")
-    .select("id")
-    .eq("claim_id", claimId)
-    .eq("user_id", userId)
-    .maybeSingle();
+  if (claimId) {
+    const { data: existingCharge } = await supabase
+      .from("claim_fee_charges")
+      .select("id")
+      .eq("claim_id", claimId)
+      .eq("user_id", userId)
+      .maybeSingle();
 
-  if (existingCharge != null) {
-    return Response.json({ error: "Fee already charged for this claim" }, { status: 409, headers: corsHeaders });
-  }
+    if (existingCharge != null) {
+      return Response.json({ error: "Fee already charged for this claim" }, { status: 409, headers: corsHeaders });
+    }
+  } else {
+    const { data: existingSupport } = await supabase
+      .from("oyster_support_payments")
+      .select("id")
+      .eq("user_id", userId)
+      .eq("request_id", requestId!)
+      .maybeSingle();
 
-  let amountCents = body.amountCents;
-  if (amountCents == null || amountCents < 50) {
-    amountCents = 1000;
+    if (existingSupport != null) {
+      return Response.json({ error: "Support already received." }, { status: 409, headers: corsHeaders });
+    }
   }
 
   try {
-    const paymentIntent = await stripe.paymentIntents.create({
-      amount: amountCents,
-      currency: "usd",
-      customer: row.stripe_customer_id,
-      confirm: true,
-      automatic_payment_methods: { enabled: true },
-    });
+    const paymentIntent = await stripe.paymentIntents.create(
+      {
+        amount: amountCents,
+        currency: "usd",
+        customer: row.stripe_customer_id,
+        confirm: true,
+        automatic_payment_methods: { enabled: true },
+      },
+      {
+        idempotencyKey: claimId
+          ? `fee_${userId}_${claimId}_${amountCents}`
+          : `support_${userId}_${requestId}_${amountCents}`,
+      }
+    );
 
     if (paymentIntent.status !== "succeeded") {
       return Response.json(
@@ -103,11 +120,20 @@ Deno.serve(async (req) => {
       );
     }
 
-    await supabase.from("claim_fee_charges").insert({
-      claim_id: claimId,
-      user_id: userId,
-      amount_cents: amountCents,
-    });
+    if (claimId) {
+      await supabase.from("claim_fee_charges").insert({
+        claim_id: claimId,
+        user_id: userId,
+        amount_cents: amountCents,
+      });
+    } else {
+      await supabase.from("oyster_support_payments").insert({
+        user_id: userId,
+        request_id: requestId,
+        amount_cents: amountCents,
+        payment_intent_id: paymentIntent.id,
+      });
+    }
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : String(err);
     return Response.json(

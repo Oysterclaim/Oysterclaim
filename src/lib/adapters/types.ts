@@ -24,10 +24,22 @@ export type Adapter = {
     required_secrets: SecretType[];
     recommended_docs: DocType[];
   };
+  field_inventory?: {
+    updated_at?: string;
+    fields: FieldInventoryEntry[];
+  };
   steps: Step[];
   completion: {
     type: "user_confirmed_submit";
   };
+};
+
+export type FieldInventoryEntry = {
+  key: string;
+  source: "profile" | "secret" | "constant";
+  required?: boolean;
+  targets?: PrefillTarget[];
+  notes?: string;
 };
 
 export type Step = {

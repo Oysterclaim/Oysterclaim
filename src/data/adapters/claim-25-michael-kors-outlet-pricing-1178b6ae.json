@@ -1,0 +1,197 @@
+{
+  "claim_id": "michael-kors-outlet-pricing-1178b6ae",
+  "mode": "guided_webview",
+  "version": "0.1.0",
+  "status": "draft",
+  "urls": {
+    "landing_url": "https://www.michaelkorsoutletsettlement2026.com/",
+    "start_url": "https://www.michaelkorsoutletsettlement2026.com/form/claim/fill",
+    "claim_form_url": "https://www.michaelkorsoutletsettlement2026.com/form/claim/fill"
+  },
+  "allowlist": {
+    "allowed_hosts": [
+      "www.michaelkorsoutletsettlement2026.com",
+      "michaelkorsoutletsettlement2026.com"
+    ]
+  },
+  "requirements": {
+    "required_secrets": [],
+    "recommended_docs": [
+      "proof_of_purchase",
+      "receipt"
+    ]
+  },
+  "steps": [
+    {
+      "id": "entry",
+      "label": "Notice / Eligibility",
+      "match": {
+        "url_contains": [
+          "michaelkorsoutletsettlement2026.com"
+        ]
+      },
+      "instructions": [
+        "Review the eligibility dates and purchase criteria.",
+        "Choose notice-based filing or no-notice filing as shown on the site."
+      ],
+      "prefill_actions": []
+    },
+    {
+      "id": "claim_form",
+      "label": "Claim Form",
+      "match": {
+        "url_contains": [
+          "/form/claim/fill",
+          "/form/claim"
+        ]
+      },
+      "instructions": [
+        "Complete claimant and purchase details.",
+        "Submit the claim on the official page and return to Oyster to mark filed."
+      ],
+      "prefill_actions": [
+        {
+          "targets": [
+            {
+              "byName": "firstName"
+            },
+            {
+              "bySelector": "input[name='firstName']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "identity.first_name"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "lastName"
+            },
+            {
+              "bySelector": "input[name='lastName']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "identity.last_name"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "address1"
+            },
+            {
+              "bySelector": "input[name='address1']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "address.street1"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "city"
+            },
+            {
+              "bySelector": "input[name='city']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "address.city"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "email"
+            },
+            {
+              "bySelector": "input[name='email']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "contact.email"
+          }
+        }
+      ]
+    }
+  ],
+  "completion": {
+    "type": "user_confirmed_submit"
+  },
+  "field_inventory": {
+    "updated_at": "2026-03-03T00:23:35.348Z",
+    "fields": [
+      {
+        "key": "identity.first_name",
+        "source": "profile",
+        "required": true,
+        "targets": [
+          {
+            "byName": "firstName"
+          },
+          {
+            "bySelector": "input[name='firstName']"
+          }
+        ]
+      },
+      {
+        "key": "identity.last_name",
+        "source": "profile",
+        "required": true,
+        "targets": [
+          {
+            "byName": "lastName"
+          },
+          {
+            "bySelector": "input[name='lastName']"
+          }
+        ]
+      },
+      {
+        "key": "contact.email",
+        "source": "profile",
+        "required": true,
+        "targets": [
+          {
+            "byName": "email"
+          },
+          {
+            "bySelector": "input[name='email']"
+          }
+        ]
+      },
+      {
+        "key": "address.street1",
+        "source": "profile",
+        "targets": [
+          {
+            "byName": "address1"
+          },
+          {
+            "bySelector": "input[name='address1']"
+          }
+        ]
+      },
+      {
+        "key": "address.city",
+        "source": "profile",
+        "targets": [
+          {
+            "byName": "city"
+          },
+          {
+            "bySelector": "input[name='city']"
+          }
+        ]
+      }
+    ]
+  }
+}

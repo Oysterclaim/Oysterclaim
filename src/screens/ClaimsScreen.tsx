@@ -1,266 +1,468 @@
-import { useMemo, useState, useRef, useEffect } from "react";
-import { Alert, FlatList, Pressable, SafeAreaView, Text, TextInput, View, Image, Animated, Dimensions, TouchableOpacity } from "react-native";
+import { useCallback, useMemo, useState } from "react";
+import { Alert, InteractionManager, Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
+import { useFocusEffect } from "@react-navigation/native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { TOP20_CLAIMS } from "../data/top20Claims";
-import type { ClaimCard } from "../types";
-import { colors } from "../theme";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { AppIcon } from "../components/AppIcon";
+import { AppBottomNav, APP_BOTTOM_NAV_SPACE } from "../components/AppBottomNav";
+import { BrandLogo } from "../components/BrandLogo";
+import { SupportOysterHeaderAction } from "../components/SupportOysterHeaderAction";
+import { claimMatchesOnboardingBrand } from "../data/onboardingQuizBrands";
+import { useClaimCatalog } from "../lib/claimCatalog";
+import { hydrateDiscoveryClaimsByIds } from "../lib/discoveryClaims";
+import { recordDiscoveryFeedback } from "../lib/discoveryFeedback";
+import { emitAppEvent } from "../lib/appEvents";
+import {
+  dedupeClaimsById,
+  filterClaimsForDiscoveryCatalog,
+  formatClaimTitleForDisplay,
+  formatClaimUpTo,
+  hasRunnableClaimForm,
+  isClaimCatalogClosed,
+  matchesClaimCountry,
+  shouldShowClaimForProfileLocation,
+  sortClaimsByBrandPriority,
+} from "../lib/claims";
+import { filterClaimsForInlineWebFiling } from "../lib/webClaimFilingSupport";
 import type { RootStackParamList } from "../navigation/types";
 import { useQueue } from "../state/QueueContext";
-import { hasPaymentMethod } from "../storage/payment";
-import { PaymentGateModal } from "../components/PaymentGateModal";
-import { ConnectGmailModal } from "../components/ConnectGmailModal";
-import { useGmailConnected } from "../hooks/useGmailConnected";
+import { hideYourClaimId, readHiddenYourClaimIds } from "../storage/claimsUi";
+import { readOnboardingBrandSelections } from "../storage/onboarding";
+import { readProfile } from "../storage/profile";
+import { readUserClaimCandidates, setUserClaimCandidateHiddenInYourClaims } from "../storage/userClaimCandidates";
+import { colors } from "../theme";
+import type { ClaimCard, UserClaimCandidate } from "../types";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Claims">;
 
-function chip(label: string, tone: "muted" | "good" | "danger" = "muted") {
-  const style =
-    tone === "good"
-      ? { borderColor: "rgba(33,122,85,0.35)", backgroundColor: "rgba(33,122,85,0.10)", color: colors.primary }
-      : tone === "danger"
-        ? { borderColor: "rgba(180,35,24,0.25)", backgroundColor: colors.dangerBg, color: colors.danger }
-        : { borderColor: colors.border, backgroundColor: "#fff", color: colors.textMuted };
+const CLAIM_LOGO_WRAP_SIZE = 52;
+const CLAIM_LOGO_SIZE = 38;
+const CLAIM_CARD_RADIUS = 22;
+const CLAIM_CARD_PADDING = 16;
+const CLAIM_CARD_MIN_HEIGHT = 124;
+const CLAIM_HEADER_GAP = 10;
+const CLAIM_FOOTER_MIN_HEIGHT = 42;
 
-  return (
-    <View style={[styles.chip, { borderColor: style.borderColor, backgroundColor: style.backgroundColor }]}>
-      <Text style={[styles.chipText, { color: style.color }]}>{label}</Text>
-    </View>
-  );
-}
-
-function modeLabel(mode: ClaimCard["mode_default"]): string {
-  if (mode === "guided_webview") return "Guided";
-  return "Track";
-}
-
-function formatUpTo(amount: number | null | undefined): string {
-  if (amount == null) return "";
-  return "Up to $" + amount.toLocaleString();
-}
+const claimsScreenCache: {
+  loaded: boolean;
+  profileCountry: string;
+  brandSelections: string[];
+  profileRegion: string;
+  profileCity: string;
+  hiddenClaimIds: string[];
+  candidateClaims: ClaimCard[];
+  candidateRecords: UserClaimCandidate[];
+  hydratedQueueClaims: ClaimCard[];
+} = {
+  loaded: false,
+  profileCountry: "US",
+  brandSelections: [],
+  profileRegion: "",
+  profileCity: "",
+  hiddenClaimIds: [],
+  candidateClaims: [],
+  candidateRecords: [],
+  hydratedQueueClaims: [],
+};
 
 export function ClaimsScreen({ navigation }: Props) {
+  const { claims: claimCatalog } = useClaimCatalog();
   const queue = useQueue();
-  const { connected: gmailConnected, loading: gmailLoading, refetch: refetchGmail } = useGmailConnected();
-  const [query, setQuery] = useState("");
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [paymentGateClaimId, setPaymentGateClaimId] = useState<string | null>(null);
-  const [connectGmailModal, setConnectGmailModal] = useState<false | "notification" | "afterCard">(false);
-  const drawerWidth = Math.min(320, Math.round(Dimensions.get("window").width * 0.78));
-  const drawerAnim = useRef(new Animated.Value(-drawerWidth)).current;
+  const { width } = useWindowDimensions();
+  const compact = width < 360;
+  const roomy = width > 430;
+  const horizontalPad = compact ? 14 : roomy ? 24 : 18;
+  const [brandSelections, setBrandSelections] = useState<string[]>(claimsScreenCache.brandSelections);
+  const [profileCountry, setProfileCountry] = useState(claimsScreenCache.profileCountry);
+  const [profileRegion, setProfileRegion] = useState(claimsScreenCache.profileRegion);
+  const [profileCity, setProfileCity] = useState(claimsScreenCache.profileCity);
+  const [hiddenClaimIds, setHiddenClaimIds] = useState<string[]>(claimsScreenCache.hiddenClaimIds);
+  const [candidateClaims, setCandidateClaims] = useState<ClaimCard[]>(claimsScreenCache.candidateClaims);
+  const [candidateRecords, setCandidateRecords] = useState<UserClaimCandidate[]>(claimsScreenCache.candidateRecords);
+  const [hydratedQueueClaims, setHydratedQueueClaims] = useState<ClaimCard[]>(claimsScreenCache.hydratedQueueClaims);
+  const [removingClaimId, setRemovingClaimId] = useState<string | null>(null);
+  const [hasLoadedScreenData, setHasLoadedScreenData] = useState(claimsScreenCache.loaded);
 
-  useEffect(() => {
-    Animated.timing(drawerAnim, {
-      toValue: menuOpen ? 0 : -drawerWidth,
-      duration: 220,
-      useNativeDriver: true,
-    }).start();
-  }, [menuOpen, drawerAnim, drawerWidth]);
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      const task = InteractionManager.runAfterInteractions(() => {
+        void Promise.all([
+          readOnboardingBrandSelections(),
+          readProfile(),
+          readHiddenYourClaimIds(),
+          readUserClaimCandidates(),
+        ])
+          .then(async ([values, profile, hiddenIds, candidates]) => {
+            if (!active) return;
+            setCandidateRecords(candidates);
+            const hydratedQueuedClaims = await hydrateDiscoveryClaimsByIds(queue.ids);
+            if (!active) return;
+            const hydratedCandidateClaims = await hydrateDiscoveryClaimsByIds(
+              candidates
+                .filter(
+                  (candidate) =>
+                    candidate.confidence_tier === "confirmed" ||
+                    candidate.confidence_tier === "likely" ||
+                    candidate.confidence_tier === "watchlist",
+                )
+                .filter((candidate) => !candidate.is_hidden_in_your_claims)
+                .map((candidate) => candidate.claim_id),
+            );
+            if (!active) return;
+            setBrandSelections(values);
+            setProfileCountry(String(profile.country || "US").trim().toUpperCase() === "CA" ? "CA" : "US");
+            setProfileRegion(String(profile.region || "").trim());
+            setProfileCity(String(profile.city || "").trim());
+            setHiddenClaimIds(hiddenIds);
+            setHydratedQueueClaims(hydratedQueuedClaims);
+            setCandidateClaims(hydratedCandidateClaims);
+            claimsScreenCache.loaded = true;
+            claimsScreenCache.profileCountry = String(profile.country || "US").trim().toUpperCase() === "CA" ? "CA" : "US";
+            claimsScreenCache.brandSelections = values;
+            claimsScreenCache.profileRegion = String(profile.region || "").trim();
+            claimsScreenCache.profileCity = String(profile.city || "").trim();
+            claimsScreenCache.hiddenClaimIds = hiddenIds;
+            claimsScreenCache.candidateClaims = hydratedCandidateClaims;
+            claimsScreenCache.candidateRecords = candidates;
+            claimsScreenCache.hydratedQueueClaims = hydratedQueuedClaims;
+            setHasLoadedScreenData(true);
+          })
+          .catch(() => {
+            if (!active) return;
+            setBrandSelections([]);
+            setProfileCountry("US");
+            setProfileRegion("");
+            setProfileCity("");
+            setHiddenClaimIds([]);
+            setHydratedQueueClaims([]);
+            setCandidateClaims([]);
+            setCandidateRecords([]);
+            claimsScreenCache.loaded = true;
+            claimsScreenCache.profileCountry = "US";
+            claimsScreenCache.brandSelections = [];
+            claimsScreenCache.profileRegion = "";
+            claimsScreenCache.profileCity = "";
+            claimsScreenCache.hiddenClaimIds = [];
+            claimsScreenCache.candidateClaims = [];
+            claimsScreenCache.candidateRecords = [];
+            claimsScreenCache.hydratedQueueClaims = [];
+            setHasLoadedScreenData(true);
+          });
+      });
+      return () => {
+        active = false;
+        task.cancel();
+      };
+    }, [queue.ids]),
+  );
 
-  function toggleMenu() {
-    setMenuOpen((s) => !s);
-  }
+  const openClaims = useMemo(() => {
+    const claims = filterClaimsForDiscoveryCatalog(claimCatalog).filter((claim) =>
+      matchesClaimCountry(claim, profileCountry) &&
+      shouldShowClaimForProfileLocation(claim, profileRegion, profileCity),
+    );
+    return filterClaimsForInlineWebFiling(sortClaimsByBrandPriority(claims));
+  }, [claimCatalog, profileCity, profileCountry, profileRegion]);
 
-  function closeMenu() {
-    setMenuOpen(false);
-  }
+  const claimById = useMemo(() => {
+    const out = new Map<string, ClaimCard>();
+    for (const claim of openClaims) out.set(claim.claim_id, claim);
+    for (const claim of hydratedQueueClaims) out.set(claim.claim_id, claim);
+    return out;
+  }, [hydratedQueueClaims, openClaims]);
 
-  const data = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return TOP20_CLAIMS;
-    return TOP20_CLAIMS.filter((c) => `${c.brand} ${c.title}`.toLowerCase().includes(q));
-  }, [query]);
+  const queueClaims = useMemo(() => {
+    const out: ClaimCard[] = [];
+    for (const id of queue.ids) {
+      const status = queue.statusById[id] ?? "queued";
+      if (status !== "queued") continue;
+      const claim = claimById.get(id);
+      if (claim) out.push(claim);
+    }
+    return dedupeClaimsById(filterClaimsForInlineWebFiling(out));
+  }, [claimById, queue.ids, queue.statusById]);
 
-  const LOGOS: Record<string, any> = {
-    "Amazon": require("../../logos/download (3).png"),
-    "Google Play": require("../../logos/download (4).png"),
-    "Toyota": require("../../logos/download (5).png"),
-    "Ford": require("../../logos/download (6).png"),
-    "Wells Fargo": require("../../logos/download (7).png"),
-    "Robinhood": require("../../logos/download (8).png"),
-    "Kaiser Permanente": require("../../logos/download (9).png"),
-    "New York Times": require("../../logos/download (10).png"),
-    "Capital One": require("../../logos/images.png"),
-    "Simpson Strong-Tie": require("../../logos/download (25).jpg"),
-    "Ramsey / Lampo Group": require("../../logos/download (11).png"),
-    "First Commonwealth FCU": require("../../logos/download (12).png"),
-    "Word & Brown / WBIA": require("../../logos/download (14).png"),
-    "USC": require("../../logos/download (13).png"),
-    "ZOA Energy": require("../../logos/download (15).png"),
-  };
+  const quizClaims = useMemo(() => {
+    if (brandSelections.length === 0) return [] as ClaimCard[];
+    return openClaims.filter((claim) => brandSelections.some((key) => claimMatchesOnboardingBrand(claim, key)));
+  }, [brandSelections, openClaims]);
+
+  const existingClaimIds = useMemo(() => new Set(queue.ids), [queue.ids]);
+  const candidateById = useMemo(() => {
+    const out = new Map<string, UserClaimCandidate>();
+    for (const candidate of candidateRecords) out.set(candidate.claim_id, candidate);
+    return out;
+  }, [candidateRecords]);
+
+  const formReadyClaims = useMemo(
+    () => dedupeClaimsById(sortClaimsByBrandPriority(queueClaims.filter((claim) => hasRunnableClaimForm(claim)))),
+    [queueClaims],
+  );
+
+  const trackedClaims = useMemo(
+    () => dedupeClaimsById(sortClaimsByBrandPriority(queueClaims.filter((claim) => !hasRunnableClaimForm(claim)))),
+    [queueClaims],
+  );
+
+  const suggestedClaims = useMemo(() => {
+    const hidden = new Set(hiddenClaimIds);
+    const out = new Map<string, ClaimCard>();
+    for (const claim of quizClaims) {
+      if (hidden.has(claim.claim_id)) continue;
+      if (existingClaimIds.has(claim.claim_id)) continue;
+      out.set(claim.claim_id, claim);
+    }
+    return dedupeClaimsById(sortClaimsByBrandPriority(Array.from(out.values())));
+  }, [existingClaimIds, hiddenClaimIds, quizClaims]);
+
+  const mappedCandidateClaims = useMemo(() => {
+    if (candidateClaims.length === 0) return [] as ClaimCard[];
+    const hidden = new Set(hiddenClaimIds);
+    const out = new Map<string, ClaimCard>();
+    for (const claim of candidateClaims) {
+      if (isClaimCatalogClosed(claim)) continue;
+      if (!matchesClaimCountry(claim, profileCountry)) continue;
+      if (!shouldShowClaimForProfileLocation(claim, profileRegion, profileCity)) continue;
+      if (hidden.has(claim.claim_id)) continue;
+      if (existingClaimIds.has(claim.claim_id)) continue;
+      out.set(claim.claim_id, claim);
+    }
+    return dedupeClaimsById(filterClaimsForInlineWebFiling(sortClaimsByBrandPriority(Array.from(out.values()))));
+  }, [candidateClaims, existingClaimIds, hiddenClaimIds, profileCity, profileCountry, profileRegion]);
+
+  const suggestedFormClaims = useMemo(
+    () => dedupeClaimsById(sortClaimsByBrandPriority(suggestedClaims.filter((claim) => hasRunnableClaimForm(claim)))),
+    [suggestedClaims],
+  );
+
+  const suggestedTrackedClaims = useMemo(
+    () => dedupeClaimsById(sortClaimsByBrandPriority(suggestedClaims.filter((claim) => !hasRunnableClaimForm(claim)))),
+    [suggestedClaims],
+  );
+
+  const yourClaims = useMemo(
+    () => dedupeClaimsById(sortClaimsByBrandPriority([...formReadyClaims, ...mappedCandidateClaims, ...suggestedFormClaims])),
+    [formReadyClaims, mappedCandidateClaims, suggestedFormClaims],
+  );
+
+  const allTrackedClaims = useMemo(
+    () => dedupeClaimsById(filterClaimsForInlineWebFiling(sortClaimsByBrandPriority([...trackedClaims, ...suggestedTrackedClaims]))),
+    [suggestedTrackedClaims, trackedClaims],
+  );
+
+  const totalUpTo = useMemo(
+    () =>
+      [...formReadyClaims, ...trackedClaims, ...mappedCandidateClaims, ...suggestedFormClaims, ...suggestedTrackedClaims].reduce(
+        (sum, claim) => sum + (typeof claim.payout_up_to === "number" ? claim.payout_up_to : 0),
+        0,
+      ),
+    [formReadyClaims, mappedCandidateClaims, suggestedFormClaims, suggestedTrackedClaims, trackedClaims],
+  );
+  const hasUpToValue = totalUpTo > 0;
+  const summaryValue = hasUpToValue ? `Up to $${totalUpTo.toLocaleString()}` : "$0.00";
+  const isInitialHydrating =
+    !queue.ready ||
+    (!hasLoadedScreenData &&
+      brandSelections.length === 0 &&
+      hiddenClaimIds.length === 0 &&
+      candidateClaims.length === 0 &&
+      candidateRecords.length === 0 &&
+      hydratedQueueClaims.length === 0);
+  const openClaimNow = useCallback(
+    (claim: ClaimCard) => {
+      void emitAppEvent("claim_cta_opened", {
+        properties: {
+          claim_id: claim.claim_id,
+          source: "claims_screen",
+          mode_default: claim.mode_default,
+        },
+      });
+      if (claim.mode_default === "track_only" && !hasRunnableClaimForm(claim)) {
+        navigation.navigate("ClaimDetails", { claim });
+        return;
+      }
+      navigation.navigate("WebViewRunner", { claimId: claim.claim_id, claim });
+    },
+    [navigation],
+  );
+
+  const hideClaimFromYourClaims = useCallback(
+    async (
+      claim: ClaimCard,
+      actionType: "removed_from_your_claims" | "marked_not_relevant" | "marked_already_filed",
+    ) => {
+      const claimId = String(claim.claim_id || "").trim();
+      if (!claimId || removingClaimId) return;
+      setRemovingClaimId(claimId);
+      const candidate = candidateById.get(claim.claim_id);
+      setHiddenClaimIds((prev) => (prev.includes(claim.claim_id) ? prev : [...prev, claim.claim_id]));
+      setCandidateClaims((prev) => prev.filter((item) => item.claim_id !== claim.claim_id));
+      try {
+        await Promise.all([
+          hideYourClaimId(claim.claim_id),
+          setUserClaimCandidateHiddenInYourClaims(claim.claim_id, true),
+        ]);
+        void recordDiscoveryFeedback({
+          claimId: claim.claim_id,
+          actionType,
+          candidateSourceType: candidate?.source_type,
+          candidateReasonCode: candidate?.reason_code,
+          actionContext: {
+            surface: "your_claims",
+            confidenceTier: candidate?.confidence_tier ?? null,
+            evidenceTier: candidate?.evidence_tier ?? null,
+          },
+        });
+        void emitAppEvent("claim_removed_from_queue", {
+          properties: {
+            claim_id: claim.claim_id,
+            action_type: actionType,
+            source: "your_claims",
+          },
+        });
+        await queue.remove(claim.claim_id);
+      } finally {
+        setRemovingClaimId((current) => (current === claimId ? null : current));
+      }
+    },
+    [candidateById, queue, removingClaimId],
+  );
+
+  const removeFromYourClaims = useCallback(
+    (claim: ClaimCard) => {
+      const candidate = candidateById.get(claim.claim_id);
+      const isDiscoveryCandidate =
+        candidate?.source_type === "hibp_mapped" ||
+        candidate?.source_type === "courtlistener_inferred" ||
+        candidate?.source_type === "gmail_notice";
+
+      if (!isDiscoveryCandidate) {
+        void hideClaimFromYourClaims(claim, "removed_from_your_claims");
+        return;
+      }
+
+      Alert.alert(
+        "Remove this claim?",
+        "Tell Oyster why so discovery gets smarter for you.",
+        [
+          { text: "Cancel", style: "cancel" },
+          {
+            text: "Hide for now",
+            onPress: () => {
+              void hideClaimFromYourClaims(claim, "removed_from_your_claims");
+            },
+          },
+          {
+            text: "Not relevant",
+            onPress: () => {
+              void hideClaimFromYourClaims(claim, "marked_not_relevant");
+            },
+          },
+          {
+            text: "Already filed",
+            onPress: () => {
+              void hideClaimFromYourClaims(claim, "marked_already_filed");
+            },
+          },
+        ],
+      );
+    },
+    [candidateById, hideClaimFromYourClaims],
+  );
+
+  const renderYourClaimCard = useCallback(
+    (claim: ClaimCard) => {
+      return (
+        <View key={`your:${claim.claim_id}`} style={styles.claimCard}>
+          <View style={styles.claimHeader}>
+            <View style={styles.claimLogoWrap}>
+              <BrandLogo brand={claim.brand} size={CLAIM_LOGO_SIZE} borderRadius={10} imageStyle={styles.claimLogo} />
+            </View>
+            <View style={styles.claimMain}>
+              <Text style={styles.claimTitle}>{formatClaimTitleForDisplay(claim, profileCountry)}</Text>
+              <Text style={styles.claimAmount}>{formatClaimUpTo(claim.payout_up_to)}</Text>
+            </View>
+            <View style={styles.claimHeaderRight}>
+              <Pressable
+                style={[styles.deleteButton, removingClaimId === claim.claim_id ? { opacity: 0.65 } : null]}
+                onPress={() => removeFromYourClaims(claim)}
+                disabled={Boolean(removingClaimId)}
+              >
+                <AppIcon name="trash-2" size={14} color={colors.textMuted} />
+              </Pressable>
+            </View>
+          </View>
+          <View style={styles.actionsRow}>
+            <Pressable style={styles.detailsButton} onPress={() => navigation.navigate("ClaimDetails", { claim })}>
+              <Text style={styles.detailsButtonText}>Details</Text>
+            </Pressable>
+            <Pressable style={styles.openNowButton} onPress={() => openClaimNow(claim)}>
+              <Text style={styles.openNowButtonText}>
+                {claim.mode_default === "track_only" && !hasRunnableClaimForm(claim)
+                  ? "Track updates"
+                  : "Open form"}
+              </Text>
+            </Pressable>
+          </View>
+        </View>
+      );
+    },
+    [navigation, openClaimNow, profileCountry, removeFromYourClaims],
+  );
 
   return (
     <SafeAreaView style={styles.safe}>
-      <View style={styles.header}>
-        <View style={styles.headerLeftStack}>
-          <Pressable onPress={toggleMenu} style={styles.menuButton} accessibilityLabel="Open menu">
-            <Text style={styles.menuIcon}>☰</Text>
-          </Pressable>
-          <View style={styles.brandContainerStack}>
-            <Text style={styles.logoText}>claimly</Text>
+      <View style={[styles.header, { paddingHorizontal: horizontalPad }]}>
+        <Text style={styles.logoText}>oyster</Text>
+        <SupportOysterHeaderAction />
+      </View>
+
+      <ScrollView contentContainerStyle={[styles.listContent, { paddingHorizontal: horizontalPad }]}>
+        <View style={styles.summaryCard}>
+          <Text style={styles.summaryLabel}>Claim</Text>
+          <Text style={styles.summaryValue}>{summaryValue}</Text>
+        </View>
+
+        {isInitialHydrating ? (
+          <View style={styles.loadingCard}>
+            <Text style={styles.loadingTitle}>Loading claims...</Text>
+            <Text style={styles.loadingBody}>Pulling in your saved claims and matches.</Text>
           </View>
-        </View>
-        <View style={styles.headerRight}> 
-          <Pressable onPress={() => navigation.navigate("Queue")} style={styles.headerButton}>
-            <Text style={styles.headerButtonText}>Queue</Text>
-          </Pressable>
-          <Pressable
-            onPress={() => {
-              if (!gmailLoading && !gmailConnected) setConnectGmailModal("notification");
-            }}
-            style={styles.bellButton}
-            accessibilityLabel="Notifications"
-          >
-            <Image source={require("../../pictures/bell_icon.png")} style={styles.bellImage} />
-            {!gmailLoading && !gmailConnected ? (
-              <View style={styles.bellBadge}>
-                <Text style={styles.bellBadgeText}>1</Text>
-              </View>
-            ) : null}
-          </Pressable>
-        </View>
-      </View>
+        ) : (
+          <>
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>Claims</Text>
+              {yourClaims.length === 0 ? (
+                <View style={styles.emptyCard}>
+                  <Text style={styles.emptyTitle}>No claims found yet</Text>
+                </View>
+              ) : (
+                yourClaims.map((claim) => renderYourClaimCard(claim))
+              )}
+            </View>
 
-      <View style={styles.container}>
-        {/* Drawer overlay + drawer */}
-        {menuOpen ? (
-          <TouchableOpacity activeOpacity={1} onPress={closeMenu} style={styles.drawerOverlay} />
-        ) : null}
-        <Animated.View style={[styles.drawer, { transform: [{ translateX: drawerAnim }] }]}>
-          {/* drawer title removed as requested */}
-          <TouchableOpacity
-            style={styles.drawerItem}
-            onPress={() => {
-              navigation.navigate("Claims");
-              closeMenu();
-            }}
-          >
-            <Text style={styles.drawerItemText}>Home</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.drawerItem}
-            onPress={() => {
-              navigation.navigate("Queue");
-              closeMenu();
-            }}
-          >
-            <Text style={styles.drawerItemText}>Queue</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.drawerItem}
-            onPress={() => {
-              navigation.navigate("Profile");
-              closeMenu();
-            }}
-          >
-            <Text style={styles.drawerItemText}>Profile</Text>
-          </TouchableOpacity>
-        </Animated.View>
-        <View style={styles.hero}>
-          <Text style={styles.h1}>Pick claims. Add to queue. Run it.</Text>
-          <Text style={styles.sub}>
-            We prefill what we can. You do the CAPTCHA, uploads, and final submit in the in-app WebView.
-          </Text>
-          <TextInput
-            placeholder="Search: Toyota, Wells Fargo, Robinhood..."
-            placeholderTextColor="rgba(21,63,51,0.40)"
-            style={styles.search}
-            value={query}
-            onChangeText={setQuery}
-            autoCapitalize="none"
-            autoCorrect={false}
-          />
-        </View>
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>Tracked claims</Text>
+              {allTrackedClaims.length === 0 ? (
+                <View style={styles.emptyCard}>
+                  <Text style={styles.emptyTitle}>No tracked claims</Text>
+                </View>
+              ) : (
+                allTrackedClaims.map((claim) => renderYourClaimCard(claim))
+              )}
+            </View>
 
-        <FlatList
-          data={data}
-          keyExtractor={(item) => item.claim_id}
-          contentContainerStyle={{ paddingBottom: 28 }}
-          renderItem={({ item }) => {
-            const queued = queue.isQueued(item.claim_id);
-            const closed = item.status === "closed";
-            return (
-              <Pressable
-                onPress={() => navigation.navigate("ClaimDetails", { claim: item })}
-                style={({ pressed }) => [
-                  styles.card,
-                  { opacity: pressed ? 0.85 : 1, borderColor: "rgba(21,63,51,0.18)" },
-                ]}
-              >
-                <View style={styles.cardRow}>
-                  {LOGOS[item.brand] ? (
-                    <Image source={LOGOS[item.brand]} style={styles.cardLogo} />
-                  ) : null}
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.brand}>{item.brand.toUpperCase()}</Text>
-                    <Text style={styles.title}>{item.title}</Text>
-                    {item.payout_up_to != null ? (
-                      <Text style={styles.payoutUpTo}>{formatUpTo(item.payout_up_to)}</Text>
-                    ) : null}
-                  </View>
-                </View>
-                <View style={{ marginTop: 12 }}>
-                  <Pressable
-                    onPress={async () => {
-                      if (queued) return;
-                      try {
-                        const needsPayment = queue.ids.length >= 1 && !(await hasPaymentMethod());
-                        if (needsPayment) {
-                          setPaymentGateClaimId(item.claim_id);
-                          return;
-                        }
-                        await queue.add(item.claim_id);
-                      } catch (err) {
-                        // ignore errors for now
-                      }
-                    }}
-                    style={({ pressed }) => [
-                      styles.bigButton,
-                      { opacity: pressed ? 0.85 : 1, backgroundColor: queued ? "#F3F4F6" : colors.primary },
-                    ]}
-                    disabled={queued}
-                  >
-                    <Text style={[styles.bigButtonText, { color: queued ? colors.textMuted : "#fff" }]}>
-                      {queued ? "In queue" : "Add to queue"}
-                    </Text>
-                  </Pressable>
-                </View>
-                <View style={styles.row}>
-                  {chip(modeLabel(item.mode_default), item.mode_default === "guided_webview" ? "good" : "muted")}
-                  {closed ? chip("Closed", "danger") : null}
-                  {chip(item.proof_required ? "Proof" : "No proof")}
-                </View>
-              </Pressable>
-            );
-          }}
-        />
-      </View>
-      <PaymentGateModal
-        visible={paymentGateClaimId != null}
-        claimId={paymentGateClaimId ?? ""}
-        onSuccess={async (claimId) => {
-          try {
-            await queue.add(claimId);
-            setPaymentGateClaimId(null);
-            Alert.alert("Added", "It's in your queue.");
-            if (!gmailConnected) setConnectGmailModal("afterCard");
-          } catch (err) {
-            Alert.alert("Couldn't add", err instanceof Error ? err.message : String(err));
-          }
-        }}
-        onCancel={() => setPaymentGateClaimId(null)}
-      />
-      <ConnectGmailModal
-        visible={connectGmailModal === "notification"}
-        onClose={() => setConnectGmailModal(false)}
-        onSuccess={refetchGmail}
-        variant="notification"
-      />
-      <ConnectGmailModal
-        visible={connectGmailModal === "afterCard"}
-        onClose={() => setConnectGmailModal(false)}
-        onSuccess={refetchGmail}
-        variant="afterCard"
-      />
+            <Pressable style={styles.browseLink} onPress={() => navigation.navigate("BrowseClaims")}>
+              <Text style={styles.browseLinkText}>Browse more claims</Text>
+              <AppIcon name="arrow-up-right" size={16} color={colors.primary} />
+            </Pressable>
+          </>
+        )}
+
+      </ScrollView>
+
+      <AppBottomNav activeRoute="Claims" navigation={navigation} />
     </SafeAreaView>
   );
 }
@@ -268,82 +470,215 @@ export function ClaimsScreen({ navigation }: Props) {
 const styles = {
   safe: { flex: 1, backgroundColor: colors.bg },
   header: {
-    paddingHorizontal: 18,
-    paddingTop: 36,
-    paddingBottom: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    paddingVertical: 12,
+    backgroundColor: colors.bg,
+    position: "relative" as const,
+    minHeight: 44,
+  },
+  logoText: { fontSize: 28, fontFamily: "FF Fago", color: colors.secondary, fontWeight: "900" as const },
+  listContent: {
+    paddingTop: 16,
+    paddingBottom: APP_BOTTOM_NAV_SPACE,
+  },
+  summaryCard: {
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "rgba(21,63,51,0.14)",
+    borderRadius: 24,
+    padding: 18,
+    minHeight: 146,
+    marginBottom: 16,
+    position: "relative" as const,
+    justifyContent: "center" as const,
+    alignItems: "center" as const,
+    shadowColor: "#0C1C16",
+    shadowOpacity: 0.07,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 2,
+  },
+  summaryLabel: {
+    position: "absolute" as const,
+    top: 18,
+    left: 18,
+    fontSize: 12,
+    fontWeight: "800" as const,
+    color: colors.textMuted,
+    textTransform: "uppercase" as const,
+  },
+  summaryValue: {
+    marginTop: 0,
+    fontSize: 38,
+    lineHeight: 42,
+    fontWeight: "900" as const,
+    color: colors.primary,
+    textAlign: "center" as const,
+  },
+  section: { marginBottom: 14 },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: "900" as const,
+    color: colors.primary,
+    marginBottom: 10,
+  },
+  claimCard: {
+    backgroundColor: "#fff",
+    borderRadius: CLAIM_CARD_RADIUS,
+    padding: CLAIM_CARD_PADDING,
+    minHeight: CLAIM_CARD_MIN_HEIGHT,
+    marginBottom: 10,
+  },
+  claimHeader: {
     flexDirection: "row" as const,
     alignItems: "center" as const,
-    justifyContent: "space-between" as const,
-    backgroundColor: colors.bg,
+    gap: CLAIM_HEADER_GAP,
   },
-  logo: { fontSize: 26, fontWeight: "700" as const, color: colors.primary },
-  brandContainer: { flexDirection: "row" as const, alignItems: "center" as const },
-  logoText: { fontSize: 28, fontFamily: "FF Fago", color: colors.secondary, fontWeight: "900" as const },
-  headerLeft: { flexDirection: "row" as const, alignItems: "center" as const },
-  menuButton: { width: 40, height: 40, justifyContent: "center" as const, alignItems: "center" as const, marginRight: 8 },
-  menuIcon: { fontSize: 20, color: colors.primary },
-  headerButton: {
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 999,
-    backgroundColor: "#fff",
-    borderWidth: 1,
-    borderColor: colors.border,
+  claimLogoWrap: {
+    width: CLAIM_LOGO_WRAP_SIZE,
+    height: CLAIM_LOGO_WRAP_SIZE,
+    alignItems: "center" as const,
+    justifyContent: "center" as const,
   },
-  headerButtonText: { fontSize: 14, fontWeight: "700" as const, color: colors.primary },
-  headerRight: { flexDirection: "row" as const, alignItems: "center" as const },
-  bellButton: { width: 52, height: 52, alignItems: "center" as const, justifyContent: "center" as const, marginLeft: 8, borderRadius: 999, backgroundColor: "transparent", position: "relative" as const },
-  bellIcon: { fontSize: 20, color: "#fff" },
-  bellImage: { width: 30, height: 30, resizeMode: "contain" as const },
-  bellBadge: { position: "absolute" as const, top: 4, right: 4, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: colors.danger ?? "#B42318", alignItems: "center" as const, justifyContent: "center" as const, paddingHorizontal: 4 },
-  bellBadgeText: { fontSize: 11, fontWeight: "800" as const, color: "#fff" },
-  container: { flex: 1, paddingHorizontal: 18, paddingTop: 14 },
-  hero: { backgroundColor: "#fff", borderWidth: 1, borderColor: colors.border, borderRadius: 22, padding: 16, marginBottom: 12 },
-  h1: { fontSize: 22, fontWeight: "800" as const, color: colors.primary },
-  sub: { marginTop: 6, fontSize: 14, color: colors.textMuted, lineHeight: 20 },
-  search: {
-    marginTop: 12,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.bg,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    fontSize: 14,
+  claimLogo: {
+    width: CLAIM_LOGO_SIZE,
+    height: CLAIM_LOGO_SIZE,
+    resizeMode: "contain" as const,
+    borderRadius: 8,
+  },
+  claimLogoFallback: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: "rgba(21,63,51,0.22)",
+  },
+  claimMain: { flex: 1 },
+  claimHeaderRight: {
+    alignItems: "flex-end" as const,
+    gap: 8,
+  },
+  claimTitle: {
+    fontSize: 16,
+    lineHeight: 22,
+    fontWeight: "800" as const,
     color: colors.primary,
   },
-  card: { backgroundColor: "#fff", borderWidth: 1, borderRadius: 22, padding: 16, marginBottom: 10 },
-  brand: { fontSize: 11, fontWeight: "800" as const, letterSpacing: 1.4, color: "rgba(21,63,51,0.55)" },
-  title: { marginTop: 6, fontSize: 16, fontWeight: "800" as const, color: colors.primary },
-  payoutUpTo: { marginTop: 4, fontSize: 14, fontWeight: "700" as const, color: colors.secondary },
-  row: { flexDirection: "row" as const, flexWrap: "wrap" as const, gap: 8, marginTop: 10 },
-  cardRow: { flexDirection: "row" as const, alignItems: "center" as const, gap: 12 },
-  cardLogo: { width: 56, height: 56, resizeMode: "contain" as const, marginRight: 8, borderRadius: 8 },
-  chip: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6 },
-  chipText: { fontSize: 12, fontWeight: "700" as const },
-  bigButton: { borderRadius: 12, paddingVertical: 12, alignItems: "center" as const, justifyContent: "center" as const },
-  bigButtonText: { fontSize: 15, fontWeight: "800" as const },
-  drawerOverlay: { position: "absolute" as const, left: 0, top: 0, right: 0, bottom: 0, backgroundColor: "rgba(0,0,0,0.25)" },
-  drawer: {
-    position: "absolute" as const,
-    left: 0,
-    top: 0,
-    bottom: 0,
-    width: Math.min(320, Math.round(Dimensions.get("window").width * 0.78)),
-    backgroundColor: "#fff",
-    paddingTop: 24,
-    paddingHorizontal: 16,
-    borderRightWidth: 1,
-    borderRightColor: colors.border,
-    zIndex: 1000,
+  claimAmount: {
+    marginTop: 6,
+    fontSize: 12,
+    color: colors.textMuted,
   },
-  drawerTitle: { fontSize: 18, fontWeight: "800" as const, marginBottom: 12, color: colors.primary },
-  drawerItem: { paddingVertical: 12 },
-  drawerItemDisabled: { paddingVertical: 12, opacity: 0.6 },
-  drawerItemText: { fontSize: 16, color: colors.primary, fontWeight: "700" as const },
-  headerLeftStack: { flexDirection: "column" as const, alignItems: "flex-start" as const },
-  brandContainerStack: { flexDirection: "row" as const, alignItems: "center" as const, marginTop: 6 },
+  deleteButton: {
+    paddingHorizontal: 2,
+    paddingVertical: 2,
+    alignItems: "center" as const,
+    justifyContent: "center" as const,
+  },
+  claimMeta: {
+    fontSize: 12,
+    color: colors.textMuted,
+  },
+  claimMetaPill: {
+    alignSelf: "flex-start" as const,
+    borderRadius: 999,
+    backgroundColor: "#F6F7F6",
+    borderWidth: 1,
+    borderColor: "rgba(21,63,51,0.10)",
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+  },
+  actionsRow: {
+    marginTop: 10,
+    minHeight: CLAIM_FOOTER_MIN_HEIGHT,
+    flexDirection: "row" as const,
+    gap: 8,
+  },
+  detailsButton: {
+    flex: 1,
+    borderRadius: 12,
+    paddingVertical: 11,
+    alignItems: "center" as const,
+    backgroundColor: "#F2F5F1",
+  },
+  detailsButtonText: {
+    fontSize: 13,
+    fontWeight: "800" as const,
+    color: colors.primary,
+  },
+  openNowButton: {
+    flex: 1.25,
+    borderRadius: 12,
+    backgroundColor: colors.primary,
+    paddingVertical: 11,
+    alignItems: "center" as const,
+  },
+  openNowButtonText: {
+    fontSize: 14,
+    fontWeight: "900" as const,
+    color: "#fff",
+  },
+  emptyCard: {
+    backgroundColor: "#fff",
+    borderRadius: 18,
+    padding: 14,
+  },
+  emptyTitle: {
+    fontSize: 15,
+    fontWeight: "800" as const,
+    color: colors.primary,
+  },
+  emptyBody: {
+    marginTop: 6,
+    fontSize: 13,
+    color: colors.textMuted,
+    lineHeight: 18,
+  },
+  emptyCtaButton: {
+    marginTop: 12,
+    alignSelf: "flex-start" as const,
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    backgroundColor: colors.primary,
+  },
+  emptyCtaButtonText: {
+    fontSize: 13,
+    fontWeight: "900" as const,
+    color: "#fff",
+  },
+  browseLink: {
+    marginTop: 8,
+    marginBottom: 4,
+    alignSelf: "flex-start" as const,
+    borderRadius: 999,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderWidth: 1,
+    borderColor: "rgba(21,63,51,0.14)",
+    backgroundColor: "#FFFFFF",
+    flexDirection: "row" as const,
+    alignItems: "center" as const,
+    gap: 8,
+  },
+  browseLinkText: {
+    fontSize: 14,
+    fontWeight: "800" as const,
+    color: colors.primary,
+  },
+  loadingCard: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 18,
+    padding: 18,
+    marginBottom: 14,
+  },
+  loadingTitle: {
+    fontSize: 15,
+    fontWeight: "800" as const,
+    color: colors.primary,
+  },
+  loadingBody: {
+    marginTop: 6,
+    fontSize: 13,
+    lineHeight: 18,
+    color: colors.textMuted,
+  },
 };
-

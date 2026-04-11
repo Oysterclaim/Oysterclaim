@@ -1,0 +1,116 @@
+﻿<!doctype html><html lang="en" class="h-100"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/x-icon" href="assets/img/favicon.ico"><title>Kaiser Permanente Settlement</title><meta name="description" content="You may qualify for reimbursement if you went out-of-network for behavioral health care."><link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Oswald|Open+Sans:400italic,600italic,700italic,400,700,600"><style>#pageHeader_home {
+            margin-top: 1rem !important;
+        }
+
+        #pageContent_home li,
+        #pageFooter li {
+            margin-bottom: 1rem;
+        }
+
+        .important-date {
+            background-color: rgba(var(--bs-light-rgb), var(--bs-bg-opacity)) !important;
+        }
+
+        #optionsTABLE_home th {
+            width: 25%;
+        }
+
+        #contact-information {
+            margin-bottom: 1rem !important;
+        }
+
+        .loginForm,
+        #pageAlert {
+            margin: 1rem;
+            --bs-bg-opacity: 1;
+            background-color: rgba(var(--bs-light-rgb), var(--bs-bg-opacity)) !important;
+            border-radius: var(--bs-border-radius) !important;
+            border: var(--bs-border-width) var(--bs-border-style) var(--bs-border-color) !important;
+            padding: 1rem !important;
+        }
+
+        .symptomHeading>label {
+            font-weight: bold;
+        }
+
+        [ref="nested-actions"] [ref="buttonMessageContainer"] {
+            position: absolute;
+        }
+
+        [data-bs-theme="dark"] .formio-component-htmlelement * {
+            color: rgb(173, 181, 189) !important; 
+        }
+
+        [data-bs-theme="light"] .formio-component-htmlelement * {
+            color: rgb(33, 37, 41) !important; 
+        }
+
+        .documentSection {
+            margin-bottom: 3rem !important;
+        }
+
+        .formio-component-generalInstructions > .col-form-label:nth-of-type(1),
+        .formio-component-demographics > .col-form-label:nth-of-type(1),
+        .formio-component-claim > .col-form-label:nth-of-type(1),
+        .formio-component-documentation > .col-form-label:nth-of-type(1),
+        .formio-component-payment > .col-form-label:nth-of-type(1),
+        .formio-component-certification > .col-form-label:nth-of-type(1),
+        .section-title {
+            font-size: 1.75rem !important;
+            font-weight: 500;
+            line-height: 1.2;
+            margin-bottom: 1rem !important;
+        }
+
+        [data-bs-theme="light"] .formio-component-htmlelement a {
+            color: #128f76 !important;
+            text-decoration: underline;
+        }
+
+        .formio-component-generalInstructions,
+        .formio-component-demographics,
+        .formio-component-claim,
+        .formio-component-documentation,
+        .formio-component-payment,
+        .formio-component-certification {
+            --bs-bg-opacity: 1;
+            background-color: rgba(var(--bs-light-rgb), var(--bs-bg-opacity)) !important;
+            border-radius: var(--bs-border-radius) !important;
+            --bs-text-opacity: 1;
+            color: rgba(var(--bs-dark-rgb), var(--bs-text-opacity)) !important;
+            padding: 1rem !important;
+            margin-bottom: 3rem !important;
+            border: var(--bs-border-width) var(--bs-border-style) var(--bs-border-color) !important;
+        }
+
+        td[ref="datagrid-deviceInformation"] {
+            width: 25% !important
+        }
+
+        td[ref="datagrid-deviceInformation"]:nth-of-type(1) {
+            width: 50% !important;
+        }
+
+        .formio-component-generalInstructions1 span.card-title {
+            font-weight: bold;
+        }
+
+        .formio-hidden {
+            display: none !important;
+        }
+
+        .doc-item #claim-form:hover {
+            cursor: pointer;
+        } 
+        
+        .editgrid-listgroup .list-group-item {
+            padding: 1rem;
+            margin-top: 1rem;
+            margin-bottom: 1rem;
+            border: var(--bs-border-width) var(--bs-border-style) var(--bs-border-color) !important;
+            border-radius: var(--bs-border-radius) !important;
+        }
+
+        #importantDatesCard {
+            display: none; 
+        }</style><link href="assets/css/vendor/bootstrap.min.css" rel="stylesheet"><link href="assets/css/vendor/bootstrap-icons.css" rel="stylesheet"><link href="assets/css/vendor/pikaday.css" rel="stylesheet"><link href="assets/css/site.css" rel="stylesheet"><link href="common.css" rel="stylesheet"></head><body class="d-flex flex-column h-100"><noscript>Please enable JavaScript to load the website. Thank-you.</noscript><header class="ag-header"></header><main class="flex-shrink-0"><section class="container py-3" id="output"></section></main><footer class="footer mt-auto py-3 bg-dark"></footer><div id="loading"></div><script defer="defer" src="assets/js/vendor/jquery-3.6.3.min.js"></script><script defer="defer" src="assets/js/vendor/bootstrap.bundle.min.js"></script><script defer="defer" src="assets/js/vendor/color-modes.js"></script><script defer="defer" src="assets/js/vendor/color-modes.js"></script><script defer="defer" src="assets/js/vendor/axios.standalone.js"></script><script defer="defer" src="assets/js/vendor/api-gateway/hmac-sha256.js"></script><script defer="defer" src="assets/js/vendor/api-gateway/sha256.js"></script><script defer="defer" src="assets/js/vendor/api-gateway/hmac.js"></script><script defer="defer" src="assets/js/vendor/api-gateway/enc-base64.js"></script><script defer="defer" src="assets/js/vendor/api-gateway/url-template.js"></script><script defer="defer" src="assets/js/vendor/api-gateway/sigV4Client.js"></script><script defer="defer" src="assets/js/vendor/api-gateway/apiGatewayClient.js"></script><script defer="defer" src="assets/js/vendor/api-gateway/simpleHttpClient.js"></script><script defer="defer" src="assets/js/vendor/api-gateway/utils.js"></script><script defer="defer" src="assets/js/vendor/api-gateway/apigClient.js"></script><script defer="defer" src="assets/js/vendor/pikaday.js"></script><script defer="defer" src="assets/js/vendor/spark-md5.js"></script><script defer="defer" src="assets/js/vendor/vanilla-otp.min.js"></script><script defer="defer" src="bundle.js?id=0132e6a419f121e6ec18"></script></body><script src="https://content.digitaldisbursements.com/v1.4.3/assets/host.js"></script><script src="https://www.google.com/recaptcha/enterprise.js?render=6LeVdgEVAAAAAGLdvtrwMCDZcDZzJ300FZHqvmud"></script></html>

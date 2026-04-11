@@ -1,12 +1,32 @@
-import { useCallback, useEffect, useState } from "react";
-import { Alert, Linking, Pressable, SafeAreaView, ScrollView, Text, TextInput, View } from "react-native";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Alert, Linking, Pressable, ScrollView, Text, TextInput, View, useWindowDimensions } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/types";
-import { useAuth } from "../contexts/AuthContext";
 import { colors } from "../theme";
-import { readProfile, writeProfile, type ProfileData } from "../storage/profile";
-import { listVaultItems, deleteSecret, type VaultItem, type SecretType } from "../storage/vault";
-import { setOnboardingCompleted, resetOnboarding } from "../storage/onboarding";
+import { ConnectGmailModal } from "../components/ConnectGmailModal";
+import { DonationSuccessModal } from "../components/DonationSuccessModal";
+import { FeePaymentModal } from "../components/FeePaymentModal";
+import { GmailDataUseModal } from "../components/GmailDataUseModal";
+import { SupportOysterHeaderAction } from "../components/SupportOysterHeaderAction";
+import { useAuth } from "../contexts/AuthContext";
+import { useGmailConnected } from "../hooks/useGmailConnected";
+import { getCachedClaimCatalog } from "../lib/claimCatalog";
+import { ENABLE_STRIPE } from "../lib/featureFlags";
+import { disconnectGmailAsync } from "../lib/gmailConnection";
+import {
+  readProfile,
+  validateProfileAddress,
+  writeProfile,
+  type ProfileData,
+} from "../storage/profile";
+import { deleteSecret, listVaultItems, type SecretType, type VaultItem } from "../storage/vault";
+import { OptionPickerField } from "../components/OptionPickerField";
+import { formatPostalForCountry, getCountryOptions, getRegionOptions } from "../lib/geo";
+import { triggerEmailDiscoveryScan } from "../lib/emailDiscovery";
+import { emitAppEvent } from "../lib/appEvents";
+import { supabase } from "../lib/supabase";
+import { AppBottomNav, APP_BOTTOM_NAV_SPACE } from "../components/AppBottomNav";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Profile">;
 
@@ -23,43 +43,96 @@ function formatSecretType(type: SecretType): string {
   return map[type] || type;
 }
 
+function formatSecretScope(claimId: string | null): string {
+  if (!claimId) return "Scope: Global";
+  const claim = getCachedClaimCatalog().find((item) => item.claim_id === claimId);
+  if (!claim) return `Scope: ${claimId}`;
+  return `Scope: ${claim.title}`;
+}
+
+const DEFAULT_PROFILE: ProfileData = {
+  firstName: "",
+  lastName: "",
+  email: "",
+  phone: "",
+  street: "",
+  city: "",
+  region: "",
+  postalCode: "",
+  country: "US",
+};
+
 export function ProfileScreen({ navigation }: Props) {
-  const { signOut } = useAuth();
-  const [profile, setProfile] = useState<ProfileData>({
-    firstName: "",
-    lastName: "",
-    email: "",
-    phone: "",
-    street: "",
-    city: "",
-    region: "",
-    postalCode: "",
-    country: "US",
-  });
+  const { session } = useAuth();
+  const { width } = useWindowDimensions();
+  const compact = width < 360;
+  const roomy = width > 430;
+  const horizontalPad = compact ? 14 : roomy ? 24 : 18;
+  const [profile, setProfile] = useState<ProfileData>({ ...DEFAULT_PROFILE });
   const [vaultItems, setVaultItems] = useState<VaultItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [showConnectModal, setShowConnectModal] = useState(false);
+  const [showDataUseModal, setShowDataUseModal] = useState(false);
+  const [disconnectingGmail, setDisconnectingGmail] = useState(false);
+  const [feeModal, setFeeModal] = useState<{ claimId?: string | null; amountCents: number } | null>(null);
+  const [successVisible, setSuccessVisible] = useState(false);
+  const lastSavedEmailRef = useRef("");
+  const { connected: gmailConnected, loading: gmailLoading, refetch: refetchGmailConnection } = useGmailConnected();
+
+  const countryOptions = useMemo(
+    () => getCountryOptions().map((item) => ({ value: item.code, label: item.label })),
+    [],
+  );
+  const regionOptions = useMemo(
+    () => getRegionOptions(profile.country).map((item) => ({ value: item.code, label: item.label })),
+    [profile.country],
+  );
 
   useEffect(() => {
-    let cancelled = false;
+    let active = true;
     async function load() {
-      const [p, v] = await Promise.all([readProfile(), listVaultItems()]);
-      if (cancelled) return;
-      setProfile(p);
-      setVaultItems(v);
-      setLoading(false);
+      try {
+        const [p, v] = await Promise.all([readProfile(), listVaultItems()]);
+        if (!active) return;
+        setProfile({ ...DEFAULT_PROFILE, ...p });
+        lastSavedEmailRef.current = String(p.email ?? "").trim().toLowerCase();
+        setVaultItems(v);
+      } finally {
+        if (active) setLoading(false);
+      }
     }
     void load();
     return () => {
-      cancelled = true;
+      active = false;
     };
   }, []);
 
   const saveProfile = useCallback(async () => {
+    const addressError = validateProfileAddress(profile);
+    if (addressError) {
+      Alert.alert("Check address", addressError);
+      return;
+    }
+
     setSaving(true);
     try {
       await writeProfile(profile);
-      Alert.alert("Saved", "Your profile has been updated.");
+      const nextEmail = String(profile.email ?? "").trim().toLowerCase();
+      const prevEmail = lastSavedEmailRef.current;
+      if (nextEmail && nextEmail !== prevEmail) {
+        void triggerEmailDiscoveryScan({ email: nextEmail, trigger: "profile_email_change" });
+      }
+      lastSavedEmailRef.current = nextEmail;
+      void emitAppEvent("profile_saved", {
+        properties: {
+          has_email: Boolean(nextEmail),
+          has_phone: Boolean(String(profile.phone || "").trim()),
+          country: profile.country,
+          region: profile.region,
+        },
+      });
+      Alert.alert("Saved", "Profile updated.");
     } catch (err) {
       Alert.alert("Error", err instanceof Error ? err.message : "Could not save profile.");
     } finally {
@@ -67,18 +140,18 @@ export function ProfileScreen({ navigation }: Props) {
     }
   }, [profile]);
 
-  const handleDeleteSecret = useCallback(async (secretType: SecretType) => {
-    Alert.alert("Delete secret?", `This will remove the stored ${formatSecretType(secretType)}.`, [
+  const handleDeleteSecret = useCallback(async (item: VaultItem) => {
+    const scopeSuffix = item.claimId ? ` for ${item.claimId}` : "";
+    Alert.alert("Delete secret?", `Remove stored ${formatSecretType(item.secretType)}${scopeSuffix}.`, [
       { text: "Cancel", style: "cancel" },
       {
         text: "Delete",
         style: "destructive",
         onPress: async () => {
           try {
-            await deleteSecret(secretType);
+            await deleteSecret(item.secretType, { claimId: item.claimId });
             const updated = await listVaultItems();
             setVaultItems(updated);
-            Alert.alert("Deleted", "Secret removed from vault.");
           } catch (err) {
             Alert.alert("Error", err instanceof Error ? err.message : "Could not delete secret.");
           }
@@ -87,10 +160,47 @@ export function ProfileScreen({ navigation }: Props) {
     ]);
   }, []);
 
+  const handleDisconnectGmail = useCallback(() => {
+    if (!session?.user?.id || disconnectingGmail) return;
+    Alert.alert(
+      "Disconnect Gmail?",
+      "Oyster will stop Gmail scans and delete your stored Gmail token.",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Disconnect",
+          style: "destructive",
+          onPress: async () => {
+            setDisconnectingGmail(true);
+            try {
+              const result = await disconnectGmailAsync(session.user.id);
+              if (!result.ok) {
+                Alert.alert("Couldn't disconnect Gmail", result.error ?? "Unknown error.");
+                return;
+              }
+              await refetchGmailConnection();
+              if (result.alreadyDisconnected) {
+                Alert.alert("Already disconnected", "No Gmail connection was found for this account.");
+                return;
+              }
+              Alert.alert("Disconnected", "Gmail access removed.");
+            } finally {
+              setDisconnectingGmail(false);
+            }
+          },
+        },
+      ],
+    );
+  }, [disconnectingGmail, refetchGmailConnection, session?.user?.id]);
+
   if (loading) {
     return (
       <SafeAreaView style={styles.safe}>
-        <View style={styles.container}>
+        <View style={[styles.header, { paddingHorizontal: horizontalPad }]}>
+          <Text style={styles.logoText}>oyster</Text>
+          <SupportOysterHeaderAction />
+        </View>
+        <View style={[styles.container, { paddingHorizontal: horizontalPad }]}>
           <Text style={styles.loadingText}>Loading...</Text>
         </View>
       </SafeAreaView>
@@ -99,18 +209,15 @@ export function ProfileScreen({ navigation }: Props) {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <View style={styles.header}>
-        <Pressable onPress={() => navigation.goBack()} style={styles.headerBack}>
-          <Text style={styles.headerBackText}>←</Text>
-        </Pressable>
-        <Text style={styles.headerTitle}>Profile</Text>
-        <View style={{ width: 44 }} />
+      <View style={[styles.header, { paddingHorizontal: horizontalPad }]}>
+        <Text style={styles.logoText}>oyster</Text>
+        <SupportOysterHeaderAction />
       </View>
 
-      <ScrollView contentContainerStyle={styles.container}>
+      <ScrollView contentContainerStyle={[styles.container, { paddingHorizontal: horizontalPad, paddingBottom: APP_BOTTOM_NAV_SPACE }]}>
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Basic Info</Text>
-          <Text style={styles.sectionSubtitle}>Used to prefill claim forms</Text>
+          <Text style={styles.sectionTitle}>Profile</Text>
+          <Text style={[styles.sectionSubtitle, styles.profileSectionSubtitle]}>Details used to auto-fill your claims</Text>
 
           <View style={styles.field}>
             <Text style={styles.label}>First Name</Text>
@@ -182,13 +289,22 @@ export function ProfileScreen({ navigation }: Props) {
           </View>
 
           <View style={styles.field}>
-            <Text style={styles.label}>State / Region</Text>
-            <TextInput
-              style={styles.input}
+            <OptionPickerField
+              label="Country"
+              value={profile.country}
+              onChange={(value) => setProfile({ ...profile, country: value, region: "" })}
+              options={countryOptions}
+              placeholder="Select country"
+            />
+          </View>
+
+          <View style={styles.field}>
+            <OptionPickerField
+              label={profile.country === "CA" ? "Province" : "State / Region"}
               value={profile.region}
-              onChangeText={(text) => setProfile({ ...profile, region: text })}
-              placeholder="NY"
-              placeholderTextColor="rgba(21,63,51,0.40)"
+              onChange={(value) => setProfile({ ...profile, region: value })}
+              options={regionOptions}
+              placeholder={profile.country === "CA" ? "Select province" : "Select state"}
             />
           </View>
 
@@ -197,44 +313,40 @@ export function ProfileScreen({ navigation }: Props) {
             <TextInput
               style={styles.input}
               value={profile.postalCode}
-              onChangeText={(text) => setProfile({ ...profile, postalCode: text })}
-              placeholder="10001"
+              onChangeText={(text) =>
+                setProfile({
+                  ...profile,
+                  postalCode: formatPostalForCountry(profile.country, text),
+                })
+              }
+              placeholder={profile.country === "CA" ? "A1A 1A1" : "10001"}
               placeholderTextColor="rgba(21,63,51,0.40)"
+              autoCapitalize={profile.country === "CA" ? "characters" : "none"}
             />
           </View>
 
           <Pressable onPress={() => void saveProfile()} disabled={saving} style={styles.saveButton}>
-            <Text style={styles.saveButtonText}>{saving ? "Saving..." : "Save Profile"}</Text>
+            <Text style={styles.saveButtonText}>{saving ? "Saving..." : "Save"}</Text>
           </Pressable>
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Encrypted Secrets</Text>
-          <Text style={styles.sectionSubtitle}>
-            Secrets collected from WebView forms. Encrypted on-device. Auto-updates as you file claims.
-          </Text>
+          <Text style={styles.sectionTitle}>Secrets</Text>
+          <Text style={styles.sectionSubtitle}>100% local storage (encrypted on-device)</Text>
 
           {vaultItems.length === 0 ? (
             <View style={styles.emptyVault}>
-              <Text style={styles.emptyVaultText}>No secrets stored yet.</Text>
-              <Text style={styles.emptyVaultSubtext}>
-                Secrets will appear here automatically as you enter them in claim forms.
-              </Text>
+              <Text style={styles.emptyVaultSubtext}>Saved from claim forms when needed. Stored only on this device.</Text>
             </View>
           ) : (
             vaultItems.map((item) => (
-              <View key={item.secretType} style={styles.vaultItem}>
+              <View key={`${item.secretType}:${item.claimId ?? "global"}`} style={styles.vaultItem}>
                 <View style={styles.vaultItemContent}>
                   <Text style={styles.vaultItemType}>{formatSecretType(item.secretType)}</Text>
                   <Text style={styles.vaultItemHint}>{item.displayHint}</Text>
-                  <Text style={styles.vaultItemMeta}>
-                    Last used: {item.lastUsedAt ? new Date(item.lastUsedAt).toLocaleDateString() : "Never"}
-                  </Text>
+                  <Text style={styles.vaultItemMeta}>{formatSecretScope(item.claimId)}</Text>
                 </View>
-                <Pressable
-                  onPress={() => void handleDeleteSecret(item.secretType)}
-                  style={styles.deleteButton}
-                >
+                <Pressable onPress={() => void handleDeleteSecret(item)} style={styles.deleteButton}>
                   <Text style={styles.deleteButtonText}>Delete</Text>
                 </Pressable>
               </View>
@@ -243,51 +355,151 @@ export function ProfileScreen({ navigation }: Props) {
         </View>
 
         <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Gmail</Text>
+          <Text style={styles.sectionSubtitle}>
+            {gmailLoading
+              ? "Checking Gmail..."
+              : gmailConnected
+                ? "Connected for hidden-settlement discovery."
+                : "Connect Gmail to find hidden settlements."}
+          </Text>
+          {gmailConnected ? (
+            <>
+              <Pressable
+                onPress={() => setShowDataUseModal(true)}
+                style={[styles.accountSubtleButton, styles.accountSubtleButtonSpacing]}
+                disabled={disconnectingGmail}
+              >
+                <Text style={styles.accountSubtleButtonText}>How data is used</Text>
+              </Pressable>
+              <Pressable
+                onPress={handleDisconnectGmail}
+                style={styles.accountSubtleButton}
+                disabled={disconnectingGmail}
+              >
+                <Text style={styles.accountSubtleButtonText}>
+                  {disconnectingGmail ? "Disconnecting..." : "Disconnect Gmail"}
+                </Text>
+              </Pressable>
+            </>
+          ) : (
+            <>
+              <Pressable
+                onPress={() => {
+                  void emitAppEvent("gmail_connect_prompted", {
+                    properties: {
+                      source: "profile",
+                    },
+                  });
+                  setShowConnectModal(true);
+                }}
+                style={[styles.accountSubtleButton, styles.accountSubtleButtonSpacing]}
+              >
+                <Text style={styles.accountSubtleButtonText}>Connect Gmail</Text>
+              </Pressable>
+              <Pressable onPress={() => setShowDataUseModal(true)} style={styles.accountSubtleButton}>
+                <Text style={styles.accountSubtleButtonText}>How data is used</Text>
+              </Pressable>
+            </>
+          )}
+        </View>
+
+        <View style={styles.section}>
           <Text style={styles.sectionTitle}>Legal</Text>
-          <Text style={styles.sectionSubtitle}>Privacy and terms</Text>
           <Pressable
-            onPress={() => Linking.openURL("https://main.claimly-app.pages.dev/privacy")}
-            style={styles.legalLink}
+            onPress={() => Linking.openURL("https://tryclaimly.app/privacy")}
+            style={[styles.legalLink, styles.legalLinkSpacing]}
           >
             <Text style={styles.legalLinkText}>Privacy Policy</Text>
-            <Text style={styles.legalLinkArrow}>→</Text>
+            <Text style={styles.legalLinkArrow}>{">"}</Text>
+          </Pressable>
+          <Pressable onPress={() => Linking.openURL("https://tryclaimly.app/terms")} style={styles.legalLink}>
+            <Text style={styles.legalLinkText}>Terms of Service</Text>
+            <Text style={styles.legalLinkArrow}>{">"}</Text>
           </Pressable>
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Developer</Text>
-          <Text style={styles.sectionSubtitle}>Temporary options for testing. Remove before release.</Text>
-          <Pressable
-            onPress={async () => {
-              await setOnboardingCompleted();
-              Alert.alert("Done", "You're marked onboarded. Restart the app to skip onboarding.");
-            }}
-            style={styles.devButton}
-          >
-            <Text style={styles.devButtonText}>Mark me onboarded</Text>
-          </Pressable>
-          <Pressable
-            onPress={async () => {
-              await resetOnboarding();
-              Alert.alert("Done", "Onboarding reset. Restart the app to see onboarding again.");
-            }}
-            style={styles.devButton}
-          >
-            <Text style={styles.devButtonText}>Reset onboarding</Text>
-          </Pressable>
+          <Text style={styles.sectionTitle}>Feedback</Text>
           <Pressable
             onPress={() => {
-              Alert.alert("Sign out?", "You'll need to sign in or sign up again.", [
-                { text: "Cancel", style: "cancel" },
-                { text: "Sign out", style: "destructive", onPress: () => void signOut() },
-              ]);
+              void emitAppEvent("feedback_opened", {
+                properties: {
+                  source: "profile",
+                },
+              });
+              navigation.navigate("Feedback");
             }}
-            style={[styles.devButton, styles.devButtonDanger]}
+            style={[styles.accountSubtleButton, styles.accountSubtleButtonSpacing]}
           >
-            <Text style={styles.devButtonText}>Sign out (temporary)</Text>
+            <Text style={styles.accountSubtleButtonText}>Feedback</Text>
+          </Pressable>
+          {ENABLE_STRIPE ? (
+            <Pressable
+              onPress={() => {
+                void emitAppEvent("donation_modal_opened", {
+                  properties: {
+                    source: "profile",
+                  },
+                });
+                setFeeModal({ claimId: null, amountCents: 1000 });
+              }}
+              style={[styles.accountSubtleButton, styles.accountSubtleButtonSpacing]}
+            >
+              <Text style={styles.accountSubtleButtonText}>Donate</Text>
+            </Pressable>
+          ) : null}
+          <Pressable
+            onPress={() => {
+              const params = new URLSearchParams({ source: "app" });
+              const accountEmail = String(profile.email ?? "").trim();
+              if (accountEmail) params.set("email", accountEmail);
+              void emitAppEvent("delete_account_requested", {
+                properties: {
+                  source: "profile",
+                  has_email: Boolean(accountEmail),
+                },
+              });
+              if (session?.user?.id) {
+                void supabase.from("user_account_deletion_requests").insert({
+                  user_id: session.user.id,
+                  email: accountEmail || (session.user.email ?? null),
+                  source: "app",
+                  external_url: `https://oysterclaim.com/delete-account?${params.toString()}`,
+                  status: "opened_external_flow",
+                });
+              }
+              void Linking.openURL(`https://oysterclaim.com/delete-account?${params.toString()}`);
+            }}
+            style={[styles.accountSubtleButton, styles.accountSubtleButtonSpacing]}
+          >
+            <Text style={styles.accountSubtleButtonText}>Request Delete Account</Text>
           </Pressable>
         </View>
       </ScrollView>
+      <ConnectGmailModal
+        visible={showConnectModal}
+        onClose={() => setShowConnectModal(false)}
+        onSuccess={() => {
+          void refetchGmailConnection();
+        }}
+        variant="notification"
+      />
+      <GmailDataUseModal visible={showDataUseModal} onClose={() => setShowDataUseModal(false)} />
+      {ENABLE_STRIPE && feeModal ? (
+        <FeePaymentModal
+          visible={true}
+          claimId={feeModal.claimId}
+          amountCents={feeModal.amountCents}
+          onSuccess={() => {
+            setFeeModal(null);
+            setSuccessVisible(true);
+          }}
+          onCancel={() => setFeeModal(null)}
+        />
+      ) : null}
+      <DonationSuccessModal visible={successVisible} onClose={() => setSuccessVisible(false)} />
+      <AppBottomNav activeRoute="Profile" navigation={navigation} />
     </SafeAreaView>
   );
 }
@@ -295,24 +507,16 @@ export function ProfileScreen({ navigation }: Props) {
 const styles = {
   safe: { flex: 1, backgroundColor: colors.bg },
   header: {
-    paddingHorizontal: 18,
-    paddingTop: 36,
-    paddingBottom: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-    flexDirection: "row" as const,
-    alignItems: "center" as const,
-    justifyContent: "space-between" as const,
+    paddingVertical: 12,
     backgroundColor: colors.bg,
   },
-  headerBack: { width: 44, height: 36, alignItems: "center" as const, justifyContent: "center" as const },
-  headerBackText: { fontSize: 18, fontWeight: "900" as const, color: colors.primary },
-  headerTitle: { fontSize: 20, fontWeight: "900" as const, color: colors.primary },
-  container: { padding: 18, paddingBottom: 36 },
+  logoText: { fontSize: 28, fontFamily: "FF Fago", color: colors.secondary, fontWeight: "900" as const },
+  container: { paddingTop: 16, paddingBottom: 36 },
   loadingText: { textAlign: "center" as const, color: colors.textMuted, marginTop: 40 },
   section: { marginBottom: 24 },
-  sectionTitle: { fontSize: 20, fontWeight: "900" as const, color: colors.primary, marginBottom: 4 },
-  sectionSubtitle: { fontSize: 13, color: colors.textMuted, marginBottom: 16 },
+  sectionTitle: { fontSize: 19, fontWeight: "900" as const, color: colors.primary, marginBottom: 4 },
+  sectionSubtitle: { fontSize: 13, color: colors.textMuted, marginBottom: 12 },
+  profileSectionSubtitle: { marginBottom: 20 },
   field: { marginBottom: 16 },
   label: { fontSize: 13, fontWeight: "700" as const, color: colors.primary, marginBottom: 6 },
   input: {
@@ -341,8 +545,14 @@ const styles = {
     padding: 20,
     alignItems: "center" as const,
   },
-  emptyVaultText: { fontSize: 14, fontWeight: "700" as const, color: colors.primary, marginBottom: 4 },
-  emptyVaultSubtext: { fontSize: 13, color: colors.textMuted, textAlign: "center" as const },
+  emptyVaultText: { fontSize: 14, fontWeight: "700" as const, color: colors.primary },
+  emptyVaultSubtext: {
+    marginTop: 6,
+    fontSize: 12,
+    lineHeight: 17,
+    color: colors.textMuted,
+    textAlign: "center" as const,
+  },
   vaultItem: {
     backgroundColor: "#fff",
     borderWidth: 1,
@@ -378,15 +588,19 @@ const styles = {
     paddingVertical: 14,
     paddingHorizontal: 16,
   },
+  legalLinkSpacing: { marginBottom: 10 },
   legalLinkText: { fontSize: 15, fontWeight: "700" as const, color: colors.primary },
   legalLinkArrow: { fontSize: 16, color: colors.textMuted },
-  devButton: {
-    marginBottom: 10,
-    backgroundColor: colors.border,
+  accountSubtleButton: {
+    backgroundColor: "#fff",
+    borderWidth: 1,
+    borderColor: colors.border,
     borderRadius: 12,
     paddingVertical: 12,
     alignItems: "center" as const,
   },
-  devButtonDanger: { backgroundColor: colors.dangerBg, borderWidth: 1, borderColor: "rgba(180,35,24,0.25)" },
-  devButtonText: { fontSize: 14, fontWeight: "700" as const, color: colors.primary },
+  accountSubtleButtonText: { fontSize: 14, fontWeight: "700" as const, color: colors.primary },
+  accountSubtleButtonSpacing: {
+    marginBottom: 10,
+  },
 };

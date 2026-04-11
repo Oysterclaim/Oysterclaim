@@ -1,12 +1,16 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { emitAppEvent } from "../lib/appEvents";
+import { mergeQueueStateForCanonicalClaimIds, resolveCanonicalClaimId } from "../lib/claimIdAliases";
 import type { QueueStatus } from "../types";
 import { readQueueState, writeQueueState } from "../storage/queue";
+import { markSubmittedClaimBillingUnlock } from "../storage/payment";
 
 type QueueContextValue = {
   ready: boolean;
   ids: string[];
   statusById: Record<string, QueueStatus | undefined>;
-  add: (claimId: string) => Promise<void>;
+  submittedAtById: Record<string, string | undefined>;
+  add: (claimId: string, options?: { source?: string }) => Promise<void>;
   remove: (claimId: string) => Promise<void>;
   setStatus: (claimId: string, status: QueueStatus) => Promise<void>;
   isQueued: (claimId: string) => boolean;
@@ -18,18 +22,56 @@ function normalizeId(value: string): string {
   return String(value || "").trim();
 }
 
+function pruneMapByIds<T>(map: Record<string, T | undefined>, ids: string[]): Record<string, T | undefined> {
+  const allowed = new Set(ids);
+  const out: Record<string, T | undefined> = {};
+  for (const [key, value] of Object.entries(map)) {
+    if (!allowed.has(key)) continue;
+    out[key] = value;
+  }
+  return out;
+}
+
+function queuePersistSignature(s: {
+  ids: string[];
+  statusById: Record<string, QueueStatus | undefined>;
+  submittedAtById: Record<string, string | undefined>;
+}): string {
+  return JSON.stringify({
+    ids: s.ids,
+    status: Object.keys(s.statusById)
+      .sort()
+      .map((k) => [k, s.statusById[k]] as const),
+    submitted: Object.keys(s.submittedAtById)
+      .sort()
+      .map((k) => [k, s.submittedAtById[k]] as const),
+  });
+}
+
 export function QueueProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
   const [ids, setIds] = useState<string[]>([]);
   const [statusById, setStatusById] = useState<Record<string, QueueStatus | undefined>>({});
+  const [submittedAtById, setSubmittedAtById] = useState<Record<string, string | undefined>>({});
 
   useEffect(() => {
     let cancelled = false;
     async function load() {
-      const state = await readQueueState();
+      const raw = await readQueueState();
+      const state = mergeQueueStateForCanonicalClaimIds(raw);
+      const nextIds = state.ids;
+      const nextStatusById = pruneMapByIds(state.statusById, nextIds);
+      const nextSubmittedAtById = pruneMapByIds(state.submittedAtById, nextIds);
+      const nextPersist = { ids: nextIds, statusById: nextStatusById, submittedAtById: nextSubmittedAtById };
+
+      if (queuePersistSignature(raw) !== queuePersistSignature(nextPersist)) {
+        await writeQueueState(nextPersist);
+      }
+
       if (cancelled) return;
-      setIds(state.ids);
-      setStatusById(state.statusById);
+      setIds(nextIds);
+      setStatusById(nextStatusById);
+      setSubmittedAtById(nextSubmittedAtById);
       setReady(true);
     }
     void load();
@@ -39,51 +81,131 @@ export function QueueProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const persist = useCallback(
-    async (nextIds: string[], nextStatusById: Record<string, QueueStatus | undefined>) => {
+    async (
+      nextIds: string[],
+      nextStatusById: Record<string, QueueStatus | undefined>,
+      nextSubmittedAtById: Record<string, string | undefined>,
+    ) => {
       setIds(nextIds);
       setStatusById(nextStatusById);
-      await writeQueueState({ ids: nextIds, statusById: nextStatusById });
+      setSubmittedAtById(nextSubmittedAtById);
+      await writeQueueState({ ids: nextIds, statusById: nextStatusById, submittedAtById: nextSubmittedAtById });
     },
     [],
   );
 
   const add = useCallback(
-    async (claimId: string) => {
-      const id = normalizeId(claimId);
-      if (!id) return;
-      if (ids.includes(id)) return;
-      const nextIds = [...ids, id];
-      const nextStatusById = { ...statusById, [id]: statusById[id] ?? "queued" };
-      await persist(nextIds, nextStatusById);
+    async (claimId: string, options?: { source?: string }) => {
+      const id = resolveCanonicalClaimId(normalizeId(claimId));
+      const source = String(options?.source || "").trim() || "unknown";
+      void emitAppEvent("queue_add_attempted", {
+        path: `/claims/${id || "unknown"}`,
+        properties: {
+          claim_id: id || null,
+          source,
+        },
+      });
+      if (!id) {
+        void emitAppEvent("queue_add_failed", {
+          path: "/claims/unknown",
+          properties: {
+            claim_id: null,
+            source,
+            reason: "invalid_claim_id",
+          },
+        });
+        return;
+      }
+      if (!ids.includes(id)) {
+        const nextIds = [...ids, id];
+        const nextStatusById: Record<string, QueueStatus | undefined> = { ...statusById, [id]: "queued" };
+        try {
+          await persist(nextIds, nextStatusById, submittedAtById);
+          void emitAppEvent("queue_add_succeeded", {
+            path: `/claims/${id}`,
+            properties: {
+              claim_id: id,
+              source,
+              already_queued: false,
+            },
+          });
+        } catch (err) {
+          void emitAppEvent("queue_add_failed", {
+            path: `/claims/${id}`,
+            properties: {
+              claim_id: id,
+              source,
+              reason: "persist_failed",
+              error_message: err instanceof Error ? err.message : String(err),
+            },
+          });
+          throw err;
+        }
+        return;
+      }
+      // Idempotent add: never downgrade submitted/paid claims back to queued.
+      void emitAppEvent("queue_add_succeeded", {
+        path: `/claims/${id}`,
+        properties: {
+          claim_id: id,
+          source,
+          already_queued: true,
+        },
+      });
+      return;
     },
-    [ids, persist, statusById],
+    [ids, persist, statusById, submittedAtById],
   );
 
   const remove = useCallback(
     async (claimId: string) => {
-      const id = normalizeId(claimId);
+      const id = resolveCanonicalClaimId(normalizeId(claimId));
       if (!id) return;
-      const nextIds = ids.filter((x) => x !== id);
-      await persist(nextIds, statusById);
+      const nextIds = ids.filter((x) => resolveCanonicalClaimId(x) !== id);
+      const nextStatusById = { ...statusById };
+      for (const key of Object.keys(nextStatusById)) {
+        if (resolveCanonicalClaimId(key) === id) delete nextStatusById[key];
+      }
+      const nextSubmittedAtById = { ...submittedAtById };
+      for (const key of Object.keys(nextSubmittedAtById)) {
+        if (resolveCanonicalClaimId(key) === id) delete nextSubmittedAtById[key];
+      }
+      await persist(nextIds, nextStatusById, nextSubmittedAtById);
     },
-    [ids, persist, statusById],
+    [ids, persist, statusById, submittedAtById],
   );
 
   const setStatus = useCallback(
     async (claimId: string, status: QueueStatus) => {
-      const id = normalizeId(claimId);
+      const id = resolveCanonicalClaimId(normalizeId(claimId));
       if (!id) return;
-      const next = { ...statusById, [id]: status };
-      await persist(ids, next);
+      const nextIds = ids.includes(id) ? ids : [...ids, id];
+      const nextStatusById = { ...statusById, [id]: status };
+      const nextSubmittedAtById = { ...submittedAtById };
+      if (status === "submitted_user" && !nextSubmittedAtById[id]) {
+        nextSubmittedAtById[id] = new Date().toISOString();
+      }
+      if (status === "submitted_user" || status === "paid" || status === "fee_paid") {
+        await markSubmittedClaimBillingUnlock();
+      }
+      await persist(nextIds, nextStatusById, nextSubmittedAtById);
     },
-    [ids, persist, statusById],
+    [ids, persist, statusById, submittedAtById],
   );
 
-  const isQueued = useCallback((claimId: string) => ids.includes(normalizeId(claimId)), [ids]);
+  const isQueued = useCallback(
+    (claimId: string) => {
+      const id = resolveCanonicalClaimId(normalizeId(claimId));
+      if (!id) return false;
+      if (!ids.includes(id)) return false;
+      return (statusById[id] ?? "queued") === "queued";
+    },
+    [ids, statusById],
+  );
 
   const value = useMemo<QueueContextValue>(
-    () => ({ ready, ids, statusById, add, remove, setStatus, isQueued }),
-    [add, ids, isQueued, ready, remove, setStatus, statusById],
+    () => ({ ready, ids, statusById, submittedAtById, add, remove, setStatus, isQueued }),
+    [add, ids, isQueued, ready, remove, setStatus, statusById, submittedAtById],
   );
 
   return <QueueContext.Provider value={value}>{children}</QueueContext.Provider>;
@@ -94,4 +216,3 @@ export function useQueue(): QueueContextValue {
   if (!ctx) throw new Error("useQueue must be used within QueueProvider");
   return ctx;
 }
-

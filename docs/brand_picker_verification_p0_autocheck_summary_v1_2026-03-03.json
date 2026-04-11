@@ -1,0 +1,53 @@
+{
+  "generated_at_utc": "2026-03-03T23:43:55.441Z",
+  "input_csv": "docs\\brand_picker_verification_checklist_assigned_v1_2026-03-03.csv",
+  "output_csv": "docs\\brand_picker_verification_checklist_p0_autocheck_v1_2026-03-03.csv",
+  "p0_checked": 5,
+  "results": [
+    {
+      "claim_id": "university-of-southern-california-covid-tuition-ef9b1c49",
+      "brand": "USC",
+      "result": "warn",
+      "final_status": 200,
+      "redirect_safe": true,
+      "form_accessible": true
+    },
+    {
+      "claim_id": "first-commonwealth-federal-credit-union-data-breach-c76c3afd",
+      "brand": "First Commonwealth FCU",
+      "result": "fail",
+      "final_status": 403,
+      "redirect_safe": true,
+      "form_accessible": false
+    },
+    {
+      "claim_id": "word-and-brown-insurance-administrators-data-breach-2b1778ec",
+      "brand": "Word & Brown",
+      "result": "warn",
+      "final_status": 200,
+      "redirect_safe": true,
+      "form_accessible": true
+    },
+    {
+      "claim_id": "wells-fargo-cares-act-forbearance-california-9d86eb69",
+      "brand": "Wells Fargo",
+      "result": "warn",
+      "final_status": 200,
+      "redirect_safe": true,
+      "form_accessible": true
+    },
+    {
+      "claim_id": "zoa-energy-preservatives-8960d047",
+      "brand": "ZOA Energy",
+      "result": "fail",
+      "final_status": 403,
+      "redirect_safe": true,
+      "form_accessible": false
+    }
+  ],
+  "counts": {
+    "pass": 0,
+    "warn": 3,
+    "fail": 2
+  }
+}

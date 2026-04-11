@@ -1,48 +1,507 @@
 {
   "claim_id": "wells-fargo-free-trial-billing-fc314139",
   "mode": "guided_webview",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "status": "draft",
   "urls": {
     "landing_url": "https://freetrialrecurringbillingsettlement.com/",
-    "start_url": "https://freetrialrecurringbillingsettlement.com/Login",
+    "start_url": "https://freetrialrecurringbillingsettlement.com/",
     "portal_url": "https://freetrialrecurringbillingsettlement.com/Login",
+    "claim_form_url": "https://freetrialrecurringbillingsettlement.com/Login",
     "docs_url": "https://freetrialrecurringbillingsettlement.com/Home/Documents"
   },
   "allowlist": {
     "allowed_hosts": [
       "freetrialrecurringbillingsettlement.com",
+      "www.freetrialrecurringbillingsettlement.com",
+      "*.epiqglobal.com",
+      "*.epiqnotice.com",
+      "freetrialrecurringbillingsettlement-filedownload.epiqnotice.com",
       "www.google.com",
       "www.gstatic.com",
       "www.recaptcha.net"
     ]
   },
   "requirements": {
-    "required_secrets": ["unique_id", "pin"],
-    "recommended_docs": ["proof_of_payment"]
+    "required_secrets": [
+      "claim_id",
+      "pin"
+    ],
+    "recommended_docs": [
+      "proof_of_payment"
+    ]
   },
   "steps": [
     {
+      "id": "entry",
+      "label": "Settlement Home",
+      "match": {
+        "url_contains": [
+          "/home",
+          "freetrialrecurringbillingsettlement.com"
+        ]
+      },
+      "instructions": [
+        "Start on the official settlement home and use the claim/login links shown there.",
+        "If direct login loops, return to home and continue from the settlement navigation."
+      ],
+      "prefill_actions": []
+    },
+    {
       "id": "login",
       "label": "Login",
-      "match": { "url_contains": ["/Login"] },
-      "instructions": ["Enter Unique ID + PIN.", "Tap Log In on the official page."],
+      "match": {
+        "url_contains": [
+          "/Login",
+          "/Claimant/Login",
+          "/Claimant/Index"
+        ]
+      },
+      "instructions": [
+        "Enter Unique ID + PIN.",
+        "Tap Log In on the official page."
+      ],
       "prefill_actions": [
-        { "target": { "byName": "UniqueID" }, "value": { "source": "secret", "type": "unique_id" } },
-        { "target": { "byName": "PIN" }, "value": { "source": "secret", "type": "pin" } }
+        {
+          "targets": [
+            {
+              "byName": "UniqueID"
+            },
+            {
+              "byName": "UniqueId"
+            },
+            {
+              "byName": "ClaimID"
+            },
+            {
+              "byName": "ClaimNumber"
+            },
+            {
+              "byName": "NoticeID"
+            },
+            {
+              "byName": "Claim8"
+            },
+            {
+              "bySelector": "input[name='UniqueID'], input[name*='UniqueID'], input[id*='UniqueID'], input[name*='ClaimID'], input[id*='ClaimID'], input[name*='ClaimNumber'], input[id*='ClaimNumber'], input[name*='Notice'], input[id*='Notice'], input[name='Claim8']"
+            }
+          ],
+          "value": {
+            "source": "secret",
+            "type": "claim_id"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "PIN"
+            },
+            {
+              "byName": "Pin"
+            },
+            {
+              "byName": "Passcode"
+            },
+            {
+              "byName": "Password"
+            },
+            {
+              "bySelector": "input[name='PIN'], input[name*='PIN'], input[id*='PIN'], input[name*='Passcode'], input[id*='Passcode'], input[name*='pin'], input[id*='pin']"
+            }
+          ],
+          "value": {
+            "source": "secret",
+            "type": "pin"
+          }
+        }
       ]
     },
     {
       "id": "claim_flow",
       "label": "Claim Steps",
-      "match": { "url_contains": ["freetrialrecurringbillingsettlement.com"] },
+      "match": {
+        "url_contains": [
+          "freetrialrecurringbillingsettlement.com",
+          "/Claim",
+          "/ClaimForm",
+          "/Submit",
+          "/file-a-claim"
+        ]
+      },
       "instructions": [
         "Confirm your info, attach statements if asked, then submit.",
         "If you see a CAPTCHA, solve it on the official page."
       ],
-      "prefill_actions": []
+      "prefill_actions": [
+        {
+          "targets": [
+            {
+              "byName": "FirstName"
+            },
+            {
+              "byName": "Claim.FirstName"
+            },
+            {
+              "bySelector": "input[autocomplete='given-name'], input[name*='FirstName'], input[id*='FirstName']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "identity.first_name"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "LastName"
+            },
+            {
+              "byName": "Claim.LastName"
+            },
+            {
+              "bySelector": "input[autocomplete='family-name'], input[name*='LastName'], input[id*='LastName']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "identity.last_name"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "Address"
+            },
+            {
+              "byName": "Address1"
+            },
+            {
+              "byName": "Addr1"
+            },
+            {
+              "bySelector": "input[autocomplete='address-line1'], input[name*='Address'], input[id*='Address'], textarea[name*='Address'], textarea[id*='Address']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "address.street1"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "City"
+            },
+            {
+              "bySelector": "input[autocomplete='address-level2'], input[name='City'], input[id='City'], input[name*='City'], input[id*='City']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "address.city"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "Country"
+            },
+            {
+              "byName": "CountryCode"
+            },
+            {
+              "bySelector": "select[name*='Country'], select[id*='Country'], input[name*='Country'], input[id*='Country'], [role='combobox'][name*='Country'], [role='combobox'][id*='Country']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "address.country"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "State"
+            },
+            {
+              "byName": "St"
+            },
+            {
+              "byName": "Province"
+            },
+            {
+              "bySelector": "select[autocomplete='address-level1'], select[name*='State'], select[id*='State'], select[name*='Province'], select[id*='Province'], [role='combobox'][name*='State'], [role='combobox'][id*='State']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "address.region"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "Zip"
+            },
+            {
+              "byName": "ZipCode"
+            },
+            {
+              "byName": "PostalCode"
+            },
+            {
+              "bySelector": "input[autocomplete='postal-code'], input[name*='Zip'], input[id*='Zip'], input[name*='Postal'], input[id*='Postal']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "address.postal_code"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "Email"
+            },
+            {
+              "byName": "EmailAddress"
+            },
+            {
+              "bySelector": "input[type='email'], input[autocomplete='email'], input[name*='Email'], input[id*='Email']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "contact.email"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "Phone"
+            },
+            {
+              "byName": "PhoneNumber"
+            },
+            {
+              "byName": "Mobile"
+            },
+            {
+              "bySelector": "input[type='tel'], input[autocomplete='tel'], input[name*='Phone'], input[id*='Phone'], input[name*='Mobile'], input[id*='Mobile']"
+            }
+          ],
+          "value": {
+            "source": "profile",
+            "key": "contact.phone"
+          }
+        }
+      ]
     }
   ],
-  "completion": { "type": "user_confirmed_submit" }
+  "completion": {
+    "type": "user_confirmed_submit"
+  },
+  "field_inventory": {
+    "updated_at": "2026-03-03T00:23:35.348Z",
+    "fields": [
+      {
+        "key": "identity.first_name",
+        "source": "profile",
+        "required": true,
+        "targets": [
+          {
+            "byName": "FirstName"
+          },
+          {
+            "byName": "Claim.FirstName"
+          },
+          {
+            "bySelector": "input[autocomplete='given-name'], input[name*='FirstName'], input[id*='FirstName']"
+          }
+        ]
+      },
+      {
+        "key": "identity.last_name",
+        "source": "profile",
+        "required": true,
+        "targets": [
+          {
+            "byName": "LastName"
+          },
+          {
+            "byName": "Claim.LastName"
+          },
+          {
+            "bySelector": "input[autocomplete='family-name'], input[name*='LastName'], input[id*='LastName']"
+          }
+        ]
+      },
+      {
+        "key": "contact.email",
+        "source": "profile",
+        "required": true,
+        "targets": [
+          {
+            "byName": "Email"
+          },
+          {
+            "byName": "EmailAddress"
+          },
+          {
+            "bySelector": "input[type='email'], input[autocomplete='email'], input[name*='Email'], input[id*='Email']"
+          }
+        ]
+      },
+      {
+        "key": "contact.phone",
+        "source": "profile",
+        "required": true,
+        "targets": [
+          {
+            "byName": "Phone"
+          },
+          {
+            "byName": "PhoneNumber"
+          },
+          {
+            "byName": "Mobile"
+          },
+          {
+            "bySelector": "input[type='tel'], input[autocomplete='tel'], input[name*='Phone'], input[id*='Phone'], input[name*='Mobile'], input[id*='Mobile']"
+          }
+        ]
+      },
+      {
+        "key": "address.street1",
+        "source": "profile",
+        "targets": [
+          {
+            "byName": "Address"
+          },
+          {
+            "byName": "Address1"
+          },
+          {
+            "byName": "Addr1"
+          },
+          {
+            "bySelector": "input[autocomplete='address-line1'], input[name*='Address'], input[id*='Address'], textarea[name*='Address'], textarea[id*='Address']"
+          }
+        ]
+      },
+      {
+        "key": "address.city",
+        "source": "profile",
+        "targets": [
+          {
+            "byName": "City"
+          },
+          {
+            "bySelector": "input[autocomplete='address-level2'], input[name='City'], input[id='City'], input[name*='City'], input[id*='City']"
+          }
+        ]
+      },
+      {
+        "key": "address.region",
+        "source": "profile",
+        "targets": [
+          {
+            "byName": "State"
+          },
+          {
+            "byName": "St"
+          },
+          {
+            "byName": "Province"
+          },
+          {
+            "bySelector": "select[autocomplete='address-level1'], select[name*='State'], select[id*='State'], select[name*='Province'], select[id*='Province'], [role='combobox'][name*='State'], [role='combobox'][id*='State']"
+          }
+        ]
+      },
+      {
+        "key": "address.postal_code",
+        "source": "profile",
+        "targets": [
+          {
+            "byName": "Zip"
+          },
+          {
+            "byName": "ZipCode"
+          },
+          {
+            "byName": "PostalCode"
+          },
+          {
+            "bySelector": "input[autocomplete='postal-code'], input[name*='Zip'], input[id*='Zip'], input[name*='Postal'], input[id*='Postal']"
+          }
+        ]
+      },
+      {
+        "key": "address.country",
+        "source": "profile",
+        "targets": [
+          {
+            "byName": "Country"
+          },
+          {
+            "byName": "CountryCode"
+          },
+          {
+            "bySelector": "select[name*='Country'], select[id*='Country'], input[name*='Country'], input[id*='Country'], [role='combobox'][name*='Country'], [role='combobox'][id*='Country']"
+          }
+        ]
+      },
+      {
+        "key": "claim_id",
+        "source": "secret",
+        "required": true,
+        "targets": [
+          {
+            "byName": "UniqueID"
+          },
+          {
+            "byName": "UniqueId"
+          },
+          {
+            "byName": "ClaimID"
+          },
+          {
+            "byName": "ClaimNumber"
+          },
+          {
+            "byName": "NoticeID"
+          },
+          {
+            "byName": "Claim8"
+          },
+          {
+            "bySelector": "input[name='UniqueID'], input[name*='UniqueID'], input[id*='UniqueID'], input[name*='ClaimID'], input[id*='ClaimID'], input[name*='ClaimNumber'], input[id*='ClaimNumber'], input[name*='Notice'], input[id*='Notice'], input[name='Claim8']"
+          }
+        ]
+      },
+      {
+        "key": "pin",
+        "source": "secret",
+        "required": true,
+        "targets": [
+          {
+            "byName": "PIN"
+          },
+          {
+            "byName": "Pin"
+          },
+          {
+            "byName": "Passcode"
+          },
+          {
+            "byName": "Password"
+          },
+          {
+            "bySelector": "input[name='PIN'], input[name*='PIN'], input[id*='PIN'], input[name*='Passcode'], input[id*='Passcode'], input[name*='pin'], input[id*='pin']"
+          }
+        ]
+      }
+    ]
+  }
 }
-

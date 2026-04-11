@@ -1,4 +1,4 @@
-import type { Adapter, Step, PrefillAction, PrefillTarget } from "./types";
+import type { Adapter, FieldInventoryEntry, Step, PrefillAction, PrefillTarget } from "./types";
 
 export class AdapterValidationError extends Error {
   constructor(message: string) {
@@ -64,6 +64,18 @@ export function validateAdapter(data: unknown): asserts data is Adapter {
 
   if (!Array.isArray(adapter.requirements.recommended_docs)) {
     throw new AdapterValidationError("Adapter 'requirements.recommended_docs' must be an array");
+  }
+
+  if (adapter.field_inventory != null) {
+    if (typeof adapter.field_inventory !== "object" || Array.isArray(adapter.field_inventory)) {
+      throw new AdapterValidationError("Adapter 'field_inventory' must be an object when present");
+    }
+    if (!Array.isArray(adapter.field_inventory.fields)) {
+      throw new AdapterValidationError("Adapter 'field_inventory.fields' must be an array when present");
+    }
+    for (const entry of adapter.field_inventory.fields) {
+      validateFieldInventoryEntry(entry);
+    }
   }
 
   // Steps
@@ -163,6 +175,32 @@ function validatePrefillAction(action: unknown): asserts action is PrefillAction
   if (value.source === "constant") {
     if (typeof value.value !== "string") {
       throw new AdapterValidationError("PrefillAction with source 'constant' must have a string 'value'");
+    }
+  }
+}
+
+function validateFieldInventoryEntry(entry: unknown): asserts entry is FieldInventoryEntry {
+  if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+    throw new AdapterValidationError("Field inventory entry must be an object");
+  }
+  const item = entry as Partial<FieldInventoryEntry>;
+  if (!item.key || typeof item.key !== "string") {
+    throw new AdapterValidationError("Field inventory entry 'key' must be a string");
+  }
+  if (item.source !== "profile" && item.source !== "secret" && item.source !== "constant") {
+    throw new AdapterValidationError("Field inventory entry 'source' must be 'profile', 'secret', or 'constant'");
+  }
+  if (item.targets != null) {
+    if (!Array.isArray(item.targets)) {
+      throw new AdapterValidationError("Field inventory entry 'targets' must be an array when present");
+    }
+    for (const target of item.targets) {
+      if (!target || typeof target !== "object" || Array.isArray(target)) {
+        throw new AdapterValidationError("Field inventory target must be an object");
+      }
+      if (!(target.byName || target.byId || target.bySelector)) {
+        throw new AdapterValidationError("Field inventory target must include byName, byId, or bySelector");
+      }
     }
   }
 }

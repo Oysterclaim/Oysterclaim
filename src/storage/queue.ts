@@ -4,6 +4,7 @@ import type { QueueStatus } from "../types";
 type QueueState = {
   ids: string[];
   statusById: Record<string, QueueStatus | undefined>;
+  submittedAtById: Record<string, string | undefined>;
 };
 
 const STORAGE_KEY = "claimly_queue_v1";
@@ -28,17 +29,33 @@ function safeParse(raw: string | null): unknown {
   }
 }
 
+function normalizeTimestampMap(value: unknown): Record<string, string | undefined> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  const out: Record<string, string | undefined> = {};
+  for (const [rawKey, rawValue] of Object.entries(value as Record<string, unknown>)) {
+    const key = String(rawKey || "").trim();
+    if (!key) continue;
+    if (typeof rawValue !== "string") continue;
+    const ts = rawValue.trim();
+    if (!ts) continue;
+    out[key] = ts;
+  }
+  return out;
+}
+
 export async function readQueueState(): Promise<QueueState> {
   const raw = await AsyncStorage.getItem(STORAGE_KEY);
   const parsed = safeParse(raw);
-  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return { ids: [], statusById: {} };
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    return { ids: [], statusById: {}, submittedAtById: {} };
+  }
   const obj = parsed as Partial<QueueState>;
   const ids = normalizeIds(obj.ids);
   const statusById = obj.statusById && typeof obj.statusById === "object" ? (obj.statusById as QueueState["statusById"]) : {};
-  return { ids, statusById };
+  const submittedAtById = normalizeTimestampMap(obj.submittedAtById);
+  return { ids, statusById, submittedAtById };
 }
 
 export async function writeQueueState(next: QueueState): Promise<void> {
   await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next));
 }
-

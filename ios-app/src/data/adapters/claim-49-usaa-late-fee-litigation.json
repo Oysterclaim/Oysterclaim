@@ -1,0 +1,39 @@
+{
+  "claim_id": "usaa-late-fee-litigation",
+  "mode": "track_only",
+  "version": "0.1.0",
+  "status": "draft",
+  "urls": {
+    "landing_url": "https://www.usaalatefeelitigation.com/",
+    "start_url": "https://www.usaalatefeelitigation.com/"
+  },
+  "allowlist": {
+    "allowed_hosts": [
+      "www.usaalatefeelitigation.com",
+      "usaalatefeelitigation.com"
+    ]
+  },
+  "requirements": {
+    "required_secrets": [],
+    "recommended_docs": []
+  },
+  "steps": [
+    {
+      "id": "track_info",
+      "label": "Track Updates",
+      "match": {
+        "url_contains": [
+          "usaalatefeelitigation.com"
+        ]
+      },
+      "instructions": [
+        "This settlement appears to be automatic for eligible class members, so use the official site to track key dates and payment updates.",
+        "Review the Maryland policyholder eligibility rules on the official page if you are unsure whether you are included."
+      ],
+      "prefill_actions": []
+    }
+  ],
+  "completion": {
+    "type": "user_confirmed_submit"
+  }
+}

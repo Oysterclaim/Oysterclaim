@@ -5,23 +5,35 @@
   "status": "draft",
   "urls": {
     "landing_url": "https://zoasettlement.com/",
-    "start_url": "https://forms.ksacms.com/efiling/fr/eform/gershzon_v_zoa_claimform/new",
-    "portal_url": "https://forms.ksacms.com/efiling/fr/eform/gershzon_v_zoa_claimform/new",
-    "claim_form_url": "https://forms.ksacms.com/efiling/fr/eform/gershzon_v_zoa_claimform/new",
+    "start_url": "https://forms.ksacms.com/efiling/fr/singlepage/gershzon_v_zoa/new?form-version=1",
+    "portal_url": "https://forms.ksacms.com/efiling/fr/singlepage/gershzon_v_zoa/new?form-version=1",
+    "claim_form_url": "https://forms.ksacms.com/efiling/fr/singlepage/gershzon_v_zoa/new?form-version=1",
     "docs_url": "https://zoasettlement.com/"
   },
   "allowlist": {
-    "allowed_hosts": ["zoasettlement.com", "forms.ksacms.com", "www.google.com", "www.gstatic.com", "www.recaptcha.net"]
+    "allowed_hosts": [
+      "zoasettlement.com",
+      "forms.ksacms.com",
+      "www.google.com",
+      "www.gstatic.com",
+      "www.recaptcha.net"
+    ]
   },
   "requirements": {
     "required_secrets": [],
-    "recommended_docs": ["proof_of_purchase"]
+    "recommended_docs": [
+      "proof_of_purchase"
+    ]
   },
   "steps": [
     {
       "id": "entry_decision",
       "label": "Have an ID?",
-      "match": { "url_contains": ["singlepage/gershzon_v_zoa"] },
+      "match": {
+        "url_contains": [
+          "singlepage/gershzon_v_zoa"
+        ]
+      },
       "instructions": [
         "If you have a Class Member ID, continue to the claim form.",
         "If not, use the request/registration option to get one."
@@ -31,18 +43,35 @@
     {
       "id": "registration",
       "label": "Request ID",
-      "match": { "url_contains": ["register/gershzon_v_zoa_register"] },
-      "instructions": ["Fill your contact details, solve any CAPTCHA, and request your Class Member ID."],
+      "match": {
+        "url_contains": [
+          "register/gershzon_v_zoa_register"
+        ]
+      },
+      "instructions": [
+        "Fill your contact details, solve any CAPTCHA, and request your Class Member ID."
+      ],
       "prefill_actions": []
     },
     {
       "id": "claim_form_wizard",
       "label": "Claim Wizard",
-      "match": { "url_contains": ["eform/gershzon_v_zoa_claimform"] },
-      "instructions": ["Enter your Class Member ID if prompted, then continue through the wizard and submit."],
+      "match": {
+        "url_contains": [
+          "eform/gershzon_v_zoa_claimform"
+        ]
+      },
+      "instructions": [
+        "Enter your Class Member ID if prompted, then continue through the wizard and submit."
+      ],
       "prefill_actions": []
     }
   ],
-  "completion": { "type": "user_confirmed_submit" }
+  "completion": {
+    "type": "user_confirmed_submit"
+  },
+  "field_inventory": {
+    "updated_at": "2026-03-03T00:23:35.348Z",
+    "fields": []
+  }
 }
-

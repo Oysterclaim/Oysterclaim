@@ -1,82 +1,62 @@
-import { useCallback, useState } from "react";
-import { ActivityIndicator, Alert, Modal, Pressable, Text, View } from "react-native";
-import { useAuth } from "../contexts/AuthContext";
-import { startGmailOAuthAsync } from "../lib/gmailAuth";
-import { supabase } from "../lib/supabase";
+import { useEffect } from "react";
+import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { emitAppEvent } from "../lib/appEvents";
 import { colors } from "../theme";
 
 type Props = {
   visible: boolean;
   onClose: () => void;
   onSuccess?: () => void;
-  /** "notification" = bell prompt; "afterCard" = after second-claim card collection */
-  variant?: "notification" | "afterCard";
+  /** "notification" = bell prompt; "afterCard" = legacy payment follow-up; "claimUnlock" = post-claim volume gate */
+  variant?: "notification" | "afterCard" | "claimUnlock";
 };
 
 export function ConnectGmailModal({
   visible,
   onClose,
-  onSuccess,
   variant = "notification",
 }: Props) {
-  const { session } = useAuth();
-  const [loading, setLoading] = useState(false);
-
-  const handleConnect = useCallback(async () => {
-    if (!session?.user?.id) return;
-    setLoading(true);
-    try {
-      const result = await startGmailOAuthAsync();
-      if ("error" in result) {
-        if (result.error !== "cancelled") {
-          Alert.alert("Couldn't connect Gmail", result.error);
-        }
-        return;
-      }
-      const { error } = await supabase
-        .from("gmail_tokens")
-        .upsert(
-          { user_id: session.user.id, refresh_token: result.refreshToken },
-          { onConflict: "user_id" }
-        );
-      if (error) {
-        Alert.alert("Error", "Gmail connected but saving failed. Try again from Profile.");
-        return;
-      }
-      onSuccess?.();
-      onClose();
-    } finally {
-      setLoading(false);
-    }
-  }, [session?.user?.id, onSuccess, onClose]);
+  useEffect(() => {
+    if (!visible) return;
+    void emitAppEvent("gmail_connect_modal_viewed", {
+      properties: {
+        variant,
+      },
+    });
+  }, [variant, visible]);
 
   if (!visible) return null;
 
-  const isAfterCard = variant === "afterCard";
-  const title = isAfterCard ? "Connect Gmail to track payouts" : "Connect Gmail";
-  const message = isAfterCard
-    ? "Connect Gmail so we can track when you're paid and charge the fee. Just a few steps."
-    : "Connect Gmail to track settlements and get notified when you get paid. Just a few steps.";
+  const title = variant === "claimUnlock" ? "Gmail unlock soon" : "Gmail soon";
 
   return (
     <Modal visible={visible} transparent animationType="fade">
-      <Pressable style={styles.backdrop} onPress={onClose}>
+      <Pressable
+        style={styles.backdrop}
+        onPress={() => {
+          void emitAppEvent("gmail_connect_modal_dismissed", {
+            properties: {
+              variant,
+            },
+          });
+          onClose();
+        }}
+      >
         <Pressable style={styles.card} onPress={(e) => e.stopPropagation()}>
           <Text style={styles.title}>{title}</Text>
-          <Text style={styles.message}>{message}</Text>
+          <Text style={styles.message}>Coming soon. Keep going.</Text>
           <Pressable
-            style={[styles.primaryButton, loading && styles.buttonDisabled]}
-            onPress={() => void handleConnect()}
-            disabled={loading}
+            style={styles.primaryButton}
+            onPress={() => {
+              void emitAppEvent("gmail_connect_continue_tapped", {
+                properties: {
+                  variant,
+                },
+              });
+              onClose();
+            }}
           >
-            {loading ? (
-              <ActivityIndicator color="#fff" size="small" />
-            ) : (
-              <Text style={styles.primaryButtonText}>Connect Gmail</Text>
-            )}
-          </Pressable>
-          <Pressable style={styles.secondaryButton} onPress={onClose} disabled={loading}>
-            <Text style={styles.secondaryButtonText}>{isAfterCard ? "Not now" : "Skip for now"}</Text>
+            <Text style={styles.primaryButtonText}>Continue</Text>
           </Pressable>
         </Pressable>
       </Pressable>
@@ -84,7 +64,7 @@ export function ConnectGmailModal({
   );
 }
 
-const styles = {
+const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.5)",
@@ -108,29 +88,18 @@ const styles = {
   message: {
     fontSize: 15,
     color: colors.textMuted,
-    lineHeight: 22,
-    marginBottom: 20,
+    lineHeight: 20,
+    marginBottom: 16,
   },
   primaryButton: {
     backgroundColor: colors.primary,
     borderRadius: 14,
     paddingVertical: 14,
     alignItems: "center" as const,
-    marginBottom: 10,
   },
   primaryButtonText: {
     fontSize: 16,
     fontWeight: "800" as const,
     color: "#fff",
   },
-  secondaryButton: {
-    paddingVertical: 12,
-    alignItems: "center" as const,
-  },
-  secondaryButtonText: {
-    fontSize: 15,
-    fontWeight: "700" as const,
-    color: colors.primary,
-  },
-  buttonDisabled: { opacity: 0.7 },
-};
+});

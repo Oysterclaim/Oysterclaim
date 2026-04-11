@@ -1,0 +1,99 @@
+{
+  "generated_at_utc": "2026-03-03T23:42:17.631Z",
+  "source_checklist": "docs\\brand_picker_verification_checklist_v1_2026-03-03.csv",
+  "output_assigned_csv": "docs\\brand_picker_verification_checklist_assigned_v1_2026-03-03.csv",
+  "status": {
+    "totals": {
+      "total": 18,
+      "pending": 18,
+      "pass": 0,
+      "warn": 0,
+      "fail": 0,
+      "overdue_pending": 0
+    },
+    "byPriority": {
+      "P0": {
+        "total": 5,
+        "pending": 5,
+        "pass": 0,
+        "warn": 0,
+        "fail": 0,
+        "overdue_pending": 0
+      },
+      "P1": {
+        "total": 7,
+        "pending": 7,
+        "pass": 0,
+        "warn": 0,
+        "fail": 0,
+        "overdue_pending": 0
+      },
+      "P2": {
+        "total": 6,
+        "pending": 6,
+        "pass": 0,
+        "warn": 0,
+        "fail": 0,
+        "overdue_pending": 0
+      }
+    },
+    "byOwner": {
+      "ops_owner_p0_a": {
+        "total": 3,
+        "pending": 3,
+        "pass": 0,
+        "warn": 0,
+        "fail": 0,
+        "overdue_pending": 0
+      },
+      "ops_owner_p0_b": {
+        "total": 2,
+        "pending": 2,
+        "pass": 0,
+        "warn": 0,
+        "fail": 0,
+        "overdue_pending": 0
+      },
+      "ops_owner_p1_a": {
+        "total": 3,
+        "pending": 3,
+        "pass": 0,
+        "warn": 0,
+        "fail": 0,
+        "overdue_pending": 0
+      },
+      "ops_owner_p1_b": {
+        "total": 2,
+        "pending": 2,
+        "pass": 0,
+        "warn": 0,
+        "fail": 0,
+        "overdue_pending": 0
+      },
+      "ops_owner_p1_c": {
+        "total": 2,
+        "pending": 2,
+        "pass": 0,
+        "warn": 0,
+        "fail": 0,
+        "overdue_pending": 0
+      },
+      "ops_owner_p2_a": {
+        "total": 3,
+        "pending": 3,
+        "pass": 0,
+        "warn": 0,
+        "fail": 0,
+        "overdue_pending": 0
+      },
+      "ops_owner_p2_b": {
+        "total": 3,
+        "pending": 3,
+        "pass": 0,
+        "warn": 0,
+        "fail": 0,
+        "overdue_pending": 0
+      }
+    }
+  }
+}

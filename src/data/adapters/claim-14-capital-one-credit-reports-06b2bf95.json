@@ -5,7 +5,8 @@
   "status": "draft",
   "urls": {
     "landing_url": "https://www.creditreportingsettlement.com/",
-    "start_url": "https://www.creditreportingsettlement.com/"
+    "start_url": "https://www.creditreportingsettlement.com/",
+    "claim_form_url": "https://www.creditreportingsettlement.com/"
   },
   "allowlist": {
     "allowed_hosts": ["www.creditreportingsettlement.com"]
@@ -16,16 +17,15 @@
   },
   "steps": [
     {
-      "id": "track_info",
-      "label": "Automatic Payments",
+      "id": "claim_flow",
+      "label": "Guided Eligibility Flow",
       "match": { "url_contains": ["creditreportingsettlement.com"] },
       "instructions": [
-        "No claim form is required for most eligible people (site describes automatic payment).",
-        "Use Claimly to track deadlines and make sure your mailing address is current."
+        "Follow the official eligibility/payment instructions on this page.",
+        "If no form is required, confirm your details and keep tracking updates in Oyster."
       ],
       "prefill_actions": []
     }
   ],
   "completion": { "type": "user_confirmed_submit" }
 }
-

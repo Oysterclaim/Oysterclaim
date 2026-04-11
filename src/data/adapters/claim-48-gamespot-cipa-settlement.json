@@ -1,0 +1,40 @@
+{
+  "claim_id": "gamespot-cipa-settlement",
+  "mode": "guided_webview",
+  "version": "0.1.0",
+  "status": "draft",
+  "urls": {
+    "landing_url": "https://www.gamespotsettlement.com/",
+    "start_url": "https://www.gamespotsettlement.com/",
+    "claim_form_url": "https://www.gamespotsettlement.com/"
+  },
+  "allowlist": {
+    "allowed_hosts": [
+      "www.gamespotsettlement.com",
+      "gamespotsettlement.com"
+    ]
+  },
+  "requirements": {
+    "required_secrets": [],
+    "recommended_docs": []
+  },
+  "steps": [
+    {
+      "id": "entry",
+      "label": "Official GameSpot Settlement Site",
+      "match": {
+        "url_contains": [
+          "gamespotsettlement.com"
+        ]
+      },
+      "instructions": [
+        "Open the official GameSpot settlement site and continue through the claim submission path on the administrator page.",
+        "This settlement is for qualifying California GameSpot visitors during the class period described on the official site."
+      ],
+      "prefill_actions": []
+    }
+  ],
+  "completion": {
+    "type": "user_confirmed_submit"
+  }
+}

@@ -10,17 +10,29 @@
     "docs_url": "https://media.kaiserprivacysettlement.com/wp-content/uploads/2025/12/30091404/Kaiser_Claim_Form.pdf"
   },
   "allowlist": {
-    "allowed_hosts": ["kaiserprivacysettlement.com", "media.kaiserprivacysettlement.com", "www.google.com", "www.gstatic.com", "www.recaptcha.net"]
+    "allowed_hosts": [
+      "kaiserprivacysettlement.com",
+      "media.kaiserprivacysettlement.com",
+      "www.google.com",
+      "www.gstatic.com",
+      "www.recaptcha.net"
+    ]
   },
   "requirements": {
-    "required_secrets": ["unique_id"],
+    "required_secrets": [
+      "unique_id"
+    ],
     "recommended_docs": []
   },
   "steps": [
     {
       "id": "step1_unique_id",
       "label": "Unique ID",
-      "match": { "url_contains": ["online-claim-form"] },
+      "match": {
+        "url_contains": [
+          "online-claim-form"
+        ]
+      },
       "instructions": [
         "Enter your Settlement Class Member Unique ID to start.",
         "If you see a CAPTCHA, solve it on the official page.",
@@ -29,6 +41,17 @@
       "prefill_actions": []
     }
   ],
-  "completion": { "type": "user_confirmed_submit" }
+  "completion": {
+    "type": "user_confirmed_submit"
+  },
+  "field_inventory": {
+    "updated_at": "2026-03-03T00:23:35.348Z",
+    "fields": [
+      {
+        "key": "claim_id",
+        "source": "secret",
+        "required": true
+      }
+    ]
+  }
 }
-

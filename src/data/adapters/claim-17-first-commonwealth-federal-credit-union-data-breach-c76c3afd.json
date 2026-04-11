@@ -10,21 +10,47 @@
     "docs_url": "https://fcfcusettlement.com/files/FCFCU%20Settlement%20-%20Claim%20Form.pdf"
   },
   "allowlist": {
-    "allowed_hosts": ["fcfcusettlement.com", "forms.ksacms.com", "www.google.com", "www.gstatic.com", "www.recaptcha.net"]
+    "allowed_hosts": [
+      "fcfcusettlement.com",
+      "forms.ksacms.com",
+      "www.google.com",
+      "www.gstatic.com",
+      "www.recaptcha.net"
+    ]
   },
   "requirements": {
-    "required_secrets": ["class_member_id"],
+    "required_secrets": [
+      "class_member_id"
+    ],
     "recommended_docs": []
   },
   "steps": [
     {
       "id": "wizard_login",
       "label": "Wizard Login",
-      "match": { "url_contains": ["fcfcusettlement_claimform"] },
-      "instructions": ["Enter your Class Member ID.", "Continue through the wizard and submit on the official page."],
+      "match": {
+        "url_contains": [
+          "fcfcusettlement_claimform"
+        ]
+      },
+      "instructions": [
+        "Enter your Class Member ID.",
+        "Continue through the wizard and submit on the official page."
+      ],
       "prefill_actions": []
     }
   ],
-  "completion": { "type": "user_confirmed_submit" }
+  "completion": {
+    "type": "user_confirmed_submit"
+  },
+  "field_inventory": {
+    "updated_at": "2026-03-03T00:23:35.348Z",
+    "fields": [
+      {
+        "key": "claim_id",
+        "source": "secret",
+        "required": true
+      }
+    ]
+  }
 }
-

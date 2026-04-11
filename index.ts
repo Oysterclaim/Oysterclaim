@@ -1,5 +1,4 @@
 // Polyfill Web Crypto so Supabase uses S256 PKCE (avoids "plain" fallback and Google 500s).
-import "react-native-get-random-values";
 import { polyfillWebCrypto } from "expo-standard-web-crypto";
 polyfillWebCrypto();
 

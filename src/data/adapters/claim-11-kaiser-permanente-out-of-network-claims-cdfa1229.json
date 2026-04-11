@@ -9,17 +9,26 @@
     "portal_url": "https://www.outofnetworkhealthclaims.com/submit-claim"
   },
   "allowlist": {
-    "allowed_hosts": ["www.outofnetworkhealthclaims.com"]
+    "allowed_hosts": [
+      "www.outofnetworkhealthclaims.com"
+    ]
   },
   "requirements": {
     "required_secrets": [],
-    "recommended_docs": ["invoice", "proof_of_payment"]
+    "recommended_docs": [
+      "invoice",
+      "proof_of_payment"
+    ]
   },
   "steps": [
     {
       "id": "submit_claim_entry",
       "label": "Submit Claim",
-      "match": { "url_contains": ["/submit-claim"] },
+      "match": {
+        "url_contains": [
+          "/submit-claim"
+        ]
+      },
       "instructions": [
         "If you have Notice ID + Confirmation Code, enter them to continue.",
         "If you don't have them, choose the 'I do not have...' option and follow the official flow.",
@@ -28,6 +37,11 @@
       "prefill_actions": []
     }
   ],
-  "completion": { "type": "user_confirmed_submit" }
+  "completion": {
+    "type": "user_confirmed_submit"
+  },
+  "field_inventory": {
+    "updated_at": "2026-03-03T00:23:35.348Z",
+    "fields": []
+  }
 }
-

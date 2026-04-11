@@ -1,0 +1,43 @@
+{
+  "claim_id": "datamaxx-data-incident-settlement",
+  "mode": "guided_webview",
+  "version": "0.1.0",
+  "status": "draft",
+  "urls": {
+    "landing_url": "https://datamaxxsettlement.com/",
+    "start_url": "https://datamaxxsettlement.com/form/claim/",
+    "claim_form_url": "https://datamaxxsettlement.com/form/claim/",
+    "docs_url": "https://cw.simpluris.com/docs/public/downloads/DBC2/CLAIM_FORM"
+  },
+  "allowlist": {
+    "allowed_hosts": [
+      "datamaxxsettlement.com",
+      "www.datamaxxsettlement.com",
+      "cw.simpluris.com"
+    ]
+  },
+  "requirements": {
+    "required_secrets": [],
+    "recommended_docs": []
+  },
+  "steps": [
+    {
+      "id": "entry",
+      "label": "Official DataMaxx Claim Login",
+      "match": {
+        "url_contains": [
+          "datamaxxsettlement.com",
+          "/form/claim/"
+        ]
+      },
+      "instructions": [
+        "Use the official DataMaxx login if you have the Unique ID and PIN from your notice.",
+        "If you do not have the login details, use the official PDF claim form or contact the settlement administrator to request your ID and PIN."
+      ],
+      "prefill_actions": []
+    }
+  ],
+  "completion": {
+    "type": "user_confirmed_submit"
+  }
+}

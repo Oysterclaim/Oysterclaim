@@ -1,12 +1,9 @@
 import type { Session } from "@supabase/supabase-js";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import * as WebBrowser from "expo-web-browser";
-import { Alert, AppState, type AppStateStatus, Linking } from "react-native";
-import {
-  clearMergedOAuthVerifier,
-  exchangeMergedCodeAsync,
-  getMergedOAuthVerifier,
-} from "../lib/gmailAuth";
+import { AppState, type AppStateStatus, Linking, Platform } from "react-native";
+import { isLocalOAuthFlowActive } from "../lib/oauthFlow";
+import { completeSecureSupabaseOAuthFromUrl, type OAuthFlow } from "../lib/secureOAuth";
 import { supabase } from "../lib/supabase";
 
 type AuthContextValue = {
@@ -31,6 +28,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     let mounted = true;
+    let bootCompleted = false;
+    const BOOT_TIMEOUT_MS = 1800;
+
+    // Fail-open: avoid blocking app boot forever on a slow auth/session read.
+    const bootTimeout = setTimeout(() => {
+      if (!mounted || bootCompleted) return;
+      setIsLoading(false);
+    }, BOOT_TIMEOUT_MS);
 
     async function init() {
       const {
@@ -38,21 +43,48 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         error,
       } = await supabase.auth.getSession();
       if (!mounted) return;
+      bootCompleted = true;
+      clearTimeout(bootTimeout);
       if (error) console.warn("Auth getSession error:", error.message);
-      setSession(s ?? null);
+      let resolvedSession = s ?? null;
+      if (!resolvedSession && Platform.OS !== "web") {
+        try {
+          const { data: anonData, error: anonError } = await supabase.auth.signInAnonymously();
+          if (anonError) {
+            const message = String(anonError.message ?? "");
+            if (message.toLowerCase().includes("anonymous sign-ins are disabled")) {
+              if (__DEV__) {
+                console.log(
+                  "Auth anonymous fallback unavailable (disabled in Supabase). Continue with explicit sign-in flows."
+                );
+              }
+            } else {
+              console.warn("Auth anonymous sign-in error:", message);
+            }
+          } else {
+            resolvedSession = anonData.session ?? null;
+          }
+        } catch (anonErr) {
+          console.warn("Auth anonymous sign-in failure:", anonErr);
+        }
+      }
+      setSession(resolvedSession);
       setIsLoading(false);
     }
 
-    init();
+    void init();
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, s) => {
-      if (mounted) setSession(s ?? null);
+      if (!mounted) return;
+      setSession(s ?? null);
+      setIsLoading(false);
     });
 
     return () => {
       mounted = false;
+      clearTimeout(bootTimeout);
       subscription.unsubscribe();
     };
   }, []);
@@ -71,7 +103,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const refreshSession = useCallback(async () => {
-    const { data: { session: s }, error } = await supabase.auth.getSession();
+    const {
+      data: { session: s },
+      error,
+    } = await supabase.auth.getSession();
     if (error) console.warn("Auth refreshSession error:", error.message);
     setSession(s ?? null);
   }, []);
@@ -81,85 +116,92 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (!url) return;
       try {
         const parsed = new URL(url);
-        // Gmail OAuth: tryclaimly.app/auth/gmail redirects to claimly://auth/gmail?code=...&state=...
-        // So the app opens with this URL; we must complete the auth session so startGmailOAuthAsync's promptAsync receives the code.
-        const isGmailCallback = (parsed.hostname === "auth" && parsed.pathname === "/gmail") || parsed.pathname === "/auth/gmail";
+
+        // Used by AuthSession / WebBrowser flows so promptAsync/openAuthSessionAsync completes.
+        const isGmailCallback =
+          (parsed.hostname === "auth" && parsed.pathname === "/gmail") ||
+          parsed.pathname === "/auth/gmail";
         if (isGmailCallback) {
           WebBrowser.maybeCompleteAuthSession();
           return;
         }
-        const isCallback = parsed.pathname === "/auth/callback" || parsed.pathname === "/callback";
-        if (isCallback) {
-          const hashParams = parsed.hash ? new URLSearchParams(parsed.hash.slice(1)) : null;
-          const accessToken = hashParams?.get("access_token") ?? parsed.searchParams.get("access_token");
-          const refreshToken = hashParams?.get("refresh_token") ?? parsed.searchParams.get("refresh_token");
 
-          // Supabase OAuth: Google → https://tryclaimly.app/auth/gmail → redirect to claimly://auth/callback?code=...
-          if (false) {
-            // Dead branch: was merged flow (custom token exchange); now using Supabase OAuth only.
-            WebBrowser.maybeCompleteAuthSession();
-            const codeVerifier = await getMergedOAuthVerifier();
-            if (!codeVerifier) {
-              Alert.alert(
-                "Sign-in incomplete",
-                "The app didn’t have the required data when you returned. Tap \"Continue with Google\" again and complete the flow without closing the app first."
-              );
-              return;
-            }
-            const tokens = await exchangeMergedCodeAsync(code, codeVerifier);
-            await clearMergedOAuthVerifier();
-            if ("error" in tokens) {
-              Alert.alert("Token exchange failed", tokens.error);
-              return;
-            }
-            const { data: authData, error: authError } = await supabase.auth.signInWithIdToken({
-              provider: "google",
-              token: tokens.idToken,
-            });
-            if (authError) {
-              Alert.alert("Sign-in failed", authError.message);
-              return;
-            }
-            if (authData?.user?.id && tokens.refreshToken) {
-              await supabase
-                .from("gmail_tokens")
-                .upsert(
-                  { user_id: authData.user.id, refresh_token: tokens.refreshToken },
-                  { onConflict: "user_id" }
-                );
-            }
-            if (authData?.session) {
-              setSession(authData.session);
-            }
+        const isCallback =
+          parsed.pathname === "/auth/callback" || parsed.pathname === "/callback";
+        if (!isCallback) return;
+
+        WebBrowser.maybeCompleteAuthSession();
+
+        const flowParam = parsed.searchParams.get("claimly_flow");
+        const flow: OAuthFlow | null =
+          flowParam === "auth_google" || flowParam === "gmail_connect" ? flowParam : null;
+
+        if (flow && !isLocalOAuthFlowActive()) {
+          const callbackResult = await completeSecureSupabaseOAuthFromUrl(flow, url);
+          if (!callbackResult.ok) {
+            console.warn("Auth callback secure exchange failed:", callbackResult.message ?? "unknown_error");
+          } else {
+            const {
+              data: { session: s },
+            } = await supabase.auth.getSession();
+            if (s) setSession(s);
+          }
+          return;
+        }
+
+        const code = parsed.searchParams.get("code");
+        if (code && !flow && !isLocalOAuthFlowActive()) {
+          console.warn("Auth callback rejected: missing claimly_flow marker.");
+          return;
+        }
+        if (code) {
+          // For in-app openAuthSessionAsync flows, caller will exchange this code.
+          if (isLocalOAuthFlowActive()) {
             return;
           }
-
-          if (accessToken && refreshToken) {
-            const { data, error } = await supabase.auth.setSession({
-              access_token: accessToken,
-              refresh_token: refreshToken,
-            });
-            if (error) {
-              console.warn("Auth callback setSession error:", error.message);
-            } else if (data?.session) {
-              setSession(data.session);
-            }
-          } else {
-            WebBrowser.maybeCompleteAuthSession();
-            const { data, error } = await supabase.auth.getSession();
-            if (error) console.warn("Auth callback getSession error:", error.message);
-            if (data?.session) {
-              setSession(data.session);
-            }
+          const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+          if (error) {
+            console.warn("Auth callback exchangeCodeForSession error:", error.message);
+          } else if (data?.session) {
+            setSession(data.session);
+            return;
           }
         }
+
+        const hashParams = parsed.hash ? new URLSearchParams(parsed.hash.slice(1)) : null;
+        const accessToken =
+          hashParams?.get("access_token") ?? parsed.searchParams.get("access_token");
+        const refreshToken =
+          hashParams?.get("refresh_token") ?? parsed.searchParams.get("refresh_token");
+
+        if (accessToken && refreshToken) {
+          const { data, error } = await supabase.auth.setSession({
+            access_token: accessToken,
+            refresh_token: refreshToken,
+          });
+          if (error) {
+            console.warn("Auth callback setSession error:", error.message);
+          } else if (data?.session) {
+            setSession(data.session);
+          }
+          return;
+        }
+
+        const {
+          data: { session: s },
+          error,
+        } = await supabase.auth.getSession();
+        if (error) console.warn("Auth callback getSession error:", error.message);
+        if (s) setSession(s);
       } catch (e) {
         console.warn("Auth URL handler error:", e);
       }
     }
 
     Linking.getInitialURL().then(handleAuthUrl);
-    const sub = Linking.addEventListener("url", ({ url }) => handleAuthUrl(url));
+    const sub = Linking.addEventListener("url", ({ url }) => {
+      void handleAuthUrl(url);
+    });
     return () => {
       sub.remove();
     };

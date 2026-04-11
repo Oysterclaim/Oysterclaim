@@ -1,0 +1,57 @@
+{
+  "claim_id": "dollar-general-shelf-pricing-b8b0306b",
+  "mode": "guided_webview",
+  "version": "0.1.0",
+  "status": "draft",
+  "urls": {
+    "landing_url": "https://dgpricesettlement.com/",
+    "start_url": "https://dgpricesettlement.com/submit-claim",
+    "claim_form_url": "https://dgpricesettlement.com/submit-claim"
+  },
+  "allowlist": {
+    "allowed_hosts": [
+      "dgpricesettlement.com"
+    ]
+  },
+  "requirements": {
+    "required_secrets": [],
+    "recommended_docs": []
+  },
+  "steps": [
+    {
+      "id": "entry",
+      "label": "Eligibility Review",
+      "match": {
+        "url_contains": [
+          "dgpricesettlement.com"
+        ]
+      },
+      "instructions": [
+        "Review purchase period and class definitions.",
+        "Proceed to the official claim form."
+      ],
+      "prefill_actions": []
+    },
+    {
+      "id": "claim_form",
+      "label": "Claim Form",
+      "match": {
+        "url_contains": [
+          "/submit-claim"
+        ]
+      },
+      "instructions": [
+        "Review prefilled profile information before submit.",
+        "Submit on the official page and return to Oyster."
+      ],
+      "prefill_actions": []
+    }
+  ],
+  "completion": {
+    "type": "user_confirmed_submit"
+  },
+  "field_inventory": {
+    "updated_at": "2026-03-03T00:23:35.348Z",
+    "fields": []
+  }
+}

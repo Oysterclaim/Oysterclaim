@@ -1,0 +1,152 @@
+{
+  "claim_id": "tinder-age-discrimination-california-9ad65f2b",
+  "mode": "guided_webview",
+  "version": "0.1.1",
+  "status": "draft",
+  "urls": {
+    "landing_url": "https://www.tindercalclassaction.com/",
+    "start_url": "https://veritaconnect.com/tindercalclassaction/Claimant/VerificationForm",
+    "portal_url": "https://veritaconnect.com/tindercalclassaction/Claimant/PaymentSelection",
+    "claim_form_url": "https://veritaconnect.com/tindercalclassaction/Claimant/VerificationForm",
+    "faq_url": "https://www.tindercalclassaction.com/important-dates"
+  },
+  "allowlist": {
+    "allowed_hosts": [
+      "www.tindercalclassaction.com",
+      "veritaconnect.com",
+      "www.tindersettlement.com"
+    ]
+  },
+  "requirements": {
+    "required_secrets": [
+      "unique_id",
+      "pin"
+    ],
+    "recommended_docs": []
+  },
+  "steps": [
+    {
+      "id": "claim_flow",
+      "label": "Notice Login + Payment Selection",
+      "match": {
+        "url_contains": [
+          "veritaconnect.com/tindercalclassaction/Claimant/VerificationForm",
+          "veritaconnect.com/tindercalclassaction/Claimant/PaymentSelection",
+          "veritaconnect.com/tindercalclassaction",
+          "tindercalclassaction.com",
+          "tindersettlement.com/Content/Documents/Claim%20Form.pdf"
+        ]
+      },
+      "instructions": [
+        "Start on verification. If you have notice credentials, continue to payment selection and submit.",
+        "If verification fails or no notice is available, use the official PDF fallback."
+      ],
+      "prefill_actions": [
+        {
+          "targets": [
+            {
+              "byName": "UniqueID"
+            },
+            {
+              "byName": "UniqueId"
+            },
+            {
+              "byName": "ClaimID"
+            },
+            {
+              "byName": "NoticeID"
+            },
+            {
+              "byName": "netuser"
+            },
+            {
+              "bySelector": "input[name*='Unique'], input[id*='Unique'], input[name*='Claim'], input[id*='Claim'], input[name*='Notice'], input[id*='Notice']"
+            }
+          ],
+          "value": {
+            "source": "secret",
+            "type": "unique_id"
+          }
+        },
+        {
+          "targets": [
+            {
+              "byName": "PIN"
+            },
+            {
+              "byName": "Pin"
+            },
+            {
+              "byName": "Passcode"
+            },
+            {
+              "byName": "netpass"
+            },
+            {
+              "bySelector": "input[name*='PIN'], input[id*='PIN'], input[name*='Pass'], input[id*='Pass'], input[type='password']"
+            }
+          ],
+          "value": {
+            "source": "secret",
+            "type": "pin"
+          }
+        }
+      ]
+    }
+  ],
+  "completion": {
+    "type": "user_confirmed_submit"
+  },
+  "field_inventory": {
+    "updated_at": "2026-03-03T00:23:35.348Z",
+    "fields": [
+      {
+        "key": "claim_id",
+        "source": "secret",
+        "required": true,
+        "targets": [
+          {
+            "byName": "UniqueID"
+          },
+          {
+            "byName": "UniqueId"
+          },
+          {
+            "byName": "ClaimID"
+          },
+          {
+            "byName": "NoticeID"
+          },
+          {
+            "byName": "netuser"
+          },
+          {
+            "bySelector": "input[name*='Unique'], input[id*='Unique'], input[name*='Claim'], input[id*='Claim'], input[name*='Notice'], input[id*='Notice']"
+          }
+        ]
+      },
+      {
+        "key": "pin",
+        "source": "secret",
+        "required": true,
+        "targets": [
+          {
+            "byName": "PIN"
+          },
+          {
+            "byName": "Pin"
+          },
+          {
+            "byName": "Passcode"
+          },
+          {
+            "byName": "netpass"
+          },
+          {
+            "bySelector": "input[name*='PIN'], input[id*='PIN'], input[name*='Pass'], input[id*='Pass'], input[type='password']"
+          }
+        ]
+      }
+    ]
+  }
+}

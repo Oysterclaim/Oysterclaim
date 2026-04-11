@@ -1,0 +1,421 @@
+{
+  "version": 1,
+  "description": "Per-claim web filing hints. iframeEmbed is a best-effort from one HTTP response; administrators may vary by path. queryPrefill: real GET prefill must be researched claim-by-claim.",
+  "generatedBy": "scripts/audit-web-claim-filing.cjs",
+  "claims": {
+    "amazon-prime-d31838ae": {
+      "iframeEmbed": "unlikely",
+      "queryPrefill": "none",
+      "urlHasQueryString": false,
+      "auditedUrl": "https://veritaconnect.com/subscriptionmembershipsettlement",
+      "httpStatus": 403,
+      "notes": "Headers suggest embedding in another origin is blocked; use new tab or native app.",
+      "checkedAt": "2026-03-26T20:54:38.725Z"
+    },
+    "google-play-store-antitrust-0303b989": {
+      "iframeEmbed": "likely",
+      "queryPrefill": "none",
+      "urlHasQueryString": false,
+      "auditedUrl": "https://googleplaystateagantitrustlitigation.com/",
+      "httpStatus": 200,
+      "notes": "No DENY/SAMEORIGIN XFO; no restrictive frame-ancestors observed on this response.",
+      "checkedAt": "2026-03-26T20:54:39.475Z"
+    },
+    "toyota-camry-hvac-california-e32435ae": {
+      "iframeEmbed": "unlikely",
+      "queryPrefill": "none",
+      "urlHasQueryString": false,
+      "auditedUrl": "https://www.toyotacaliforniahvacsettlement.com/en/Claim",
+      "httpStatus": 403,
+      "notes": "Headers suggest embedding in another origin is blocked; use new tab or native app.",
+      "checkedAt": "2026-03-26T20:54:40.044Z"
+    },
+    "toyota-of-north-miami-unwanted-texts-996804c4": {
+      "iframeEmbed": "unlikely",
+      "queryPrefill": "none",
+      "urlHasQueryString": false,
+      "auditedUrl": "https://karpielfrlautomotive.claims-administrator.com/",
+      "httpStatus": 200,
+      "notes": "Headers suggest embedding in another origin is blocked; use new tab or native app.",
+      "checkedAt": "2026-03-26T20:54:40.917Z"
+    },
+    "branford-manor-2318a026": {
+      "iframeEmbed": "unlikely",
+      "queryPrefill": "none",
+      "urlHasQueryString": false,
+      "auditedUrl": "https://www.branfordmanorsettlement.com/",
+      "httpStatus": 200,
+      "notes": "Headers suggest embedding in another origin is blocked; use new tab or native app.",
+      "checkedAt": "2026-03-26T20:54:41.455Z"
+    },
+    "ford-powershift-transmissions-e5c5052b": {
+      "iframeEmbed": "unlikely",
+      "queryPrefill": "none",
+      "urlHasQueryString": false,
+      "auditedUrl": "https://fordtransmissionsettlement.com/submit-a-claim.aspx",
+      "httpStatus": 403,
+      "notes": "Headers suggest embedding in another origin is blocked; use new tab or native app.",
+      "checkedAt": "2026-03-26T20:54:41.956Z"
+    },
+    "toyota-airbag-control-units-1f372897": {
+      "iframeEmbed": "unlikely",
+      "queryPrefill": "none",
+      "urlHasQueryString": false,
+      "auditedUrl": "https://www.airbagcontrolunitsettlement.com/DynamicForms2/6655/Form/82f55fba-6714-4652-9fff-7d8312ab05d9",
+      "httpStatus": 200,
+      "notes": "Headers suggest embedding in another origin is blocked; use new tab or native app.",
+      "checkedAt": "2026-03-26T20:54:42.778Z"
+    },
+    "wells-fargo-free-trial-billing-fc314139": {
+      "iframeEmbed": "unlikely",
+      "queryPrefill": "none",
+      "urlHasQueryString": false,
+      "auditedUrl": "https://freetrialrecurringbillingsettlement.com/Login",
+      "httpStatus": 403,
+      "notes": "Headers suggest embedding in another origin is blocked; use new tab or native app.",
+      "checkedAt": "2026-03-26T20:54:43.294Z"
+    },
+    "wells-fargo-cares-act-forbearance-california-9d86eb69": {
+      "iframeEmbed": "unlikely",
+      "queryPrefill": "none",
+      "urlHasQueryString": false,
+      "auditedUrl": "https://caresactlitigation.com/",
+      "httpStatus": 200,
+      "notes": "Headers suggest embedding in another origin is blocked; use new tab or native app.",
+      "checkedAt": "2026-03-26T20:54:44.386Z"
+    },
+    "robinhood-order-flow-8bb59ae1": {
+      "iframeEmbed": "unlikely",
+      "queryPrefill": "none",
+      "urlHasQueryString": false,
+      "auditedUrl": "https://forms.ksacms.com/efiling/fr/eform/robinhoodorderflowsettlement_claimform/new",
+      "httpStatus": 403,
+      "notes": "Headers suggest embedding in another origin is blocked; use new tab or native app.",
+      "checkedAt": "2026-03-26T20:54:44.913Z"
+    },
+    "kaiser-permanente-out-of-network-claims-cdfa1229": {
+      "iframeEmbed": "likely",
+      "queryPrefill": "none",
+      "urlHasQueryString": false,
+      "auditedUrl": "https://www.outofnetworkhealthclaims.com/submit-claim",
+      "httpStatus": 200,
+      "notes": "No DENY/SAMEORIGIN XFO; no restrictive frame-ancestors observed on this response.",
+      "checkedAt": "2026-03-26T20:54:45.587Z"
+    },
+    "kaiser-data-privacy-727ecb28": {
+      "iframeEmbed": "likely",
+      "queryPrefill": "none",
+      "urlHasQueryString": false,
+      "auditedUrl": "https://kaiserprivacysettlement.com/online-claim-form/",
+      "httpStatus": 200,
+      "notes": "No DENY/SAMEORIGIN XFO; no restrictive frame-ancestors observed on this response.",
+      "checkedAt": "2026-03-26T20:54:46.396Z"
+    },
+    "new-york-times-subscriptions-e3eb8652": {
+      "iframeEmbed": "unlikely",
+      "queryPrefill": "none",
+      "urlHasQueryString": false,
+      "auditedUrl": "https://nyagnewyorktimes.claims-administrator.com/",
+      "httpStatus": 200,
+      "notes": "Headers suggest embedding in another origin is blocked; use new tab or native app.",
+      "checkedAt": "2026-03-26T20:54:47.300Z"
+    },
+    "capital-one-credit-reports-06b2bf95": {
+      "iframeEmbed": "unlikely",
+      "queryPrefill": "none",
+      "urlHasQueryString": false,
+      "auditedUrl": "https://www.creditreportingsettlement.com/",
+      "httpStatus": 200,
+      "notes": "Headers suggest embedding in another origin is blocked; use new tab or native app.",
+      "checkedAt": "2026-03-26T20:54:48.315Z"
+    },
+    "simpson-strong-tie-data-breach-9e2b99c6": {
+      "iframeEmbed": "likely",
+      "queryPrefill": "none",
+      "urlHasQueryString": false,
+      "auditedUrl": "https://simpsonstrongtiedatasettlement.com/form/claim",
+      "httpStatus": 200,
+      "notes": "No DENY/SAMEORIGIN XFO; no restrictive frame-ancestors observed on this response.",
+      "checkedAt": "2026-03-26T20:54:48.843Z"
+    },
+    "the-lampo-group-unwanted-texts-81affb2f": {
+      "iframeEmbed": "likely",
+      "queryPrefill": "none",
+      "urlHasQueryString": false,
+      "auditedUrl": "https://lampotcpasettlement.com/form/claim",
+      "httpStatus": 200,
+      "notes": "No DENY/SAMEORIGIN XFO; no restrictive frame-ancestors observed on this response.",
+      "checkedAt": "2026-03-26T20:54:49.372Z"
+    },
+    "first-commonwealth-federal-credit-union-data-breach-c76c3afd": {
+      "iframeEmbed": "unlikely",
+      "queryPrefill": "none",
+      "urlHasQueryString": false,
+      "auditedUrl": "https://forms.ksacms.com/efiling/fr/eform/fcfcusettlement_claimform/new",
+      "httpStatus": 403,
+      "notes": "Headers suggest embedding in another origin is blocked; use new tab or native app.",
+      "checkedAt": "2026-03-26T20:54:49.867Z"
+    },
+    "word-and-brown-insurance-administrators-data-breach-2b1778ec": {
+      "iframeEmbed": "unlikely",
+      "queryPrefill": "none",
+      "urlHasQueryString": false,
+      "auditedUrl": "https://www.wbiasettlement.com/Deadline/Deadline",
+      "httpStatus": 200,
+      "notes": "Headers suggest embedding in another origin is blocked; use new tab or native app.",
+      "checkedAt": "2026-03-26T20:54:50.719Z"
+    },
+    "university-of-southern-california-covid-tuition-ef9b1c49": {
+      "iframeEmbed": "likely",
+      "queryPrefill": "none",
+      "urlHasQueryString": false,
+      "auditedUrl": "https://uscremotelearninglawsuit.com/",
+      "httpStatus": 200,
+      "notes": "No DENY/SAMEORIGIN XFO; no restrictive frame-ancestors observed on this response.",
+      "checkedAt": "2026-03-26T20:54:51.208Z"
+    },
+    "zoa-energy-preservatives-8960d047": {
+      "iframeEmbed": "unlikely",
+      "queryPrefill": "unknown",
+      "urlHasQueryString": true,
+      "auditedUrl": "https://forms.ksacms.com/efiling/fr/singlepage/gershzon_v_zoa/new?form-version=1",
+      "httpStatus": 403,
+      "notes": "Headers suggest embedding in another origin is blocked; use new tab or native app.",
+      "checkedAt": "2026-03-26T20:54:51.619Z"
+    },
+    "hyundai-kia-vehicle-theft-settlement-5cf8d3a7": {
+      "iframeEmbed": "unlikely",
+      "queryPrefill": "none",
+      "urlHasQueryString": false,
+      "auditedUrl": "https://www.acusettlement.com/hyundaikia/claim",
+      "httpStatus": 200,
+      "notes": "Headers suggest embedding in another origin is blocked; use new tab or native app.",
+      "checkedAt": "2026-03-26T20:54:52.168Z"
+    },
+    "balance-of-nature-supplements-7df3b2e6": {
+      "iframeEmbed": "likely",
+      "queryPrefill": "none",
+      "urlHasQueryString": false,
+      "auditedUrl": "https://www.supplements-settlement.com/claim_closed",
+      "httpStatus": 200,
+      "notes": "No DENY/SAMEORIGIN XFO; no restrictive frame-ancestors observed on this response.",
+      "checkedAt": "2026-03-26T20:54:53.069Z"
+    },
+    "doordash-california-driver-restitution-3f4c2c91": {
+      "iframeEmbed": "likely",
+      "queryPrefill": "none",
+      "urlHasQueryString": false,
+      "auditedUrl": "https://doordashrestitutioneligibledrivers.com/form/claim/",
+      "httpStatus": 200,
+      "notes": "No DENY/SAMEORIGIN XFO; no restrictive frame-ancestors observed on this response.",
+      "checkedAt": "2026-03-26T20:54:53.586Z"
+    },
+    "siriusxm-tcpa-telemarketing-6ed7b7b9": {
+      "iframeEmbed": "likely",
+      "queryPrefill": "none",
+      "urlHasQueryString": false,
+      "auditedUrl": "https://www.sxmtcpasettlement.com/submit-claim",
+      "httpStatus": 200,
+      "notes": "No DENY/SAMEORIGIN XFO; no restrictive frame-ancestors observed on this response.",
+      "checkedAt": "2026-03-26T20:54:54.276Z"
+    },
+    "michael-kors-outlet-pricing-1178b6ae": {
+      "iframeEmbed": "likely",
+      "queryPrefill": "none",
+      "urlHasQueryString": false,
+      "auditedUrl": "https://www.michaelkorsoutletsettlement2026.com/form/claim/fill",
+      "httpStatus": 200,
+      "notes": "No DENY/SAMEORIGIN XFO; no restrictive frame-ancestors observed on this response.",
+      "checkedAt": "2026-03-26T20:54:54.749Z"
+    },
+    "panda-express-data-breach-b0f10a74": {
+      "iframeEmbed": "likely",
+      "queryPrefill": "none",
+      "urlHasQueryString": false,
+      "auditedUrl": "https://prgbreachsettlement-claimform.azurewebsites.net/",
+      "httpStatus": 200,
+      "notes": "No DENY/SAMEORIGIN XFO; no restrictive frame-ancestors observed on this response.",
+      "checkedAt": "2026-03-26T20:54:55.500Z"
+    },
+    "dollar-general-shelf-pricing-b8b0306b": {
+      "iframeEmbed": "likely",
+      "queryPrefill": "none",
+      "urlHasQueryString": false,
+      "auditedUrl": "https://dgpricesettlement.com/submit-claim",
+      "httpStatus": 200,
+      "notes": "No DENY/SAMEORIGIN XFO; no restrictive frame-ancestors observed on this response.",
+      "checkedAt": "2026-03-26T20:54:56.213Z"
+    },
+    "la-times-cipa-tracker-3b13aa5c": {
+      "iframeEmbed": "unlikely",
+      "queryPrefill": "unknown",
+      "urlHasQueryString": true,
+      "auditedUrl": "https://forms.ksacms.com/efiling/fr/singlepage/MirmalekvLATimes/new?form-version=1",
+      "httpStatus": 403,
+      "notes": "Headers suggest embedding in another origin is blocked; use new tab or native app.",
+      "checkedAt": "2026-03-26T20:54:56.697Z"
+    },
+    "justplay-bipa-biometric-illinois-33e8f9a1": {
+      "iframeEmbed": "likely",
+      "queryPrefill": "none",
+      "urlHasQueryString": false,
+      "auditedUrl": "https://justplaybipasettlement.com/form/claim",
+      "httpStatus": 200,
+      "notes": "No DENY/SAMEORIGIN XFO; no restrictive frame-ancestors observed on this response.",
+      "checkedAt": "2026-03-26T20:54:57.330Z"
+    },
+    "tinder-age-discrimination-california-9ad65f2b": {
+      "iframeEmbed": "unlikely",
+      "queryPrefill": "none",
+      "urlHasQueryString": false,
+      "auditedUrl": "https://veritaconnect.com/tindercalclassaction/Claimant/VerificationForm",
+      "httpStatus": 403,
+      "notes": "Headers suggest embedding in another origin is blocked; use new tab or native app.",
+      "checkedAt": "2026-03-26T20:54:57.819Z"
+    },
+    "visa-mastercard-discover-amex-antitrust-illinois-4b7d2f19": {
+      "iframeEmbed": "likely",
+      "queryPrefill": "none",
+      "urlHasQueryString": false,
+      "auditedUrl": "https://www.claimform.amexantitrust.com/",
+      "httpStatus": 200,
+      "notes": "No DENY/SAMEORIGIN XFO; no restrictive frame-ancestors observed on this response.",
+      "checkedAt": "2026-03-26T20:54:58.565Z"
+    },
+    "hyundai-kia-airbag-control-unit": {
+      "iframeEmbed": "unlikely",
+      "queryPrefill": "none",
+      "urlHasQueryString": false,
+      "auditedUrl": "https://www.acusettlement.com/hyundaikia",
+      "httpStatus": 200,
+      "notes": "Headers suggest embedding in another origin is blocked; use new tab or native app.",
+      "checkedAt": "2026-03-26T20:54:59.008Z"
+    },
+    "mitsubishi-airbag-control-unit": {
+      "iframeEmbed": "unlikely",
+      "queryPrefill": "none",
+      "urlHasQueryString": false,
+      "auditedUrl": "https://www.acusettlement.com/mitsubishi",
+      "httpStatus": 200,
+      "notes": "Headers suggest embedding in another origin is blocked; use new tab or native app.",
+      "checkedAt": "2026-03-26T20:54:59.386Z"
+    },
+    "beef-antitrust": {
+      "iframeEmbed": "unlikely",
+      "queryPrefill": "none",
+      "urlHasQueryString": false,
+      "auditedUrl": "https://overchargedforbeef.com/",
+      "httpStatus": 403,
+      "notes": "Headers suggest embedding in another origin is blocked; use new tab or native app.",
+      "checkedAt": "2026-03-26T20:54:59.907Z"
+    },
+    "23andme-data-breach": {
+      "iframeEmbed": "unlikely",
+      "queryPrefill": "none",
+      "urlHasQueryString": false,
+      "auditedUrl": "https://23andmedatasettlement.com/",
+      "httpStatus": 200,
+      "notes": "Headers suggest embedding in another origin is blocked; use new tab or native app.",
+      "checkedAt": "2026-03-26T20:55:00.716Z"
+    },
+    "facebook-user-privacy-settlement-2023-c0f9a8e1": {
+      "iframeEmbed": "likely",
+      "queryPrefill": "none",
+      "urlHasQueryString": false,
+      "auditedUrl": "https://www.facebookuserprivacysettlement.com/",
+      "httpStatus": 200,
+      "notes": "No DENY/SAMEORIGIN XFO; no restrictive frame-ancestors observed on this response.",
+      "checkedAt": "2026-03-26T20:55:01.196Z"
+    },
+    "american-addiction-centers-data-breach": {
+      "iframeEmbed": "unlikely",
+      "queryPrefill": "unknown",
+      "urlHasQueryString": true,
+      "auditedUrl": "https://forms.ksacms.com/efiling/fr/eform/AACSettlement_claimform/new?form-version=1",
+      "httpStatus": 403,
+      "notes": "Headers suggest embedding in another origin is blocked; use new tab or native app.",
+      "checkedAt": "2026-03-26T20:55:01.682Z"
+    },
+    "gskill-dram-memory-settlement": {
+      "iframeEmbed": "likely",
+      "queryPrefill": "none",
+      "urlHasQueryString": false,
+      "auditedUrl": "https://www.gskilldramsettlement.com/submit-claim",
+      "httpStatus": 200,
+      "notes": "No DENY/SAMEORIGIN XFO; no restrictive frame-ancestors observed on this response.",
+      "checkedAt": "2026-03-26T20:55:02.598Z"
+    },
+    "datamaxx-data-incident-settlement": {
+      "iframeEmbed": "likely",
+      "queryPrefill": "none",
+      "urlHasQueryString": false,
+      "auditedUrl": "https://datamaxxsettlement.com/form/claim/",
+      "httpStatus": 200,
+      "notes": "No DENY/SAMEORIGIN XFO; no restrictive frame-ancestors observed on this response.",
+      "checkedAt": "2026-03-26T20:55:03.115Z"
+    },
+    "catholic-health-system-privacy-settlement": {
+      "iframeEmbed": "unlikely",
+      "queryPrefill": "unknown",
+      "urlHasQueryString": true,
+      "auditedUrl": "https://forms.ksacms.com/efiling/fr/eform/catholic_health_claimform/new?form-version=1",
+      "httpStatus": 403,
+      "notes": "Headers suggest embedding in another origin is blocked; use new tab or native app.",
+      "checkedAt": "2026-03-26T20:55:03.514Z"
+    },
+    "gen-digital-lifelock-norton-ivr-settlement": {
+      "iframeEmbed": "unlikely",
+      "queryPrefill": "unknown",
+      "urlHasQueryString": true,
+      "auditedUrl": "https://forms.ksacms.com/efiling/fr/eform/jackson_v_gen_claimform/new?form-version=1",
+      "httpStatus": 403,
+      "notes": "Headers suggest embedding in another origin is blocked; use new tab or native app.",
+      "checkedAt": "2026-03-26T20:55:03.913Z"
+    },
+    "nrs-pay-tcpa-settlement": {
+      "iframeEmbed": "unlikely",
+      "queryPrefill": "none",
+      "urlHasQueryString": false,
+      "auditedUrl": "https://nrstcpasettlement.com/Login",
+      "httpStatus": 403,
+      "notes": "Headers suggest embedding in another origin is blocked; use new tab or native app.",
+      "checkedAt": "2026-03-26T20:55:04.433Z"
+    },
+    "gamespot-cipa-settlement": {
+      "iframeEmbed": "unlikely",
+      "queryPrefill": "none",
+      "urlHasQueryString": false,
+      "auditedUrl": "https://www.gamespotsettlement.com/",
+      "httpStatus": 403,
+      "notes": "Headers suggest embedding in another origin is blocked; use new tab or native app.",
+      "checkedAt": "2026-03-26T20:55:04.962Z"
+    },
+    "usaa-late-fee-litigation": {
+      "iframeEmbed": "unlikely",
+      "queryPrefill": "none",
+      "urlHasQueryString": false,
+      "auditedUrl": "https://www.usaalatefeelitigation.com/",
+      "httpStatus": 200,
+      "notes": "Headers suggest embedding in another origin is blocked; use new tab or native app.",
+      "checkedAt": "2026-03-26T20:55:05.614Z"
+    },
+    "pregon-v-state-farm-settlement": {
+      "iframeEmbed": "unlikely",
+      "queryPrefill": "none",
+      "urlHasQueryString": false,
+      "auditedUrl": "https://www.pregon-v-statefarm.com/claim",
+      "httpStatus": 200,
+      "notes": "Headers suggest embedding in another origin is blocked; use new tab or native app.",
+      "checkedAt": "2026-03-26T20:55:06.216Z"
+    },
+    "northwestern-covid-tuition-refund": {
+      "iframeEmbed": "unlikely",
+      "queryPrefill": "none",
+      "urlHasQueryString": false,
+      "auditedUrl": "https://www.northwesterntuitionrefund.com/Login",
+      "httpStatus": 403,
+      "notes": "Headers suggest embedding in another origin is blocked; use new tab or native app.",
+      "checkedAt": "2026-03-26T20:55:06.769Z"
+    }
+  }
+}

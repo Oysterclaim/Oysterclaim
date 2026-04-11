@@ -5,7 +5,7 @@ import { supabase } from "../lib/supabase";
 export function useGmailConnected(): {
   connected: boolean;
   loading: boolean;
-  refetch: () => Promise<void>;
+  refetch: () => Promise<boolean>;
 } {
   const { session } = useAuth();
   const [connected, setConnected] = useState(false);
@@ -15,7 +15,7 @@ export function useGmailConnected(): {
     if (!session?.user?.id) {
       setConnected(false);
       setLoading(false);
-      return;
+      return false;
     }
     setLoading(true);
     try {
@@ -24,9 +24,12 @@ export function useGmailConnected(): {
         .select("user_id")
         .eq("user_id", session.user.id)
         .maybeSingle();
-      setConnected(!error && !!data);
+      const isConnected = !error && !!data;
+      setConnected(isConnected);
+      return isConnected;
     } catch {
       setConnected(false);
+      return false;
     } finally {
       setLoading(false);
     }

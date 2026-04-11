@@ -12,7 +12,7 @@ export const supabaseAnonKeyForEdgeFunctions = supabaseAnonKey;
 
 if (__DEV__ && supabaseUrl) {
   const host = supabaseUrl.replace(/^https:\/\/([^/]+).*/, "$1");
-  console.log("[Claimly] Supabase host:", host, "(config loaded from app.config.js/.env)");
+  console.log("[Oyster] Supabase host:", host, "(config loaded from app.config.js/.env)");
 }
 if (!isSupabaseConfigured) {
   console.warn(

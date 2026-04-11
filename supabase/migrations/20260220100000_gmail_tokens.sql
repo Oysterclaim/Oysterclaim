@@ -7,15 +7,12 @@ create table if not exists public.gmail_tokens (
   created_at timestamptz default now(),
   updated_at timestamptz default now()
 );
-
 alter table public.gmail_tokens enable row level security;
-
 create policy "Users can manage own gmail token"
   on public.gmail_tokens
   for all
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
-
 create or replace function public.set_updated_at_gmail()
 returns trigger as $$
 begin
@@ -23,7 +20,6 @@ begin
   return new;
 end;
 $$ language plpgsql;
-
 drop trigger if exists gmail_tokens_updated_at on public.gmail_tokens;
 create trigger gmail_tokens_updated_at
   before update on public.gmail_tokens
