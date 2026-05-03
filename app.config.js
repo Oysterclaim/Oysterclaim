@@ -1,18 +1,18 @@
 // Load .env so EXPO_PUBLIC_* are available when config is evaluated (Node).
 require("dotenv").config({ quiet: true });
 
-const buildProfile = process.env.EAS_BUILD_PROFILE ?? "";
-const isReleaseLikeProfile = buildProfile === "preview" || buildProfile === "production";
 const androidPackage = process.env.APP_ANDROID_PACKAGE ?? "com.anonymous.claimlynative";
 const iosBundleIdentifier = process.env.APP_IOS_BUNDLE_ID ?? "com.anonymous.claimlynative";
 const easProjectId = "2ae1fd34-f0d9-47e6-a94f-64559432a82d";
-const updatesUrl = process.env.EXPO_UPDATES_URL ?? `https://u.expo.dev/${easProjectId}`;
 const blockedAndroidPermissions = [
   "android.permission.READ_EXTERNAL_STORAGE",
   "android.permission.WRITE_EXTERNAL_STORAGE",
+  "android.permission.POST_NOTIFICATIONS",
+  "android.permission.RECEIVE_BOOT_COMPLETED",
   "android.permission.SYSTEM_ALERT_WINDOW",
   "android.permission.USE_BIOMETRIC",
   "android.permission.USE_FINGERPRINT",
+  "android.permission.WAKE_LOCK",
   "android.permission.READ_APP_BADGE",
   "com.sec.android.provider.badge.permission.READ",
   "com.sec.android.provider.badge.permission.WRITE",
@@ -29,6 +29,7 @@ const blockedAndroidPermissions = [
   "com.oppo.launcher.permission.WRITE_SETTINGS",
   "me.everything.badger.permission.BADGE_COUNT_READ",
   "me.everything.badger.permission.BADGE_COUNT_WRITE",
+  "com.google.android.c2dm.permission.RECEIVE",
 ];
 
 module.exports = {
@@ -37,22 +38,13 @@ module.exports = {
     slug: "claimly-native",
     owner: "hellohellogoodsir",
     version: "1.0.3",
-    runtimeVersion: {
-      policy: "appVersion",
-    },
-    updates: updatesUrl
-      ? {
-          url: updatesUrl,
-          checkAutomatically: isReleaseLikeProfile ? "ON_ERROR_RECOVERY" : "NEVER",
-          fallbackToCacheTimeout: 0,
-        }
-      : undefined,
-    orientation: "portrait",
-    icon: "./assets/icon.png",
+    runtimeVersion: "1.0.3",
+    orientation: "default",
+    icon: "./assets/adaptive-icon.png",
     userInterfaceStyle: "light",
     newArchEnabled: true,
     splash: {
-      image: "./assets/splash-icon.png",
+      image: "./assets/adaptive-icon.png",
       resizeMode: "contain",
       backgroundColor: "#ffffff",
     },
@@ -72,11 +64,22 @@ module.exports = {
       blockedPermissions: blockedAndroidPermissions,
     },
     web: {
-      favicon: "./assets/favicon.png",
+      favicon: "./assets/adaptive-icon.png",
     },
     scheme: "claimly",
+    autolinking: {
+      android: {
+        exclude: [
+          "expo-device",
+          "expo-file-system",
+          "expo-font",
+          "expo-keep-awake",
+          "expo-linking",
+        ],
+      },
+    },
     plugins: [
-      "expo-notifications",
+      "./plugins/withRemovedAndroidReceivers",
       [
         "expo-build-properties",
         {
@@ -85,6 +88,8 @@ module.exports = {
           },
         },
       ],
+      // Run after Expo's Orientation plugin + build-properties so merger overrides win.
+      "./plugins/withAndroidNoPortraitLock",
     ],
     extra: {
       eas: {
@@ -95,8 +100,7 @@ module.exports = {
       gmailRedirectUri: process.env.EXPO_PUBLIC_GMAIL_REDIRECT_URI ?? "",
       googleGmailClientId: process.env.EXPO_PUBLIC_GOOGLE_GMAIL_CLIENT_ID ?? "",
       claimlyApiUrl: process.env.EXPO_PUBLIC_CLAIMLY_API_URL ?? "",
-      posthogHost: process.env.EXPO_PUBLIC_POSTHOG_HOST ?? "",
-      posthogKey: process.env.EXPO_PUBLIC_POSTHOG_KEY ?? "",
+      oysterDonationUrl: process.env.EXPO_PUBLIC_OYSTER_DONATION_URL ?? "https://oysterclaim.com/support",
     },
   },
 };

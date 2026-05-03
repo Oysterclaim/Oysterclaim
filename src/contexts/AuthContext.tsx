@@ -1,10 +1,12 @@
 import type { Session } from "@supabase/supabase-js";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import * as WebBrowser from "expo-web-browser";
 import { AppState, type AppStateStatus, Linking, Platform } from "react-native";
+import * as WebBrowser from "../lib/browserSession";
 import { isLocalOAuthFlowActive } from "../lib/oauthFlow";
+import { logWarn } from "../lib/runtimeLogger";
+import { getTrustedAuthRedirectKind } from "../lib/trustedAuthRedirect";
 import { completeSecureSupabaseOAuthFromUrl, type OAuthFlow } from "../lib/secureOAuth";
-import { supabase } from "../lib/supabase";
+import { isSupabaseConfigured, supabase } from "../lib/supabase";
 
 type AuthContextValue = {
   session: Session | null;
@@ -27,6 +29,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    if (!isSupabaseConfigured) {
+      // Allow app to boot (e.g. onboarding) even when env is missing in a Play build.
+      setIsLoading(false);
+      setSession(null);
+      return;
+    }
     let mounted = true;
     let bootCompleted = false;
     const BOOT_TIMEOUT_MS = 1800;
@@ -45,7 +53,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (!mounted) return;
       bootCompleted = true;
       clearTimeout(bootTimeout);
-      if (error) console.warn("Auth getSession error:", error.message);
+      if (error) logWarn("Auth getSession error", error.message);
       let resolvedSession = s ?? null;
       if (!resolvedSession && Platform.OS !== "web") {
         try {
@@ -53,19 +61,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           if (anonError) {
             const message = String(anonError.message ?? "");
             if (message.toLowerCase().includes("anonymous sign-ins are disabled")) {
-              if (__DEV__) {
-                console.log(
-                  "Auth anonymous fallback unavailable (disabled in Supabase). Continue with explicit sign-in flows."
-                );
-              }
+              // Explicit sign-in flows still work when anonymous sign-in is disabled.
             } else {
-              console.warn("Auth anonymous sign-in error:", message);
+              logWarn("Auth anonymous sign-in error", message);
             }
           } else {
             resolvedSession = anonData.session ?? null;
           }
         } catch (anonErr) {
-          console.warn("Auth anonymous sign-in failure:", anonErr);
+          logWarn("Auth anonymous sign-in failure", anonErr);
         }
       }
       setSession(resolvedSession);
@@ -91,6 +95,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (typeof AppState === "undefined") return;
+    if (!isSupabaseConfigured) return;
     const sub = AppState.addEventListener("change", (state: AppStateStatus) => {
       if (state === "active") supabase.auth.startAutoRefresh();
       else supabase.auth.stopAutoRefresh();
@@ -99,15 +104,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const signOut = useCallback(async () => {
+    if (!isSupabaseConfigured) return;
     await supabase.auth.signOut();
   }, []);
 
   const refreshSession = useCallback(async () => {
+    if (!isSupabaseConfigured) return;
     const {
       data: { session: s },
       error,
     } = await supabase.auth.getSession();
-    if (error) console.warn("Auth refreshSession error:", error.message);
+    if (error) logWarn("Auth refreshSession error", error.message);
     setSession(s ?? null);
   }, []);
 
@@ -115,22 +122,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     async function handleAuthUrl(url: string | null) {
       if (!url) return;
       try {
+        const redirectKind = getTrustedAuthRedirectKind(url);
+        if (!redirectKind) return;
+
         const parsed = new URL(url);
 
         // Used by AuthSession / WebBrowser flows so promptAsync/openAuthSessionAsync completes.
-        const isGmailCallback =
-          (parsed.hostname === "auth" && parsed.pathname === "/gmail") ||
-          parsed.pathname === "/auth/gmail";
-        if (isGmailCallback) {
+        if (redirectKind === "gmail_callback") {
           WebBrowser.maybeCompleteAuthSession();
           return;
         }
 
-        const isCallback =
-          parsed.pathname === "/auth/callback" || parsed.pathname === "/callback";
-        if (!isCallback) return;
-
         WebBrowser.maybeCompleteAuthSession();
+
+        // Without a real Supabase client, deep-link auth exchange would crash (null supabase).
+        if (!isSupabaseConfigured) return;
 
         const flowParam = parsed.searchParams.get("claimly_flow");
         const flow: OAuthFlow | null =
@@ -139,7 +145,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (flow && !isLocalOAuthFlowActive()) {
           const callbackResult = await completeSecureSupabaseOAuthFromUrl(flow, url);
           if (!callbackResult.ok) {
-            console.warn("Auth callback secure exchange failed:", callbackResult.message ?? "unknown_error");
+            logWarn("Auth callback secure exchange failed", callbackResult.message ?? "unknown_error");
           } else {
             const {
               data: { session: s },
@@ -151,7 +157,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
         const code = parsed.searchParams.get("code");
         if (code && !flow && !isLocalOAuthFlowActive()) {
-          console.warn("Auth callback rejected: missing claimly_flow marker.");
+          logWarn("Auth callback rejected: missing claimly_flow marker");
           return;
         }
         if (code) {
@@ -161,7 +167,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           }
           const { data, error } = await supabase.auth.exchangeCodeForSession(code);
           if (error) {
-            console.warn("Auth callback exchangeCodeForSession error:", error.message);
+            logWarn("Auth callback exchangeCodeForSession error", error.message);
           } else if (data?.session) {
             setSession(data.session);
             return;
@@ -180,7 +186,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             refresh_token: refreshToken,
           });
           if (error) {
-            console.warn("Auth callback setSession error:", error.message);
+            logWarn("Auth callback setSession error", error.message);
           } else if (data?.session) {
             setSession(data.session);
           }
@@ -191,10 +197,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           data: { session: s },
           error,
         } = await supabase.auth.getSession();
-        if (error) console.warn("Auth callback getSession error:", error.message);
+        if (error) logWarn("Auth callback getSession error", error.message);
         if (s) setSession(s);
       } catch (e) {
-        console.warn("Auth URL handler error:", e);
+        logWarn("Auth URL handler error", e);
       }
     }
 

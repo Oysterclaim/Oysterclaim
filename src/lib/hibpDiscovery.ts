@@ -1,4 +1,5 @@
-import { supabase } from "./supabase";
+import { isSupabaseConfigured, supabase, supabaseAnonKeyForEdgeFunctions, supabaseProjectUrl } from "./supabase";
+import { logWarn } from "./runtimeLogger";
 import { replaceUserClaimCandidatesForSource } from "../storage/userClaimCandidates";
 import { listUserWatchItemsForEmail } from "./watchItems";
 import type {
@@ -17,7 +18,13 @@ type TriggerHIBPScanArgs = {
 };
 
 type TriggerHIBPScanResult =
-  | { ok: true; data: Record<string, unknown> | null; mappedCandidates: UserClaimCandidate[]; watchItems: UserWatchItem[] }
+  | {
+      ok: true;
+      data: Record<string, unknown> | null;
+      mappedCandidates: UserClaimCandidate[];
+      watchItems: UserWatchItem[];
+      previewBreaches: HibpPreviewBreach[];
+    }
   | { ok: false; skipped: true; reason: "missing_email" | "missing_user" }
   | { ok: false; skipped?: false; error: string };
 
@@ -35,16 +42,54 @@ type BackendClaimCandidateRow = {
   last_evaluated_at?: string | null;
 };
 
+export type HibpPreviewBreach = {
+  name: string;
+  title: string;
+  domain: string | null;
+  breachDate: string | null;
+};
+
 type HIBPFunctionResponse = {
   transientMappedCandidates?: BackendClaimCandidateRow[] | null;
   transientWatchItems?: Record<string, unknown>[] | null;
+  previewBreaches?: unknown;
 };
+
+function mapPreviewBreaches(value: unknown): HibpPreviewBreach[] {
+  if (!Array.isArray(value)) return [];
+  const out: HibpPreviewBreach[] = [];
+  for (const row of value) {
+    if (!row || typeof row !== "object" || Array.isArray(row)) continue;
+    const rec = row as Record<string, unknown>;
+    const name = String(rec.name ?? "").trim();
+    const title = String(rec.title ?? rec.name ?? "").trim();
+    if (!title && !name) continue;
+    const domainRaw = rec.domain;
+    const domain =
+      typeof domainRaw === "string" && domainRaw.trim()
+        ? domainRaw.trim()
+        : domainRaw === null
+          ? null
+          : null;
+    const breachDateRaw = rec.breachDate;
+    const breachDate =
+      typeof breachDateRaw === "string" && breachDateRaw.trim() ? breachDateRaw.trim() : null;
+    out.push({
+      name: name || title,
+      title: title || name,
+      domain,
+      breachDate,
+    });
+  }
+  return out;
+}
 
 function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
 }
 
 async function ensureSessionUserId(): Promise<string> {
+  if (!isSupabaseConfigured) return "";
   const {
     data: { session: existingSession },
   } = await supabase.auth.getSession();
@@ -174,6 +219,7 @@ function mapBackendWatchItems(rows: Record<string, unknown>[] | null | undefined
 }
 
 export async function loadHibpMappedClaimCandidates(): Promise<UserClaimCandidate[]> {
+  if (!isSupabaseConfigured) return [];
   const userId = await ensureSessionUserId();
   if (!userId) return [];
 
@@ -201,40 +247,148 @@ async function syncHibpMappedClaimCandidates(): Promise<void> {
   await loadHibpMappedClaimCandidates();
 }
 
+function unwrapInvokePayload(data: unknown): Record<string, unknown> | null {
+  if (data == null) return null;
+  if (typeof data === "string") {
+    try {
+      const parsed = JSON.parse(data) as unknown;
+      return unwrapInvokePayload(parsed);
+    } catch {
+      return null;
+    }
+  }
+  if (typeof data !== "object" || Array.isArray(data)) return null;
+  const d = data as Record<string, unknown>;
+  const inner = d.data;
+  if (inner && typeof inner === "object" && !Array.isArray(inner)) {
+    const innerRec = inner as Record<string, unknown>;
+    if (
+      "transientMappedCandidates" in innerRec ||
+      "transientWatchItems" in innerRec ||
+      "previewBreaches" in innerRec ||
+      innerRec.ok === true ||
+      innerRec.ok === false
+    ) {
+      return innerRec;
+    }
+  }
+  return d;
+}
+
+async function postHibpBreachScan(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+  if (!isSupabaseConfigured) {
+    throw new Error("Supabase is not configured.");
+  }
+  const { data, error } = await supabase.functions.invoke("hibp-breach-scan", { body });
+  let payload = unwrapInvokePayload(data);
+
+  const hasPayloadShape = (p: Record<string, unknown> | null): boolean => {
+    if (!p) return false;
+    if (p.ok === false && typeof p.error === "string") return true;
+    if (p.ok === true) return true;
+    return (
+      Array.isArray(p.transientMappedCandidates) ||
+      Array.isArray(p.transientWatchItems) ||
+      Array.isArray(p.previewBreaches) ||
+      typeof p.scannedBreaches === "number"
+    );
+  };
+
+  if (!error && hasPayloadShape(payload)) {
+    if (payload!.ok === false && typeof payload!.error === "string") {
+      throw new Error(payload!.error);
+    }
+    return payload!;
+  }
+
+  if (!isSupabaseConfigured) {
+    if (error) throw new Error(error.message || "hibp scan failed");
+    throw new Error("Breach scan returned no usable payload.");
+  }
+
+  logWarn(
+    "[hibpDiscovery] functions.invoke missing payload; retrying with fetch",
+    error?.message ?? "invoke returned empty shape",
+  );
+
+  const base = String(supabaseProjectUrl || "").replace(/\/+$/, "");
+  const url = `${base}/functions/v1/hibp-breach-scan`;
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  const bearer = session?.access_token ?? supabaseAnonKeyForEdgeFunctions;
+  const res = await fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      apikey: supabaseAnonKeyForEdgeFunctions,
+      Authorization: `Bearer ${bearer}`,
+    },
+    body: JSON.stringify(body),
+  });
+  const text = await res.text();
+  let parsed: Record<string, unknown> = {};
+  try {
+    parsed = text ? (JSON.parse(text) as Record<string, unknown>) : {};
+  } catch {
+    parsed = {};
+  }
+  if (!res.ok) {
+    const msg = typeof parsed.error === "string" ? parsed.error : text || `HTTP ${res.status}`;
+    throw new Error(msg);
+  }
+  if (parsed.ok === false && typeof parsed.error === "string") {
+    throw new Error(parsed.error);
+  }
+  payload = unwrapInvokePayload(parsed) ?? parsed;
+  if (!hasPayloadShape(payload)) {
+    throw new Error("Breach scan returned no usable payload.");
+  }
+  return payload;
+}
+
 export async function triggerHIBPBreachScan(args: TriggerHIBPScanArgs): Promise<TriggerHIBPScanResult> {
   const email = normalizeEmail(args.email);
   if (!email) return { ok: false, skipped: true, reason: "missing_email" };
 
   const userId = await ensureSessionUserId();
-  const { data, error } = await supabase.functions.invoke("hibp-breach-scan", {
-    body: {
+
+  let payload: Record<string, unknown>;
+  try {
+    payload = await postHibpBreachScan({
       userId: userId || undefined,
       email,
       trigger: args.trigger,
-    },
-  });
-
-  if (error) {
-    return { ok: false, error: error.message || "hibp scan failed" };
+    });
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : String(err) };
   }
 
-  const payload = (data as HIBPFunctionResponse | null) ?? null;
-  const transientCandidates = mapBackendCandidateRows(payload?.transientMappedCandidates);
-  const transientWatchItems = mapBackendWatchItems(payload?.transientWatchItems);
+  const typed = payload as unknown as HIBPFunctionResponse;
+  const transientCandidates = mapBackendCandidateRows(typed.transientMappedCandidates);
+  const transientWatchItems = mapBackendWatchItems(typed.transientWatchItems);
+  const previewBreaches = mapPreviewBreaches(typed.previewBreaches);
 
   let mappedCandidates: UserClaimCandidate[] = [];
   let watchItems: UserWatchItem[] = [];
-  if (userId) {
+
+  if (args.trigger === "manual") {
+    mappedCandidates = transientCandidates;
+    watchItems = transientWatchItems;
+    if (userId && transientCandidates.length > 0) {
+      void replaceUserClaimCandidatesForSource("hibp_mapped", transientCandidates);
+    }
+  } else if (userId) {
     try {
       mappedCandidates = await loadHibpMappedClaimCandidates();
       watchItems = await listUserWatchItemsForEmail(email);
     } catch (syncError) {
-      console.warn(
-        "[hibpDiscovery] candidate/watch sync failed:",
+      logWarn(
+        "[hibpDiscovery] candidate/watch sync failed",
         syncError instanceof Error ? syncError.message : String(syncError),
       );
     }
-    // RPC/view can lag slightly behind the edge response; use transients so onboarding/UI aren't empty.
     if (mappedCandidates.length === 0 && transientCandidates.length > 0) {
       mappedCandidates = transientCandidates;
       void replaceUserClaimCandidatesForSource("hibp_mapped", transientCandidates);
@@ -249,8 +403,9 @@ export async function triggerHIBPBreachScan(args: TriggerHIBPScanArgs): Promise<
 
   return {
     ok: true,
-    data: (data as Record<string, unknown> | null) ?? null,
+    data: payload,
     mappedCandidates,
     watchItems,
+    previewBreaches,
   };
 }

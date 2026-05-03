@@ -1,4 +1,4 @@
-import { supabase } from "./supabase";
+import { isSupabaseConfigured, supabase } from "./supabase";
 import type { UserWatchItem, UserWatchItemStatus } from "../types";
 
 type BackendWatchItemRow = {
@@ -60,6 +60,7 @@ function mapWatchItem(row: BackendWatchItemRow): UserWatchItem | null {
 }
 
 export async function listUserWatchItems(): Promise<UserWatchItem[]> {
+  if (!isSupabaseConfigured) return [];
   const {
     data: { session },
   } = await supabase.auth.getSession();
@@ -86,6 +87,7 @@ export async function listUserWatchItems(): Promise<UserWatchItem[]> {
 export async function listUserWatchItemsForEmail(email: string): Promise<UserWatchItem[]> {
   const normalized = String(email || "").trim().toLowerCase();
   if (!normalized) return [];
+  if (!isSupabaseConfigured) return [];
 
   const {
     data: { session },

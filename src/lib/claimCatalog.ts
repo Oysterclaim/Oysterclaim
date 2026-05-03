@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { TOP20_CLAIMS } from "../data/top20Claims";
+import { readStoredClaimCatalog, writeStoredClaimCatalog } from "../storage/claimCatalog";
 import { resolveCanonicalClaimId } from "./claimIdAliases";
-import { supabase } from "./supabase";
+import { isSupabaseConfigured, supabase } from "./supabase";
 import type { ClaimCard } from "../types";
 
 type ClaimCatalogRow = {
@@ -23,14 +24,33 @@ type ClaimCatalogRow = {
 };
 
 let cachedClaims: ClaimCard[] = TOP20_CLAIMS;
-let hasLoadedRemoteClaims = false;
-let inFlightLoad: Promise<ClaimCard[]> | null = null;
+let hasHydratedClaimCatalog = true;
+let inFlightRestore: Promise<ClaimCard[]> | null = null;
+let inFlightRemoteSync: Promise<ClaimCard[]> | null = null;
+let hasStoredClaimCatalogSnapshot = false;
 const listeners = new Set<(claims: ClaimCard[]) => void>();
 
 function uniqueClaimIds(claims: ClaimCard[]): ClaimCard[] {
   const byId = new Map<string, ClaimCard>();
   for (const claim of claims) {
     byId.set(claim.claim_id, claim);
+  }
+  return Array.from(byId.values());
+}
+
+function mergeClaimCards(previous: ClaimCard | undefined, next: ClaimCard): ClaimCard {
+  return {
+    ...previous,
+    ...next,
+    payout_estimate_start_date: next.payout_estimate_start_date ?? previous?.payout_estimate_start_date ?? null,
+    payout_estimate_end_date: next.payout_estimate_end_date ?? previous?.payout_estimate_end_date ?? null,
+  };
+}
+
+function mergeClaimLists(baseClaims: ClaimCard[], nextClaims: ClaimCard[]): ClaimCard[] {
+  const byId = new Map(baseClaims.map((claim) => [claim.claim_id, claim] as const));
+  for (const claim of nextClaims) {
+    byId.set(claim.claim_id, mergeClaimCards(byId.get(claim.claim_id), claim));
   }
   return Array.from(byId.values());
 }
@@ -75,9 +95,12 @@ function mapCatalogRowToClaimCard(row: ClaimCatalogRow): ClaimCard | null {
   };
 }
 
-function emitClaims(nextClaims: ClaimCard[]) {
+function emitClaims(nextClaims: ClaimCard[], options?: { persist?: boolean }) {
   cachedClaims = uniqueClaimIds(nextClaims);
-  hasLoadedRemoteClaims = true;
+  hasHydratedClaimCatalog = true;
+  if (options?.persist !== false) {
+    void writeStoredClaimCatalog(cachedClaims);
+  }
   for (const listener of listeners) {
     listener(cachedClaims);
   }
@@ -87,12 +110,43 @@ export function getCachedClaimCatalog(): ClaimCard[] {
   return cachedClaims;
 }
 
-export async function loadClaimCatalog(): Promise<ClaimCard[]> {
-  if (inFlightLoad) return inFlightLoad;
+export function upsertCachedClaimCatalog(nextClaims: ClaimCard[]): ClaimCard[] {
+  emitClaims(mergeClaimLists(cachedClaims, nextClaims));
+  return cachedClaims;
+}
 
-  inFlightLoad = (async () => {
-    const localById = new Map(TOP20_CLAIMS.map((claim) => [claim.claim_id, claim] as const));
+export async function restoreClaimCatalogFromStorage(): Promise<ClaimCard[]> {
+  if (inFlightRestore) return inFlightRestore;
 
+  inFlightRestore = (async () => {
+    try {
+      const storedClaims = await readStoredClaimCatalog();
+      if (storedClaims?.length) {
+        hasStoredClaimCatalogSnapshot = true;
+        emitClaims(mergeClaimLists(TOP20_CLAIMS, storedClaims), { persist: false });
+      } else {
+        hasStoredClaimCatalogSnapshot = false;
+        hasHydratedClaimCatalog = true;
+      }
+      return cachedClaims;
+    } finally {
+      inFlightRestore = null;
+    }
+  })();
+
+  return inFlightRestore;
+}
+
+export async function syncClaimCatalogFromRemote(options?: { applyLive?: boolean }): Promise<ClaimCard[]> {
+  const applyLive = options?.applyLive === true;
+  if (!isSupabaseConfigured) {
+    await restoreClaimCatalogFromStorage();
+    return cachedClaims;
+  }
+  if (inFlightRemoteSync) return inFlightRemoteSync;
+
+  inFlightRemoteSync = (async () => {
+    const localById = new Map(cachedClaims.map((claim) => [claim.claim_id, claim] as const));
     const { data, error } = await supabase
       .from("claim_catalog")
       .select(
@@ -101,8 +155,8 @@ export async function loadClaimCatalog(): Promise<ClaimCard[]> {
       .order("deadline_date", { ascending: true, nullsFirst: false });
 
     if (error) {
-      if (!hasLoadedRemoteClaims) {
-        emitClaims(TOP20_CLAIMS);
+      if (!hasHydratedClaimCatalog) {
+        emitClaims(TOP20_CLAIMS, { persist: false });
       }
       throw new Error(error.message || "Failed to load claim catalog.");
     }
@@ -122,15 +176,25 @@ export async function loadClaimCatalog(): Promise<ClaimCard[]> {
     }
 
     const merged = Array.from(localById.values());
-    emitClaims(merged);
+    if (applyLive || !hasStoredClaimCatalogSnapshot) {
+      emitClaims(merged);
+      hasStoredClaimCatalogSnapshot = true;
+    } else {
+      await writeStoredClaimCatalog(uniqueClaimIds(merged));
+    }
     return merged;
   })();
 
   try {
-    return await inFlightLoad;
+    return await inFlightRemoteSync;
   } finally {
-    inFlightLoad = null;
+    inFlightRemoteSync = null;
   }
+}
+
+export async function loadClaimCatalog(): Promise<ClaimCard[]> {
+  await restoreClaimCatalogFromStorage();
+  return syncClaimCatalogFromRemote({ applyLive: true });
 }
 
 export function subscribeClaimCatalog(listener: (claims: ClaimCard[]) => void): () => void {
@@ -142,7 +206,7 @@ export function subscribeClaimCatalog(listener: (claims: ClaimCard[]) => void): 
 
 export function useClaimCatalog() {
   const [claims, setClaims] = useState<ClaimCard[]>(getCachedClaimCatalog());
-  const [loading, setLoading] = useState(!hasLoadedRemoteClaims);
+  const [loading, setLoading] = useState(!hasHydratedClaimCatalog);
 
   useEffect(() => {
     const unsubscribe = subscribeClaimCatalog((nextClaims) => {
@@ -150,7 +214,7 @@ export function useClaimCatalog() {
       setLoading(false);
     });
 
-    void loadClaimCatalog()
+    void restoreClaimCatalogFromStorage()
       .then((nextClaims) => {
         setClaims(nextClaims);
         setLoading(false);

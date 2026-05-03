@@ -17,9 +17,10 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { BrandLogo } from "../components/BrandLogo";
 
-// Problem art from project root: problem-art/ (welcome = money.png, no-paywall = handshake.png)
-const USE_PROBLEM_ART_WELCOME = true;
-const USE_PROBLEM_ART_NO_PAYWALL = true;
+// Optional onboarding art toggles. Keep any `require()` targets inside this file pointing at real assets
+// so Metro can bundle successfully even when the toggle is false.
+const USE_PROBLEM_ART_WELCOME = false;
+const USE_PROBLEM_ART_NO_PAYWALL = false;
 import { useAuth } from "../contexts/AuthContext";
 import {
   ONBOARDING_BRAND_LOGO_SOURCES,
@@ -50,8 +51,9 @@ import {
   type EmailDiscoveryProviderStatus,
 } from "../lib/emailDiscovery";
 import { emitAppEvent } from "../lib/appEvents";
+import { invalidateProfileDerivedScreenCaches } from "../lib/screenCacheInvalidation";
 import { syncOnboardingBrandPreferences } from "../lib/newSettlementNotifications";
-import { supabase } from "../lib/supabase";
+import { isSupabaseConfigured, supabase } from "../lib/supabase";
 
 const DEFAULT_PROFILE: ProfileData = {
   firstName: "",
@@ -102,6 +104,9 @@ function wait(ms: number): Promise<void> {
 }
 
 async function waitForDiscoveryUser(maxWaitMs: number): Promise<{ userId: string; waitedMs: number }> {
+  if (!isSupabaseConfigured) {
+    return { userId: "", waitedMs: 0 };
+  }
   const startedAt = Date.now();
   while (Date.now() - startedAt < maxWaitMs) {
     const {
@@ -280,6 +285,7 @@ export function OnboardingFlow({ onComplete }: Props) {
       });
       const sessionUserIdAtSubmit = String(session?.user?.id ?? "").trim();
       await writeProfile(profile);
+      invalidateProfileDerivedScreenCaches();
       setStep(3);
       const startedAt = Date.now();
       await refreshSession();
@@ -359,9 +365,6 @@ export function OnboardingFlow({ onComplete }: Props) {
 
       setDiscoveryDebug(nextDebugState);
       setDiscoveryFallbackState(fallbackState);
-      if (__DEV__) {
-        console.log("[OnboardingFlow][discovery]", JSON.stringify(nextDebugState));
-      }
 
       setMappedClaims(nextMappedClaims);
       setWatchItems(curatedWatchItems);
@@ -381,9 +384,6 @@ export function OnboardingFlow({ onComplete }: Props) {
           message: err instanceof Error ? err.message : String(err),
         },
       });
-      if (__DEV__) {
-        console.log("[OnboardingFlow][discovery][error]", err instanceof Error ? err.message : String(err));
-      }
       Alert.alert("Error", err instanceof Error ? err.message : "Could not save.");
     } finally {
       setSaving(false);
@@ -485,7 +485,7 @@ export function OnboardingFlow({ onComplete }: Props) {
   const insets = useSafeAreaInsets();
   const bottomSafePad = Math.max(insets.bottom, 16);
 
-  // Step 0: Welcome - problem art from assets/problem-art/welcome.png (set USE_PROBLEM_ART_WELCOME true when you add the file)
+  // Step 0: Welcome
   if (step === 0) {
     const artWidth = Math.min(screenWidth - 48, 320);
     const artHeight = artWidth * 0.65;
