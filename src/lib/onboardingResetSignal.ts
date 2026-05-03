@@ -1,3 +1,5 @@
+import { logWarn } from "./runtimeLogger";
+
 type ResetListener = () => void;
 
 const listeners = new Set<ResetListener>();
@@ -7,9 +9,7 @@ export function requestOnboardingReset(): void {
     try {
       listener();
     } catch (err) {
-      if (__DEV__) {
-        console.warn("Onboarding reset listener failed:", err);
-      }
+      logWarn("Onboarding reset listener failed", err);
     }
   }
 }

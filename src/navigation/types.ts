@@ -3,6 +3,7 @@ import type { ClaimCard } from "../types";
 export type RootStackParamList = {
   Claims: undefined;
   BrowseClaims: undefined;
+  DataBreachCheck: undefined;
   WatchedClaims: undefined;
   ClaimDetails: { claim: ClaimCard };
   Queue: undefined;

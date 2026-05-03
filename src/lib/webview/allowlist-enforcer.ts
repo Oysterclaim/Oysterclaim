@@ -1,4 +1,5 @@
 import type { Adapter } from "../adapters/types";
+import { logWarn } from "../runtimeLogger";
 
 /**
  * Common CAPTCHA and support hosts that should be auto-allowed
@@ -50,7 +51,7 @@ export function isUrlAllowed(url: string, adapter: Adapter): boolean {
     return normalizedHosts.some((allowedHost) => hostMatchesAllowed(host, allowedHost));
   } catch (e) {
     // Invalid URL format
-    console.warn("Invalid URL format in allowlist check:", safeUrl, e);
+    logWarn("Invalid URL format in allowlist check", safeUrl, e);
     return false;
   }
 }

@@ -30,7 +30,7 @@ export function GmailDataUseModal({ visible, onClose }: Props) {
             <Pressable
               style={styles.linkButton}
               onPress={() => {
-                void Linking.openURL("https://tryclaimly.app/privacy");
+                void Linking.openURL("https://oysterclaim.com/privacy");
               }}
             >
               <Text style={styles.linkButtonText}>Open Privacy Policy</Text>

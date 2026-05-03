@@ -1,6 +1,6 @@
 import { supabase } from "./supabase";
 import { catalogQueryIdsForCanonical, resolveCanonicalClaimId } from "./claimIdAliases";
-import { getCachedClaimCatalog } from "./claimCatalog";
+import { getCachedClaimCatalog, upsertCachedClaimCatalog } from "./claimCatalog";
 import type { ClaimCard } from "../types";
 
 type ClaimCatalogRow = {
@@ -71,10 +71,17 @@ export async function hydrateDiscoveryClaimsByIds(claimIds: string[]): Promise<C
   if (ids.length === 0) return [];
 
   const localById = new Map(getCachedClaimCatalog().map((claim) => [claim.claim_id, claim] as const));
+  const missingIds = ids.filter((id) => !localById.has(id));
+  if (missingIds.length === 0) {
+    return ids
+      .map((claimId) => localById.get(claimId) ?? null)
+      .filter((claim): claim is ClaimCard => Boolean(claim));
+  }
+
   const remoteById = new Map<string, ClaimCard>();
 
-  if (ids.length > 0) {
-    const queryIds = Array.from(new Set(ids.flatMap((id) => catalogQueryIdsForCanonical(id))));
+  if (missingIds.length > 0) {
+    const queryIds = Array.from(new Set(missingIds.flatMap((id) => catalogQueryIdsForCanonical(id))));
     const { data, error } = await supabase
       .from("claim_catalog")
       .select(
@@ -89,6 +96,10 @@ export async function hydrateDiscoveryClaimsByIds(claimIds: string[]): Promise<C
     for (const row of (data ?? []) as ClaimCatalogRow[]) {
       const card = mapCatalogRowToClaimCard(row);
       remoteById.set(card.claim_id, card);
+    }
+
+    if (remoteById.size > 0) {
+      upsertCachedClaimCatalog(Array.from(remoteById.values()));
     }
   }
 

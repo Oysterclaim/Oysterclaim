@@ -1,6 +1,8 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Constants from "expo-constants";
+import * as Crypto from "expo-crypto";
 import { Platform } from "react-native";
+import { logWarn } from "../runtimeLogger";
 import { isSupabaseConfigured, supabase } from "../supabase";
 
 export type CanonicalAdapterEventName =
@@ -97,7 +99,7 @@ function toUpperCountry(value: string | null | undefined): string | null {
 
 function generateSessionId(claimId: string): string {
   const safeClaimId = String(claimId || "").trim().replace(/[^a-zA-Z0-9_-]+/g, "_").slice(0, 48);
-  const rand = Math.random().toString(36).slice(2, 10);
+  const rand = Crypto.randomUUID().replace(/-/g, "").slice(0, 12);
   return `${safeClaimId || "claim"}_${Date.now()}_${rand}`;
 }
 
@@ -313,9 +315,7 @@ class AdapterTelemetrySessionImpl implements AdapterTelemetrySession {
     } catch (err) {
       // Keep buffer for retry.
       await persistRows(this.buffer);
-      if (__DEV__) {
-        console.warn("[adaptive-telemetry] flush failed:", err);
-      }
+      logWarn("[adaptive-telemetry] flush failed", err);
     } finally {
       this.flushing = false;
     }

@@ -4,17 +4,20 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/types";
 import { colors } from "../theme";
+import { AppScreenHeader } from "../components/AppScreenHeader";
 import { ConnectGmailModal } from "../components/ConnectGmailModal";
 import { DonationSuccessModal } from "../components/DonationSuccessModal";
 import { FeePaymentModal } from "../components/FeePaymentModal";
 import { GmailDataUseModal } from "../components/GmailDataUseModal";
-import { SupportOysterHeaderAction } from "../components/SupportOysterHeaderAction";
 import { useAuth } from "../contexts/AuthContext";
 import { useGmailConnected } from "../hooks/useGmailConnected";
 import { getCachedClaimCatalog } from "../lib/claimCatalog";
 import { ENABLE_STRIPE } from "../lib/featureFlags";
 import { disconnectGmailAsync } from "../lib/gmailConnection";
+import { invalidateProfileDerivedScreenCaches } from "../lib/screenCacheInvalidation";
 import {
+  getCachedProfile,
+  hasCachedProfile,
   readProfile,
   validateProfileAddress,
   writeProfile,
@@ -68,9 +71,9 @@ export function ProfileScreen({ navigation }: Props) {
   const compact = width < 360;
   const roomy = width > 430;
   const horizontalPad = compact ? 14 : roomy ? 24 : 18;
-  const [profile, setProfile] = useState<ProfileData>({ ...DEFAULT_PROFILE });
+  const [profile, setProfile] = useState<ProfileData>({ ...DEFAULT_PROFILE, ...getCachedProfile() });
   const [vaultItems, setVaultItems] = useState<VaultItem[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!hasCachedProfile());
   const [saving, setSaving] = useState(false);
   const [showConnectModal, setShowConnectModal] = useState(false);
   const [showDataUseModal, setShowDataUseModal] = useState(false);
@@ -118,6 +121,7 @@ export function ProfileScreen({ navigation }: Props) {
     setSaving(true);
     try {
       await writeProfile(profile);
+      invalidateProfileDerivedScreenCaches();
       const nextEmail = String(profile.email ?? "").trim().toLowerCase();
       const prevEmail = lastSavedEmailRef.current;
       if (nextEmail && nextEmail !== prevEmail) {
@@ -178,7 +182,7 @@ export function ProfileScreen({ navigation }: Props) {
                 Alert.alert("Couldn't disconnect Gmail", result.error ?? "Unknown error.");
                 return;
               }
-              await refetchGmailConnection();
+              await refetchGmailConnection({ force: true });
               if (result.alreadyDisconnected) {
                 Alert.alert("Already disconnected", "No Gmail connection was found for this account.");
                 return;
@@ -193,28 +197,12 @@ export function ProfileScreen({ navigation }: Props) {
     );
   }, [disconnectingGmail, refetchGmailConnection, session?.user?.id]);
 
-  if (loading) {
-    return (
-      <SafeAreaView style={styles.safe}>
-        <View style={[styles.header, { paddingHorizontal: horizontalPad }]}>
-          <Text style={styles.logoText}>oyster</Text>
-          <SupportOysterHeaderAction />
-        </View>
-        <View style={[styles.container, { paddingHorizontal: horizontalPad }]}>
-          <Text style={styles.loadingText}>Loading...</Text>
-        </View>
-      </SafeAreaView>
-    );
-  }
-
   return (
     <SafeAreaView style={styles.safe}>
-      <View style={[styles.header, { paddingHorizontal: horizontalPad }]}>
-        <Text style={styles.logoText}>oyster</Text>
-        <SupportOysterHeaderAction />
-      </View>
+      <AppScreenHeader horizontalPad={horizontalPad} />
 
       <ScrollView contentContainerStyle={[styles.container, { paddingHorizontal: horizontalPad, paddingBottom: APP_BOTTOM_NAV_SPACE }]}>
+        {loading ? <View style={styles.loadingSpacer} /> : null}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Profile</Text>
           <Text style={[styles.sectionSubtitle, styles.profileSectionSubtitle]}>Details used to auto-fill your claims</Text>
@@ -407,13 +395,13 @@ export function ProfileScreen({ navigation }: Props) {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Legal</Text>
           <Pressable
-            onPress={() => Linking.openURL("https://tryclaimly.app/privacy")}
+            onPress={() => Linking.openURL("https://oysterclaim.com/privacy")}
             style={[styles.legalLink, styles.legalLinkSpacing]}
           >
             <Text style={styles.legalLinkText}>Privacy Policy</Text>
             <Text style={styles.legalLinkArrow}>{">"}</Text>
           </Pressable>
-          <Pressable onPress={() => Linking.openURL("https://tryclaimly.app/terms")} style={styles.legalLink}>
+          <Pressable onPress={() => Linking.openURL("https://oysterclaim.com/terms")} style={styles.legalLink}>
             <Text style={styles.legalLinkText}>Terms of Service</Text>
             <Text style={styles.legalLinkArrow}>{">"}</Text>
           </Pressable>
@@ -481,7 +469,7 @@ export function ProfileScreen({ navigation }: Props) {
         visible={showConnectModal}
         onClose={() => setShowConnectModal(false)}
         onSuccess={() => {
-          void refetchGmailConnection();
+          void refetchGmailConnection({ force: true });
         }}
         variant="notification"
       />
@@ -506,13 +494,8 @@ export function ProfileScreen({ navigation }: Props) {
 
 const styles = {
   safe: { flex: 1, backgroundColor: colors.bg },
-  header: {
-    paddingVertical: 12,
-    backgroundColor: colors.bg,
-  },
-  logoText: { fontSize: 28, fontFamily: "FF Fago", color: colors.secondary, fontWeight: "900" as const },
   container: { paddingTop: 16, paddingBottom: 36 },
-  loadingText: { textAlign: "center" as const, color: colors.textMuted, marginTop: 40 },
+  loadingSpacer: { minHeight: 8 },
   section: { marginBottom: 24 },
   sectionTitle: { fontSize: 19, fontWeight: "900" as const, color: colors.primary, marginBottom: 4 },
   sectionSubtitle: { fontSize: 13, color: colors.textMuted, marginBottom: 12 },

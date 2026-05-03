@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ElementRef } fr
 import { ActivityIndicator, Alert, Linking, Platform, Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { WebViewNavigation } from "react-native-webview";
+import { AppScreenHeader } from "../components/AppScreenHeader";
 import WebView from "../components/ClaimWebView";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 const { PDFDocument } = require("pdf-lib/dist/pdf-lib.min.js") as {
@@ -62,6 +63,8 @@ import {
 } from "../lib/webviewRunnerBootstrap";
 import { appendQueryPrefillToClaimUrl } from "../lib/web/appendQueryPrefillToClaimUrl";
 import { emitAppEvent } from "../lib/appEvents";
+import { logError, logWarn } from "../lib/runtimeLogger";
+import { invalidateProfileDerivedScreenCaches } from "../lib/screenCacheInvalidation";
 import { buildWebClaimProxyUrl, isWebClaimProxyEnabled } from "../lib/web/webClaimProxy";
 import { isClaimInlineFilingSupportedOnWeb } from "../lib/webClaimFilingSupport";
 
@@ -184,7 +187,7 @@ function isLikelySecretValue(rawSecretType: string, rawValue: string): boolean {
 
 function isLikelySubmissionCompletionUrl(rawUrl: string): boolean {
   const url = String(rawUrl || "").trim().toLowerCase();
-  if (!url.startsWith("http://") && !url.startsWith("https://")) return false;
+  if (!url.startsWith("https://")) return false;
   const hasPositiveToken = COMPLETION_URL_POSITIVE_TOKENS.some((token) => url.includes(token));
   if (!hasPositiveToken) return false;
   const hasNegativeToken = COMPLETION_URL_NEGATIVE_TOKENS.some((token) => url.includes(token));
@@ -1662,9 +1665,13 @@ export function WebViewRunnerScreen({ navigation, route }: Props) {
         profilePersistTimeoutRef.current = null;
         const latestProfile = profileRef.current;
         if (latestProfile) {
-          writeProfile(latestProfile).catch((err) => {
-            console.warn("Failed to persist captured profile data on unmount:", err);
-          });
+          writeProfile(latestProfile)
+            .then(() => {
+              invalidateProfileDerivedScreenCaches();
+            })
+            .catch((err) => {
+              logWarn("Failed to persist captured profile data on unmount", err);
+            });
         }
       }
       if (learnedNoticeTimeoutRef.current) {
@@ -1673,7 +1680,7 @@ export function WebViewRunnerScreen({ navigation, route }: Props) {
         const fields = Array.from(learnedProfileFieldsRef.current);
         if (fields.length > 0) {
           markProfileLearnedFromClaim(fields, { claimId }).catch((err) => {
-            console.warn("Failed to persist learned profile notice on unmount:", err);
+            logWarn("Failed to persist learned profile notice on unmount", err);
           });
         }
       }
@@ -1815,7 +1822,7 @@ export function WebViewRunnerScreen({ navigation, route }: Props) {
 
     const missingSecretsPromise = readMissingSecrets().catch((missingErr) => {
       if (__DEV__) {
-        console.warn("Failed checking required secrets:", missingErr);
+        logWarn("Failed checking required secrets", missingErr);
       }
       return [];
     });
@@ -1881,7 +1888,7 @@ export function WebViewRunnerScreen({ navigation, route }: Props) {
       })
       .catch((profileErr) => {
         if (__DEV__) {
-          console.warn("Failed reading profile for prefill:", profileErr);
+          logWarn("Failed reading profile for prefill", profileErr);
         }
         void missingSecretsPromise.then((missingSecrets) => {
           if (unmounted) return;
@@ -1961,7 +1968,7 @@ export function WebViewRunnerScreen({ navigation, route }: Props) {
       transientRetryStateRef.current = { url: nextUrl, attempt: 0 };
       setError(null);
       setLastErrorUrl(null);
-      console.warn(`Claim URL unavailable (${reason}). Falling back to alternate URL:`, nextUrl);
+      logWarn(`Claim URL unavailable (${reason}). Falling back to alternate URL`, nextUrl);
       telemetryRef.current?.emit({
         eventName: "run_error",
         stepId: currentStep?.id ?? null,
@@ -2339,8 +2346,8 @@ export function WebViewRunnerScreen({ navigation, route }: Props) {
     if (!allowed) {
       const adapterIsGeneric = adapter.version === "generic-smart-v1";
       const isTopFrame = request.isTopFrame === true || typeof request.isTopFrame === "undefined";
-      const isHttpUrl = url.startsWith("http://") || url.startsWith("https://");
-      if (adapterIsGeneric && isTopFrame && isHttpUrl) {
+      const isHttpsUrl = url.startsWith("https://");
+      if (adapterIsGeneric && isTopFrame && isHttpsUrl) {
         telemetryRef.current?.emit({
           eventName: "allowlist_blocked",
           stepId: currentStep?.id ?? null,
@@ -2410,7 +2417,7 @@ export function WebViewRunnerScreen({ navigation, route }: Props) {
     const allowed = isUrlAllowed(url, adapter);
     if (!allowed && !isKnownPaymentFlowUrl(url) && url !== webViewUrl && adapter.version !== "generic-smart-v1") {
       // Log blocked navigation attempt (already blocked by onShouldStartLoadWithRequest)
-      console.warn("Blocked navigation detected:", url);
+      logWarn("Blocked navigation detected", url);
     }
 
     // Detect CAPTCHA / Cloudflare challenge page (show minimal overlay)
@@ -2509,7 +2516,7 @@ export function WebViewRunnerScreen({ navigation, route }: Props) {
       }).catch((err) => {
         autoSubmissionMarkedRef.current = false;
         if (__DEV__) {
-          console.warn("[Oyster] Auto submission detection failed:", err);
+          logWarn("[Oyster] Auto submission detection failed", err);
         }
       });
     }
@@ -2605,7 +2612,7 @@ export function WebViewRunnerScreen({ navigation, route }: Props) {
         webViewRef.current?.injectJavaScript(generateAdapterSnapshotScript());
       } catch (err) {
         if (__DEV__) {
-          console.warn("[adapter-snapshot] inject failed:", reason, err);
+          logWarn("[adapter-snapshot] inject failed", reason, err);
         }
       }
     };
@@ -2629,9 +2636,13 @@ export function WebViewRunnerScreen({ navigation, route }: Props) {
       profilePersistTimeoutRef.current = null;
       const latestProfile = profileRef.current;
       if (!latestProfile) return;
-      writeProfile(latestProfile).catch((err) => {
-        console.warn("Failed to persist captured profile data:", err);
-      });
+      writeProfile(latestProfile)
+        .then(() => {
+          invalidateProfileDerivedScreenCaches();
+        })
+        .catch((err) => {
+          logWarn("Failed to persist captured profile data", err);
+        });
     }, 650);
   }, []);
 
@@ -2642,7 +2653,7 @@ export function WebViewRunnerScreen({ navigation, route }: Props) {
       const fields = Array.from(learnedProfileFieldsRef.current);
       if (!fields.length) return;
       markProfileLearnedFromClaim(fields, { claimId }).catch((err) => {
-        console.warn("Failed to persist learned profile notice:", err);
+        logWarn("Failed to persist learned profile notice", err);
       });
     }, 800);
   }, [claimId]);
@@ -2706,7 +2717,7 @@ export function WebViewRunnerScreen({ navigation, route }: Props) {
             },
           });
         } catch (e) {
-          console.warn("Prefill/capture inject failed:", e);
+          logWarn("Prefill/capture inject failed", e);
         }
       };
 
@@ -2808,7 +2819,6 @@ export function WebViewRunnerScreen({ navigation, route }: Props) {
           });
         }
 
-        console.log("[prefill-debug]", debugEventName, debugPayload);
         return;
       }
 
@@ -2929,7 +2939,7 @@ export function WebViewRunnerScreen({ navigation, route }: Props) {
       if (lastCapturedSecretValueRef.current[dedupeKey] === value) return;
       lastCapturedSecretValueRef.current[dedupeKey] = value;
       storeSecret(mappedType, value, displayHint, { claimId }).catch((err) => {
-        console.warn("Failed to store captured secret:", err);
+        logWarn("Failed to store captured secret", err);
       });
     } catch (_) {
       // Ignore non-JSON or other messages
@@ -3019,16 +3029,7 @@ export function WebViewRunnerScreen({ navigation, route }: Props) {
 
   return (
     <SafeAreaView style={styles.safe}>
-      {/* Header */}
-      <View style={styles.header}>
-        <Pressable onPress={handleBack} style={styles.headerButton}>
-          <Text style={styles.headerButtonText}>{"<- Back"}</Text>
-        </Pressable>
-        <Text style={styles.headerTitle} numberOfLines={1}>
-          {claim?.brand ?? adapter.claim_id}
-        </Text>
-        <View style={{ width: 60 }} />
-      </View>
+      <AppScreenHeader title={claim?.brand ?? adapter.claim_id} showBack onBackPress={handleBack} horizontalPad={18} rightSlot={<View />} />
 
       {/* WebView — ClaimWebView.web uses iframe; same runner + prefill as native */}
       <View style={styles.runnerBody}>
@@ -3049,7 +3050,7 @@ export function WebViewRunnerScreen({ navigation, route }: Props) {
               <ActivityIndicator size="large" color={colors.primary} />
             </View>
           )}
-          originWhitelist={["https://*", "http://*", "about:blank", "*"]}
+          originWhitelist={["https://*", "about:blank"]}
           userAgent="Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
           applicationNameForUserAgent=""
           sharedCookiesEnabled={true}
@@ -3147,11 +3148,11 @@ export function WebViewRunnerScreen({ navigation, route }: Props) {
 
           if (retryScheduled) return;
           if (description.includes("403") || description.toLowerCase().includes("challenge")) {
-            console.warn("WebView load issue (often Cloudflare):", description);
+            logWarn("WebView load issue (often Cloudflare)", description);
             return;
           }
           if (description) {
-            console.error("WebView error:", nativeEvent);
+            logError("WebView error", nativeEvent);
             setLastErrorUrl(errorUrl || null);
             setError(`Failed to load page: ${description}`);
           }
@@ -3224,12 +3225,12 @@ export function WebViewRunnerScreen({ navigation, route }: Props) {
 
           // Never show error UI for 403 (Cloudflare) or 4xx - user can often proceed in WebView
           if (statusCode >= 500 || statusCode === 408 || statusCode === 429) {
-            console.error("WebView HTTP error:", statusCode);
+            logError("WebView HTTP error", statusCode);
             setLastErrorUrl(errorUrl || null);
             setError(`Server error: ${statusCode}. You can retry or open in browser.`);
           } else {
             // 403, 404, etc. - log only, no error screen
-            console.warn("WebView HTTP", statusCode, "- continuing (e.g. Cloudflare)");
+            logWarn("WebView HTTP continuing", { statusCode });
           }
           }}
         />
@@ -3298,7 +3299,7 @@ export function WebViewRunnerScreen({ navigation, route }: Props) {
           visible={showConnectGmail && !gmailConnected}
           onClose={() => setShowConnectGmail(false)}
           onSuccess={() => {
-            void refetchGmailConnection();
+            void refetchGmailConnection({ force: true });
           }}
           variant="notification"
         />
@@ -3387,32 +3388,6 @@ const styles = {
     color: colors.textMuted,
     fontSize: 14,
     fontWeight: "600" as const,
-  },
-  header: {
-    flexDirection: "row" as const,
-    alignItems: "center" as const,
-    justifyContent: "space-between" as const,
-    paddingHorizontal: 18,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-    backgroundColor: colors.bg,
-  },
-  headerButton: {
-    paddingVertical: 8,
-  },
-  headerButtonText: {
-    fontSize: 16,
-    fontWeight: "700" as const,
-    color: colors.primary,
-  },
-  headerTitle: {
-    flex: 1,
-    fontSize: 16,
-    fontWeight: "800" as const,
-    color: colors.primary,
-    textAlign: "center" as const,
-    marginHorizontal: 12,
   },
   webview: {
     flex: 1,

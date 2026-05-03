@@ -2,11 +2,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { NavigationContainer, createNavigationContainerRef } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { StatusBar } from "expo-status-bar";
-import * as WebBrowser from "expo-web-browser";
-import { View, Text } from "react-native";
+import { ActivityIndicator, View, Text } from "react-native";
 import { enableScreens } from "react-native-screens";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AuthProvider, useAuth } from "./src/contexts/AuthContext";
+import * as WebBrowser from "./src/lib/browserSession";
 import type { RootStackParamList } from "./src/navigation/types";
 import { ClaimDetailsScreen } from "./src/screens/ClaimDetailsScreen";
 import { ClaimsScreen } from "./src/screens/ClaimsScreen";
@@ -18,19 +18,49 @@ import { FeedbackScreen } from "./src/screens/FeedbackScreen";
 import { WebViewRunnerScreen } from "./src/screens/WebViewRunnerScreen";
 import { ClaimPdfViewerScreen } from "./src/screens/ClaimPdfViewerScreen";
 import { OnboardingFlow } from "./src/screens/OnboardingFlow";
+import { DataBreachCheckScreen } from "./src/screens/DataBreachCheckScreen";
+import { prewarmGmailConnectionState } from "./src/storage/gmailConnection";
 import { hasCompletedOnboarding } from "./src/storage/onboarding";
+import { prewarmQueueState } from "./src/storage/queue";
 import { subscribeOnboardingReset } from "./src/lib/onboardingResetSignal";
 import { colors } from "./src/theme";
-import { QueueProvider } from "./src/state/QueueContext";
+import { QueueProvider, useQueue } from "./src/state/QueueContext";
 import { maybeStartImmediatePlayUpdate } from "./src/lib/playInAppUpdates";
 import { promptAndroidNotificationPermissionAfterOnboarding } from "./src/lib/newSettlementNotifications";
+import { prewarmBrowseScreenData } from "./src/lib/browseScreenData";
+import { prewarmClaimsScreenData } from "./src/lib/claimsScreenData";
+import { restoreClaimCatalogFromStorage, syncClaimCatalogFromRemote } from "./src/lib/claimCatalog";
+import { refreshLocalClaimsStore, restoreLocalClaimsStore } from "./src/lib/localClaimsStore";
 import { useAndroidNotificationSignals } from "./src/hooks/useAndroidNotificationSignals";
 import { useGmailExtractedSecrets } from "./src/hooks/useGmailExtractedSecrets";
 import { useHibpRateLimitRecovery } from "./src/hooks/useHibpRateLimitRecovery";
 import { useNewSettlementNotificationSetup } from "./src/hooks/useNewSettlementNotificationSetup";
 import { emitAppEvent } from "./src/lib/appEvents";
+import { logWarn } from "./src/lib/runtimeLogger";
+import { restoreLocalMyClaimsSnapshot } from "./src/lib/localMyClaimsSnapshot";
+import { restoreLocalClaimsSnapshot } from "./src/lib/localClaimsSnapshot";
 
 enableScreens();
+
+const BOOTSTRAP_TIMEOUT_MS = 12000;
+
+function LoadingShell({ label = "Loading..." }: { label?: string }) {
+  return (
+    <View
+      style={{
+        flex: 1,
+        backgroundColor: colors.bg,
+        justifyContent: "center",
+        alignItems: "center",
+        gap: 16,
+      }}
+      accessibilityLabel={label}
+    >
+      <ActivityIndicator size="large" color={colors.primary} />
+      <Text style={{ color: colors.textMuted }}>{label}</Text>
+    </View>
+  );
+}
 
 // Required so OAuth redirect (claimly://auth/callback) completes the auth session and promptAsync receives the code.
 WebBrowser.maybeCompleteAuthSession();
@@ -53,13 +83,14 @@ function MainStack({ initialRouteName }: { initialRouteName: keyof RootStackPara
       initialRouteName={initialRouteName}
       screenOptions={{
         headerShown: false,
-        contentStyle: { backgroundColor: "#F5F0E8" },
+        contentStyle: { backgroundColor: colors.bg },
         animation: "none",
         gestureEnabled: false,
       }}
     >
       <Stack.Screen name="Claims" component={ClaimsScreen} />
       <Stack.Screen name="BrowseClaims" component={BrowseClaimsScreen} />
+        <Stack.Screen name="DataBreachCheck" component={DataBreachCheckScreen} />
       <Stack.Screen name="WatchedClaims" component={WatchedClaimsScreen} />
       <Stack.Screen name="ClaimDetails" component={ClaimDetailsScreen} options={{ presentation: "modal" }} />
       <Stack.Screen name="MyClaims" component={MyClaimsScreen} />
@@ -71,10 +102,26 @@ function MainStack({ initialRouteName }: { initialRouteName: keyof RootStackPara
   );
 }
 
+function LocalClaimsStoreBridge() {
+  const queue = useQueue();
+  const queueSignature = JSON.stringify({
+    ids: queue.ids,
+    statusById: queue.statusById,
+  });
+
+  useEffect(() => {
+    if (!queue.ready) return;
+    void refreshLocalClaimsStore({ queueIds: queue.ids, force: true });
+  }, [queue.ready, queue.ids, queueSignature]);
+
+  return null;
+}
+
 function AppGate() {
   const { session, isLoading: authLoading } = useAuth();
   const [onboardingChecked, setOnboardingChecked] = useState(false);
   const [showMain, setShowMain] = useState(false);
+  const [preparingMain, setPreparingMain] = useState(false);
   const [initialRouteName, setInitialRouteName] = useState<keyof RootStackParamList>("Claims");
   const pendingNotificationClaimRef = useRef<string | null>(null);
   const hasTrackedAppOpenRef = useRef(false);
@@ -110,18 +157,70 @@ function AppGate() {
     onOpenClaimId: handleNewSettlementNotificationOpen,
   });
 
+  const prepareMainApp = useCallback(async () => {
+    setPreparingMain(true);
+    try {
+      await Promise.allSettled([
+        restoreLocalMyClaimsSnapshot(),
+        restoreLocalClaimsSnapshot(),
+        restoreLocalClaimsStore(),
+        restoreClaimCatalogFromStorage(),
+        prewarmQueueState(),
+        prewarmGmailConnectionState(),
+      ]);
+      await Promise.allSettled([prewarmClaimsScreenData(), prewarmBrowseScreenData()]);
+    } finally {
+      setPreparingMain(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!showMain) return;
+    void syncClaimCatalogFromRemote({ applyLive: true }).then(() => refreshLocalClaimsStore({ force: true }));
+  }, [showMain]);
+
   useEffect(() => {
     let cancelled = false;
-    hasCompletedOnboarding().then((completed) => {
-      if (!cancelled) {
+    let timedOut = false;
+    const timeoutId = setTimeout(() => {
+      if (cancelled) return;
+      timedOut = true;
+      logWarn("App bootstrap timed out; showing onboarding so the UI is usable");
+      setPreparingMain(false);
+      setOnboardingChecked(true);
+      setShowMain(false);
+    }, BOOTSTRAP_TIMEOUT_MS);
+
+    void (async () => {
+      try {
+        const completed = await hasCompletedOnboarding();
+        if (cancelled || timedOut) return;
+        if (!completed) {
+          clearTimeout(timeoutId);
+          setOnboardingChecked(true);
+          setShowMain(false);
+          return;
+        }
+        await prepareMainApp();
+        if (cancelled || timedOut) return;
+        clearTimeout(timeoutId);
         setOnboardingChecked(true);
-        setShowMain(completed);
+        setShowMain(true);
+      } catch (e) {
+        clearTimeout(timeoutId);
+        if (cancelled || timedOut) return;
+        logWarn("App bootstrap failed", e);
+        setPreparingMain(false);
+        setOnboardingChecked(true);
+        setShowMain(false);
       }
-    });
+    })();
+
     return () => {
       cancelled = true;
+      clearTimeout(timeoutId);
     };
-  }, [session]);
+  }, [prepareMainApp]);
 
   useEffect(() => {
     return subscribeOnboardingReset(() => {
@@ -156,28 +255,23 @@ function AppGate() {
   }, [onboardingChecked, session?.user?.id, showMain]);
 
   const handleOnboardingComplete = useCallback(() => {
-    void emitAppEvent("onboarding_completed");
-    setInitialRouteName("Claims");
-    setShowMain(true);
-    requestAnimationFrame(() => {
-      void promptAndroidNotificationPermissionAfterOnboarding();
-    });
-  }, []);
+    void (async () => {
+      void emitAppEvent("onboarding_completed");
+      setInitialRouteName("Claims");
+      await prepareMainApp();
+      setShowMain(true);
+      requestAnimationFrame(() => {
+        void promptAndroidNotificationPermissionAfterOnboarding();
+      });
+    })();
+  }, [prepareMainApp]);
 
   if (authLoading && !SKIP_AUTH) {
-    return (
-      <View style={{ flex: 1, backgroundColor: colors.bg, justifyContent: "center", alignItems: "center" }}>
-        <Text style={{ color: colors.textMuted }}>Loading...</Text>
-      </View>
-    );
+    return <LoadingShell />;
   }
 
-  if (!onboardingChecked) {
-    return (
-      <View style={{ flex: 1, backgroundColor: colors.bg, justifyContent: "center", alignItems: "center" }}>
-        <Text style={{ color: colors.textMuted }}>Loading...</Text>
-      </View>
-    );
+  if (!onboardingChecked || preparingMain) {
+    return <LoadingShell label={preparingMain ? "Preparing app..." : "Loading..."} />;
   }
 
   if (!showMain) {
@@ -191,6 +285,7 @@ function AppGate() {
 
   return (
     <QueueProvider>
+      <LocalClaimsStoreBridge />
       <NavigationContainer
         ref={navigationRef}
         onReady={() => {

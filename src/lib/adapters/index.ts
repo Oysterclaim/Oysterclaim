@@ -1,5 +1,6 @@
 import type { Adapter } from "./types";
 import { resolveCanonicalClaimId } from "../claimIdAliases";
+import { logError } from "../runtimeLogger";
 import { validateAdapter, AdapterValidationError } from "./validators";
 
 // Load all adapter JSON files using require (React Native compatible)
@@ -60,9 +61,9 @@ function registerAdapter(data: unknown, name: string): void {
     ADAPTER_REGISTRY.push(data as Adapter);
   } catch (err) {
     if (err instanceof AdapterValidationError) {
-      console.error(`Failed to load adapter ${name}:`, err.message);
+      logError(`Failed to load adapter ${name}`, err.message);
     } else {
-      console.error(`Unexpected error loading adapter ${name}:`, err);
+      logError(`Unexpected error loading adapter ${name}`, err);
     }
   }
 }
@@ -158,6 +159,3 @@ export function hasAdapter(claimId: string): boolean {
 export function getAdapterCount(): number {
   return ADAPTER_REGISTRY.length;
 }
-
-// Log registration status on module load
-console.log(`[Adapters] Loaded ${ADAPTER_REGISTRY.length} adapters`);

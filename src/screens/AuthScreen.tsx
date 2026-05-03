@@ -1,4 +1,3 @@
-import * as WebBrowser from "expo-web-browser";
 import Constants from "expo-constants";
 import {
   useCallback,
@@ -18,6 +17,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuth } from "../contexts/AuthContext";
 import { getAuthErrorMessage } from "../lib/authErrors";
+import * as WebBrowser from "../lib/browserSession";
 import { beginLocalOAuthFlow, endLocalOAuthFlow } from "../lib/oauthFlow";
 import { completeSecureSupabaseOAuthFromUrl, prepareSecureOAuthRedirect } from "../lib/secureOAuth";
 import { isSupabaseConfigured, isSupabaseReachable, supabase } from "../lib/supabase";
@@ -331,4 +331,3 @@ const styles = {
   switchMode: { marginTop: 24, alignItems: "center" as const },
   switchModeText: { fontSize: 14, color: colors.secondary },
 };
-

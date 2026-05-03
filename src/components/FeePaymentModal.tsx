@@ -22,7 +22,7 @@ export function FeePaymentModal({ visible, claimId, amountCents, onCancel }: Pro
           <Text style={styles.body}>
             {isDonationEnabled()
               ? "Opening the secure donation page failed. Try again from the heart button."
-              : "Add EXPO_PUBLIC_OYSTER_DONATION_URL to enable one-tap donations without adding card collection to the app."}
+              : "Donation link is not configured yet."}
           </Text>
           <Pressable
             onPress={() => {

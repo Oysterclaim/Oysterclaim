@@ -72,6 +72,7 @@ type ClaimEntityClaimLinkRow = {
 
 type HIBPBreach = {
   Name?: string;
+  Title?: string;
   Domain?: string;
   PwnCount?: number;
   BreachDate?: string;
@@ -1010,7 +1011,8 @@ Deno.serve(async (req) => {
       };
     });
 
-    const transientMappedCandidates = buildTransientMappedCandidates(activeRows, nowIso);
+    // Include matches tied to closed catalog rows so /check-style UIs match oysterclaim.com (persistence still uses activeRows only).
+    const transientMappedCandidates = buildTransientMappedCandidates(rows, nowIso);
     const transientWatchItems = buildTransientWatchItems({
       debugRows: debugRowsWithFilters,
       email,
@@ -1048,6 +1050,21 @@ Deno.serve(async (req) => {
       });
     }
 
+    // Raw HIBP list for client display (same spirit as website /check); `breaches` may drop junk stealer dumps used only for matching.
+    const previewBreaches = (rawBreaches || [])
+      .map((b) => {
+        const name = String(b.Name ?? "").trim();
+        if (!name) return null;
+        const title = String(b.Title ?? b.Name ?? "").trim() || name;
+        return {
+          name,
+          title,
+          domain: normalizeDomain(b.Domain ?? null),
+          breachDate: b.BreachDate ?? null,
+        };
+      })
+      .filter((row): row is { name: string; title: string; domain: string | null; breachDate: string | null } => Boolean(row));
+
     const responsePayload: Record<string, unknown> = {
       ok: true,
       userId: userId || null,
@@ -1064,6 +1081,7 @@ Deno.serve(async (req) => {
       unmappedQueueSeeded,
       transientMappedCandidates,
       transientWatchItems,
+      previewBreaches,
       previewOnly: allowUnauthedPreview || allowServiceDebugPreview,
     };
 

@@ -1,4 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
 import {
   formatPostalForCountry,
@@ -7,7 +8,7 @@ import {
   resolveCountryCode,
   resolveRegionCode,
 } from "../lib/geo";
-import { supabase } from "../lib/supabase";
+import { SECURE_STORE_OPTIONS } from "./secureStoreOptions";
 
 export type ProfileData = {
   firstName: string;
@@ -33,6 +34,7 @@ export type ProfileFieldKey =
   | "address.country";
 
 const STORAGE_KEY = "claimly_profile_v1";
+const SECURE_PROFILE_KEY = "claimly_secure_profile_v1";
 const LEARNED_NOTICE_KEY = "claimly_profile_learned_notice_v1";
 export const DEFAULT_REQUIRED_PROFILE_FIELDS: readonly ProfileFieldKey[] = [
   "identity.first_name",
@@ -72,6 +74,9 @@ const DEFAULT_PROFILE: ProfileData = {
   country: "US",
 };
 
+let cachedProfile: ProfileData = DEFAULT_PROFILE;
+let cachedProfileLoaded = false;
+
 function canUseBrowserStorage(): boolean {
   return Platform.OS === "web" && typeof window !== "undefined" && !!window.localStorage;
 }
@@ -103,51 +108,36 @@ function removeBrowserStorage(key: string): void {
   }
 }
 
-function hasMeaningfulProfileData(profile: ProfileData): boolean {
-  return Boolean(
-    String(profile.firstName || "").trim() ||
-      String(profile.lastName || "").trim() ||
-      String(profile.email || "").trim() ||
-      String(profile.phone || "").trim() ||
-      String(profile.street || "").trim() ||
-      String(profile.city || "").trim() ||
-      String(profile.region || "").trim() ||
-      String(profile.postalCode || "").trim(),
-  );
+async function readSecureProfileStorage(): Promise<string | null> {
+  if (Platform.OS === "web") return readBrowserStorage(STORAGE_KEY);
+
+  try {
+    const secureRaw = await SecureStore.getItemAsync(SECURE_PROFILE_KEY);
+    if (secureRaw) return secureRaw;
+  } catch {
+    // Fall through to one-time legacy migration.
+  }
+
+  const legacyRaw = await AsyncStorage.getItem(STORAGE_KEY);
+  if (!legacyRaw) return null;
+
+  try {
+    await SecureStore.setItemAsync(SECURE_PROFILE_KEY, legacyRaw, SECURE_STORE_OPTIONS);
+    await AsyncStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // If migration cannot complete, keep using the legacy local copy for this read.
+  }
+  return legacyRaw;
 }
 
-async function readRemoteProfile(): Promise<ProfileData | null> {
-  try {
-    const {
-      data: { user },
-      error,
-    } = await supabase.auth.getUser();
-    if (error || !user) return null;
-
-    const metadata = (user.user_metadata ?? {}) as Record<string, unknown>;
-    const remote = normalizeProfile(metadata.claimly_profile_v1 ?? metadata.profile ?? null);
-    return hasMeaningfulProfileData(remote) ? remote : null;
-  } catch {
-    return null;
+async function writeSecureProfileStorage(value: string): Promise<void> {
+  if (Platform.OS === "web") {
+    writeBrowserStorage(STORAGE_KEY, value);
+    return;
   }
-}
 
-async function writeRemoteProfile(profile: ProfileData): Promise<void> {
-  try {
-    const {
-      data: { user },
-      error,
-    } = await supabase.auth.getUser();
-    if (error || !user) return;
-
-    const nextMetadata = {
-      ...(user.user_metadata ?? {}),
-      claimly_profile_v1: profile,
-    };
-    await supabase.auth.updateUser({ data: nextMetadata });
-  } catch {
-    // Remote sync is best-effort only.
-  }
+  await SecureStore.setItemAsync(SECURE_PROFILE_KEY, value, SECURE_STORE_OPTIONS);
+  await AsyncStorage.removeItem(STORAGE_KEY);
 }
 
 function normalizeProfile(parsed: unknown): ProfileData {
@@ -172,18 +162,11 @@ function normalizeProfile(parsed: unknown): ProfileData {
 }
 
 export async function readProfile(): Promise<ProfileData> {
-  const raw = (await AsyncStorage.getItem(STORAGE_KEY)) ?? readBrowserStorage(STORAGE_KEY);
+  const raw = await readSecureProfileStorage();
   const parsed = safeParse(raw);
-  const local = normalizeProfile(parsed);
-  if (hasMeaningfulProfileData(local)) return local;
-
-  const remote = await readRemoteProfile();
-  if (!remote) return local;
-
-  const serialized = JSON.stringify(remote);
-  await AsyncStorage.setItem(STORAGE_KEY, serialized);
-  writeBrowserStorage(STORAGE_KEY, serialized);
-  return remote;
+  cachedProfile = normalizeProfile(parsed);
+  cachedProfileLoaded = true;
+  return cachedProfile;
 }
 
 export async function writeProfile(data: ProfileData): Promise<void> {
@@ -199,9 +182,17 @@ export async function writeProfile(data: ProfileData): Promise<void> {
   };
 
   const serialized = JSON.stringify(normalized);
-  await AsyncStorage.setItem(STORAGE_KEY, serialized);
-  writeBrowserStorage(STORAGE_KEY, serialized);
-  await writeRemoteProfile(normalized);
+  await writeSecureProfileStorage(serialized);
+  cachedProfile = normalized;
+  cachedProfileLoaded = true;
+}
+
+export function getCachedProfile(): ProfileData {
+  return cachedProfile;
+}
+
+export function hasCachedProfile(): boolean {
+  return cachedProfileLoaded;
 }
 
 function normalizeLearnedFieldKey(field: string): string {

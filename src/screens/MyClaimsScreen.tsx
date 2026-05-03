@@ -1,13 +1,13 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Alert, Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { AppIcon } from "../components/AppIcon";
 import { AppBottomNav, APP_BOTTOM_NAV_SPACE } from "../components/AppBottomNav";
+import { AppScreenHeader } from "../components/AppScreenHeader";
 import { BrandLogo } from "../components/BrandLogo";
 import { ManualPayoutAmountModal } from "../components/ManualPayoutAmountModal";
 import { OutcomeFeeModal } from "../components/OutcomeFeeModal";
-import { SupportOysterHeaderAction } from "../components/SupportOysterHeaderAction";
 import { ENABLE_STRIPE } from "../lib/featureFlags";
 import { isWithinManualPayoutPromptWindow } from "../lib/payoutPromptGate";
 import { OUTCOME_FEE_COPY } from "../lib/monetizationPolicy";
@@ -19,6 +19,7 @@ import {
   type ClaimLifecycleItem,
 } from "../hooks/useClaimLifecycle";
 import { resolveCanonicalClaimId } from "../lib/claimIdAliases";
+import { getCachedLocalMyClaimsSnapshot, updateLocalMyClaimsSnapshot } from "../lib/localMyClaimsSnapshot";
 import { dismissClaimFromMyClaims } from "../storage/myClaimsDismissed";
 import { deleteManualPayoutReport, setManualPayoutReport } from "../storage/outcomeManualPayout";
 import type { RootStackParamList } from "../navigation/types";
@@ -56,12 +57,32 @@ export function MyClaimsScreen({ navigation }: Props) {
   const roomy = width > 430;
   const horizontalPad = compact ? 14 : roomy ? 24 : 18;
   const queue = useQueue();
-  const { activeClaims, paidClaims, totalRecoveredCents, outcomeFeeSkippedIds, refreshOutcomeLocalState } =
+  const { activeClaims, paidClaims, totalRecoveredCents, outcomeFeeSkippedIds, localStateLoaded, refreshOutcomeLocalState } =
     useClaimLifecycle();
+  const cachedSnapshot = getCachedLocalMyClaimsSnapshot();
   const [payoutAmountModalItem, setPayoutAmountModalItem] = useState<ClaimLifecycleItem | null>(null);
   const [outcomeFeeModal, setOutcomeFeeModal] = useState<{ item: ClaimLifecycleItem; payoutCents: number } | null>(
     null,
   );
+
+  const displayActiveClaims = useMemo(
+    () => (localStateLoaded ? activeClaims : cachedSnapshot.activeClaims),
+    [activeClaims, cachedSnapshot.activeClaims, localStateLoaded],
+  );
+  const displayPaidClaims = useMemo(
+    () => (localStateLoaded ? paidClaims : cachedSnapshot.paidClaims),
+    [cachedSnapshot.paidClaims, localStateLoaded, paidClaims],
+  );
+  const displayRecoveredCents = localStateLoaded ? totalRecoveredCents : cachedSnapshot.totalRecoveredCents;
+
+  useEffect(() => {
+    if (!localStateLoaded) return;
+    void updateLocalMyClaimsSnapshot({
+      totalRecoveredCents,
+      activeClaims,
+      paidClaims,
+    });
+  }, [activeClaims, localStateLoaded, paidClaims, totalRecoveredCents]);
 
   const removeClaim = useCallback(
     (item: ClaimLifecycleItem) => {
@@ -198,37 +219,38 @@ export function MyClaimsScreen({ navigation }: Props) {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <View style={[styles.header, { paddingHorizontal: horizontalPad }]}>
-        <Text style={styles.logoText}>oyster</Text>
-        <SupportOysterHeaderAction />
-      </View>
+      <AppScreenHeader horizontalPad={horizontalPad} />
 
       <ScrollView contentContainerStyle={[styles.container, { paddingHorizontal: horizontalPad, paddingBottom: APP_BOTTOM_NAV_SPACE }]}>
         <View style={styles.summaryCard}>
           <Text style={styles.summaryLabel}>Recovered</Text>
-          <Text style={styles.moneyValue}>{formatDollars(totalRecoveredCents)}</Text>
+          <Text style={styles.moneyValue}>{formatDollars(displayRecoveredCents)}</Text>
         </View>
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Active</Text>
-          {activeClaims.length === 0 ? (
-            <View style={styles.emptyCard}>
-              <Text style={styles.emptyTitle}>No active claims.</Text>
-            </View>
-          ) : (
-            activeClaims.map((item) => renderActiveCard(item))
-          )}
+          <View style={styles.sectionBody}>
+            {displayActiveClaims.length === 0 ? (
+              <View style={styles.emptyCard}>
+                <Text style={styles.emptyTitle}>No active claims.</Text>
+              </View>
+            ) : (
+              displayActiveClaims.map((item) => renderActiveCard(item))
+            )}
+          </View>
         </View>
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Paid</Text>
-          {paidClaims.length === 0 ? (
-            <View style={styles.emptyCard}>
-              <Text style={styles.emptyTitle}>No paid claims.</Text>
-            </View>
-          ) : (
-            paidClaims.map((item) => renderPaidCard(item))
-          )}
+          <View style={styles.sectionBody}>
+            {displayPaidClaims.length === 0 ? (
+              <View style={styles.emptyCard}>
+                <Text style={styles.emptyTitle}>No paid claims.</Text>
+              </View>
+            ) : (
+              displayPaidClaims.map((item) => renderPaidCard(item))
+            )}
+          </View>
         </View>
 
         <Pressable
@@ -296,13 +318,6 @@ export function MyClaimsScreen({ navigation }: Props) {
 
 const styles = {
   safe: { flex: 1, backgroundColor: colors.bg },
-  header: {
-    paddingVertical: 12,
-    backgroundColor: colors.bg,
-    position: "relative" as const,
-    minHeight: 48,
-  },
-  logoText: { fontSize: 28, fontFamily: "FF Fago", color: colors.secondary, fontWeight: "900" as const },
   container: { paddingTop: 16, paddingBottom: 32 },
   summaryCard: {
     backgroundColor: "#FFFFFF",
@@ -344,6 +359,9 @@ const styles = {
     fontWeight: "900" as const,
     color: colors.primary,
     marginBottom: 10,
+  },
+  sectionBody: {
+    minHeight: 110,
   },
   claimCard: {
     backgroundColor: "#fff",
@@ -481,6 +499,17 @@ const styles = {
     borderRadius: 18,
     padding: 14,
     marginBottom: 12,
+  },
+  placeholderStack: {
+    gap: 10,
+  },
+  placeholderCard: {
+    minHeight: CLAIM_CARD_MIN_HEIGHT,
+    borderRadius: CLAIM_CARD_RADIUS,
+    backgroundColor: "#F3F5F2",
+    borderWidth: 1,
+    borderColor: "rgba(21,63,51,0.08)",
+    marginBottom: 10,
   },
   emptyTitle: {
     fontSize: 15,

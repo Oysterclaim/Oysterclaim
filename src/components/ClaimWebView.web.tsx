@@ -6,6 +6,7 @@
 import { createElement, forwardRef, useCallback, useEffect, useImperativeHandle, useRef } from "react";
 import { View, type ViewStyle } from "react-native";
 import type { WebViewProps } from "react-native-webview";
+import { logWarn } from "../lib/runtimeLogger";
 
 export type ClaimWebViewHandle = {
   injectJavaScript: (script: string) => void;
@@ -34,9 +35,7 @@ function installMessageBridge(win: Window | null | undefined): void {
     };
     target.__CLAIMLY_WEB_BRIDGE__ = true;
   } catch (e) {
-    if (__DEV__) {
-      console.warn("[ClaimWebView.web] bridge install blocked:", e);
-    }
+    logWarn("[ClaimWebView.web] bridge install blocked", e);
   }
 }
 
@@ -56,9 +55,7 @@ function injectScriptIntoFrame(win: Window | null | undefined, script: string): 
     target.removeChild(el);
     return true;
   } catch (e) {
-    if (__DEV__) {
-      console.warn("[ClaimWebView.web] script tag injection blocked:", e);
-    }
+    logWarn("[ClaimWebView.web] script tag injection blocked", e);
     return false;
   }
 }
@@ -73,9 +70,7 @@ function tryInjectInFrame(win: Window | null | undefined, script: string): void 
       w.eval(script);
     }
   } catch (e) {
-    if (__DEV__) {
-      console.warn("[ClaimWebView.web] injectJavaScript blocked (expected for cross-origin claim sites):", e);
-    }
+    logWarn("[ClaimWebView.web] injectJavaScript blocked", e);
   }
 }
 

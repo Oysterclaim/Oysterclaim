@@ -2,6 +2,7 @@ import * as SecureStore from "expo-secure-store";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Platform } from "react-native";
 import { claimIdKeyVariants, resolveCanonicalClaimId } from "../lib/claimIdAliases";
+import { SECURE_STORE_OPTIONS } from "./secureStoreOptions";
 
 export type SecretType = "claim_id" | "pin" | "account_number" | "ssn_last4" | "vin" | "vin_last7" | "other";
 
@@ -74,7 +75,7 @@ function deleteBrowserSecret(key: string): void {
 
 async function safeSecureStoreSetItem(key: string, value: string): Promise<void> {
   try {
-    await SecureStore.setItemAsync(key, value);
+    await SecureStore.setItemAsync(key, value, SECURE_STORE_OPTIONS);
   } catch {
     writeBrowserSecret(key, value);
   }

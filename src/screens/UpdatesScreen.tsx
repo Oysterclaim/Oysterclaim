@@ -9,7 +9,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect } from "@react-navigation/native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/types";
-import { readProfile } from "../storage/profile";
+import { getCachedProfile, hasCachedProfile, readProfile } from "../storage/profile";
 import { colors } from "../theme";
 import { needsProfilePrefill } from "../lib/profileReminder";
 import { ENABLE_GMAIL_OAUTH } from "../lib/featureFlags";
@@ -20,15 +20,15 @@ import { SupportOysterHeaderAction } from "../components/SupportOysterHeaderActi
 type Props = NativeStackScreenProps<RootStackParamList, "Updates">;
 
 export function UpdatesScreen({ navigation }: Props) {
-  const [profileLoading, setProfileLoading] = useState(true);
-  const [profileReminderVisible, setProfileReminderVisible] = useState(false);
+  const [profileLoading, setProfileLoading] = useState(!hasCachedProfile());
+  const [profileReminderVisible, setProfileReminderVisible] = useState(needsProfilePrefill(getCachedProfile()));
   const [connectGmailModalVisible, setConnectGmailModalVisible] = useState(false);
   const { connected: gmailConnected, loading: gmailLoading, refetch: refetchGmailConnection } = useGmailConnected();
 
   useFocusEffect(
     useCallback(() => {
       let active = true;
-      setProfileLoading(true);
+      setProfileLoading(!hasCachedProfile());
       if (ENABLE_GMAIL_OAUTH) {
         void refetchGmailConnection();
       }
@@ -54,7 +54,7 @@ export function UpdatesScreen({ navigation }: Props) {
 
   const gmailReminderVisible =
     ENABLE_GMAIL_OAUTH && !gmailLoading && !gmailConnected;
-  const loading = profileLoading || (ENABLE_GMAIL_OAUTH ? gmailLoading : false);
+  const showStatusRefreshing = profileLoading || (ENABLE_GMAIL_OAUTH && gmailLoading);
   const hasAnyReminder = profileReminderVisible || gmailReminderVisible;
 
   return (
@@ -77,11 +77,13 @@ export function UpdatesScreen({ navigation }: Props) {
           </Text>
         </View>
 
-        {loading ? (
+        {showStatusRefreshing ? (
           <View style={styles.statusCard}>
-            <Text style={styles.statusText}>Checking notifications...</Text>
+            <Text style={styles.statusText}>Refreshing reminders...</Text>
           </View>
-        ) : (
+        ) : null}
+
+        {!showStatusRefreshing ? (
           <>
             {gmailReminderVisible ? (
               <View style={styles.statusCard}>
@@ -117,7 +119,7 @@ export function UpdatesScreen({ navigation }: Props) {
               </View>
             ) : null}
           </>
-        )}
+        ) : null}
       </View>
 
       {ENABLE_GMAIL_OAUTH ? (
@@ -125,7 +127,7 @@ export function UpdatesScreen({ navigation }: Props) {
           visible={connectGmailModalVisible}
           onClose={() => setConnectGmailModalVisible(false)}
           onSuccess={() => {
-            void refetchGmailConnection();
+            void refetchGmailConnection({ force: true });
           }}
           variant="notification"
         />

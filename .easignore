@@ -1,0 +1,15 @@
+.gradle-user-home-aab-signed
+.gradle-user-home*/
+.gradle-user-home*
+.build-user-home*/
+.build-user-home*
+.gradle
+android/.gradle
+android/build
+android/app/build
+android/app/.cxx
+tmp/
+temp/
+g/
+t/
+**/.DS_Store

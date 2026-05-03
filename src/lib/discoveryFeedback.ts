@@ -1,4 +1,5 @@
 import { supabase } from "./supabase";
+import { logWarn } from "./runtimeLogger";
 
 type DiscoveryFeedbackAction =
   | "removed_from_your_claims"
@@ -34,6 +35,6 @@ export async function recordDiscoveryFeedback(args: {
   });
 
   if (error) {
-    console.warn("[discoveryFeedback] failed to persist feedback:", error.message);
+    logWarn("[discoveryFeedback] failed to persist feedback", error.message);
   }
 }

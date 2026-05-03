@@ -5,27 +5,20 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { AppIcon } from "../components/AppIcon";
 import { AppBottomNav, APP_BOTTOM_NAV_SPACE } from "../components/AppBottomNav";
+import { AppScreenHeader } from "../components/AppScreenHeader";
 import { BrandLogo } from "../components/BrandLogo";
 import { ConnectGmailModal } from "../components/ConnectGmailModal";
 import { useGmailConnected } from "../hooks/useGmailConnected";
-import { useClaimCatalog } from "../lib/claimCatalog";
-import { hydrateDiscoveryClaimsByIds } from "../lib/discoveryClaims";
 import { emitAppEvent } from "../lib/appEvents";
+import { useLocalClaimsStore } from "../lib/localClaimsStore";
 import {
   claimMatchesSearchQuery,
   dedupeClaimsById,
-  filterClaimsForDiscoveryCatalog,
   formatClaimTitleForDisplay,
   formatClaimUpTo,
-  hasRunnableClaimForm,
-  matchesClaimCountry,
-  shouldShowClaimForProfileLocation,
-  sortClaimsByBrandPriority,
 } from "../lib/claims";
-import { filterClaimsForInlineWebFiling } from "../lib/webClaimFilingSupport";
 import type { RootStackParamList } from "../navigation/types";
 import { useQueue } from "../state/QueueContext";
-import { readProfile } from "../storage/profile";
 import { colors } from "../theme";
 import type { ClaimCard } from "../types";
 
@@ -38,233 +31,8 @@ type BrowseSection = {
   trackOnly?: boolean;
 };
 
-const browseClaimsScreenCache: {
-  loaded: boolean;
-  profileCountry: string;
-  profileRegion: string;
-  profileCity: string;
-} = {
-  loaded: false,
-  profileCountry: "US",
-  profileRegion: "",
-  profileCity: "",
-};
-
-function getBrowseCategory(claim: ClaimCard): string {
-  const brand = claim.brand.toLowerCase();
-  const title = claim.title.toLowerCase();
-
-  if (
-    brand.includes("canadian armed forces") ||
-    title.includes("federal indian hospitals") ||
-    title.includes("deaf schools") ||
-    title.includes("nadon")
-  ) {
-    return "institutions";
-  }
-
-  if (
-    brand.includes("amazon") ||
-    brand.includes("apple") ||
-    brand.includes("google") ||
-    brand.includes("facebook") ||
-    brand.includes("robinhood") ||
-    brand.includes("new york times") ||
-    brand.includes("doordash") ||
-    brand.includes("siriusxm") ||
-    brand.includes("tinder") ||
-    brand.includes("los angeles times") ||
-    brand.includes("target") ||
-    brand.includes("grubhub")
-  ) {
-    return "big-brands";
-  }
-
-  if (
-    brand.includes("toyota") ||
-    brand.includes("ford") ||
-    brand.includes("hyundai") ||
-    brand.includes("kia") ||
-    title.includes("vehicle") ||
-    title.includes("transmission") ||
-    title.includes("airbag")
-  ) {
-    return "auto";
-  }
-
-  if (
-    brand.includes("wells fargo") ||
-    brand.includes("capital one") ||
-    brand.includes("westlake") ||
-    brand.includes("pacific life") ||
-    brand.includes("visa") ||
-    brand.includes("mastercard") ||
-    title.includes("securities") ||
-    title.includes("billing") ||
-    title.includes("credit") ||
-    title.includes("insurance") ||
-    title.includes("fees")
-  ) {
-    return "money";
-  }
-
-  if (
-    brand.includes("kaiser") ||
-    brand.includes("aetna") ||
-    brand.includes("gryphon healthcare") ||
-    brand.includes("pharmerica") ||
-    brand.includes("mclaren health care") ||
-    brand.includes("legacy health") ||
-    brand.includes("northwell health") ||
-    title.includes("health") ||
-    title.includes("medical") ||
-    title.includes("coverage") ||
-    title.includes("infertility")
-  ) {
-    return "health";
-  }
-
-  if (
-    brand.includes("23andme") ||
-    brand.includes("justplay") ||
-    brand.includes("ideal image") ||
-    title.includes("privacy") ||
-    title.includes("tracking") ||
-    title.includes("pixel") ||
-    title.includes("biometric")
-  ) {
-    return "privacy";
-  }
-
-  if (
-    brand.includes("granite") ||
-    brand.includes("panda express") ||
-    brand.includes("norton") ||
-    brand.includes("hopskipdrive") ||
-    brand.includes("lockton") ||
-    brand.includes("lee enterprises") ||
-    brand.includes("capital health") ||
-    brand.includes("geisinger") ||
-    brand.includes("hackerone") ||
-    brand.includes("everest") ||
-    brand.includes("cathay bank") ||
-    brand.includes("uprise") ||
-    title.includes("data breach") ||
-    title.includes("data incident")
-  ) {
-    return "breaches";
-  }
-
-  if (
-    brand.includes("keurig") ||
-    brand.includes("black diamond") ||
-    brand.includes("pieps") ||
-    brand.includes("balance of nature") ||
-    brand.includes("joint juice") ||
-    brand.includes("revitalash") ||
-    brand.includes("belkin") ||
-    brand.includes("michael kors") ||
-    brand.includes("dollar general") ||
-    brand.includes("hefty") ||
-    brand.includes("kittles") ||
-    brand.includes("g.skill") ||
-    title.includes("supplement") ||
-    title.includes("pricing") ||
-    title.includes("false advertising") ||
-    title.includes("furnishings")
-  ) {
-    return "shopping";
-  }
-
-  if (
-    title.includes("wage") ||
-    title.includes("worker") ||
-    title.includes("driver") ||
-    title.includes("restaurant") ||
-    title.includes("consumer") ||
-    title.includes("title insurance") ||
-    title.includes("casino") ||
-    title.includes("match access")
-  ) {
-    return "services";
-  }
-
-  return "more";
-}
-
-function buildBrowseSections(browseClaims: ClaimCard[], trackedSectionClaims: ClaimCard[]): BrowseSection[] {
-  const grouped = new Map<string, ClaimCard[]>();
-  for (const claim of browseClaims) {
-    const key = getBrowseCategory(claim);
-    const existing = grouped.get(key) ?? [];
-    existing.push(claim);
-    grouped.set(key, existing);
-  }
-
-  const sections: BrowseSection[] = [];
-  const orderedDefinitions: Array<Pick<BrowseSection, "key" | "title">> = [
-    {
-      key: "big-brands",
-      title: "Big brands",
-    },
-    {
-      key: "money",
-      title: "Money & subscriptions",
-    },
-    {
-      key: "auto",
-      title: "Auto & travel",
-    },
-    {
-      key: "health",
-      title: "Health & insurance",
-    },
-    {
-      key: "privacy",
-      title: "Privacy & tracking",
-    },
-    {
-      key: "breaches",
-      title: "Data breaches",
-    },
-    {
-      key: "shopping",
-      title: "Shopping & products",
-    },
-    {
-      key: "services",
-      title: "Services & fees",
-    },
-    {
-      key: "institutions",
-      title: "Institutions & redress",
-    },
-    {
-      key: "more",
-      title: "More claims",
-    },
-  ];
-
-  for (const definition of orderedDefinitions) {
-    const claims = grouped.get(definition.key) ?? [];
-    if (claims.length === 0) continue;
-    sections.push({ ...definition, claims });
-  }
-
-  if (trackedSectionClaims.length > 0) {
-    sections.push({
-      key: "tracked",
-      title: "Track only",
-      claims: trackedSectionClaims,
-      trackOnly: true,
-    });
-  }
-
-  return sections;
-}
-
 export function BrowseClaimsScreen({ navigation }: Props) {
-  const { claims: claimCatalog } = useClaimCatalog();
+  const claimsStore = useLocalClaimsStore();
   const { width } = useWindowDimensions();
   const compact = width < 360;
   const roomy = width > 430;
@@ -272,141 +40,22 @@ export function BrowseClaimsScreen({ navigation }: Props) {
   const railCardWidth = compact ? 250 : roomy ? 312 : 278;
   const queue = useQueue();
   const { connected: gmailConnected, loading: gmailLoading } = useGmailConnected();
-  const [profileCountry, setProfileCountry] = useState(browseClaimsScreenCache.profileCountry);
-  const [profileRegion, setProfileRegion] = useState(browseClaimsScreenCache.profileRegion);
-  const [profileCity, setProfileCity] = useState(browseClaimsScreenCache.profileCity);
   const [showConnectGmailModal, setShowConnectGmailModal] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [hasLoadedProfile, setHasLoadedProfile] = useState(browseClaimsScreenCache.loaded);
-  const [hydratedQueueClaims, setHydratedQueueClaims] = useState<ClaimCard[]>([]);
-
-  useFocusEffect(
-    useCallback(() => {
-      let active = true;
-      void Promise.all([readProfile(), hydrateDiscoveryClaimsByIds(queue.ids)])
-        .then(([profile, hydratedQueuedClaims]) => {
-          if (!active) return;
-          const nextProfileRegion = String(profile.region || "").trim();
-          const nextProfileCountry = String(profile.country || "US").trim().toUpperCase() === "CA" ? "CA" : "US";
-          const nextProfileCity = String(profile.city || "").trim();
-          setProfileCountry(nextProfileCountry);
-          setProfileRegion(nextProfileRegion);
-          setProfileCity(nextProfileCity);
-          setHydratedQueueClaims(hydratedQueuedClaims);
-          browseClaimsScreenCache.loaded = true;
-          browseClaimsScreenCache.profileCountry = nextProfileCountry;
-          browseClaimsScreenCache.profileRegion = nextProfileRegion;
-          browseClaimsScreenCache.profileCity = nextProfileCity;
-          setHasLoadedProfile(true);
-        })
-        .catch(() => {
-          if (!active) return;
-          setProfileCountry("US");
-          setProfileRegion("");
-          setProfileCity("");
-          setHydratedQueueClaims([]);
-          browseClaimsScreenCache.loaded = true;
-          browseClaimsScreenCache.profileCountry = "US";
-          browseClaimsScreenCache.profileRegion = "";
-          browseClaimsScreenCache.profileCity = "";
-          setHasLoadedProfile(true);
-        });
-      return () => {
-        active = false;
-      };
-    }, [queue.ids]),
-  );
-
-  const openClaims = useMemo(() => {
-    const claims = filterClaimsForDiscoveryCatalog(claimCatalog).filter((claim) =>
-      matchesClaimCountry(claim, profileCountry) &&
-      shouldShowClaimForProfileLocation(claim, profileRegion, profileCity),
-    );
-    return filterClaimsForInlineWebFiling(sortClaimsByBrandPriority(claims));
-  }, [claimCatalog, profileCity, profileCountry, profileRegion]);
-
-  const allSearchableOpenClaims = useMemo(() => {
-    return filterClaimsForInlineWebFiling(
-      sortClaimsByBrandPriority(filterClaimsForDiscoveryCatalog(claimCatalog).filter((claim) => matchesClaimCountry(claim, profileCountry))),
-    );
-  }, [claimCatalog, profileCountry]);
-
-  const claimById = useMemo(() => {
-    const out = new Map<string, ClaimCard>();
-    for (const claim of openClaims) out.set(claim.claim_id, claim);
-    for (const claim of hydratedQueueClaims) out.set(claim.claim_id, claim);
-    return out;
-  }, [hydratedQueueClaims, openClaims]);
-
-  const queueClaims = useMemo(() => {
-    const out: ClaimCard[] = [];
-    for (const id of queue.ids) {
-      const claim = claimById.get(id);
-      if (claim) out.push(claim);
-    }
-    return sortClaimsByBrandPriority(out);
-  }, [claimById, queue.ids]);
-
-  const trackedClaimIds = useMemo(() => {
-    const out = new Set<string>();
-    for (const claim of queueClaims) out.add(claim.claim_id);
-    return out;
-  }, [queueClaims]);
-
-  const formReadyClaims = useMemo(
-    () => dedupeClaimsById(sortClaimsByBrandPriority(openClaims.filter((claim) => hasRunnableClaimForm(claim)))),
-    [openClaims],
-  );
-
-  const trackedOnlyClaims = useMemo(
-    () => dedupeClaimsById(sortClaimsByBrandPriority(openClaims.filter((claim) => !hasRunnableClaimForm(claim)))),
-    [openClaims],
-  );
-
-  const searchScopedFormReadyClaims = useMemo(
-    () => sortClaimsByBrandPriority(allSearchableOpenClaims.filter((claim) => hasRunnableClaimForm(claim))),
-    [allSearchableOpenClaims],
-  );
-
-  const searchScopedTrackedOnlyClaims = useMemo(
-    () => sortClaimsByBrandPriority(allSearchableOpenClaims.filter((claim) => !hasRunnableClaimForm(claim))),
-    [allSearchableOpenClaims],
-  );
-
-  const browseClaims = useMemo(
-    () => dedupeClaimsById(formReadyClaims.filter((claim) => !trackedClaimIds.has(claim.claim_id))),
-    [formReadyClaims, trackedClaimIds],
-  );
+  const profileCountry = claimsStore.profileCountry;
+  const trackedClaimIds = useMemo(() => new Set(queue.ids), [queue.ids]);
 
   const normalizedSearchQuery = useMemo(() => searchQuery.trim().toLowerCase(), [searchQuery]);
-
-  const filteredBrowseClaims = useMemo(() => {
-    const sourceClaims = normalizedSearchQuery
-      ? searchScopedFormReadyClaims.filter((claim) => !trackedClaimIds.has(claim.claim_id))
-      : browseClaims;
-    return dedupeClaimsById(sourceClaims.filter((claim) => claimMatchesSearchQuery(claim, normalizedSearchQuery)));
-  }, [browseClaims, normalizedSearchQuery, searchScopedFormReadyClaims, trackedClaimIds]);
-
-  const trackedSectionClaims = useMemo(() => {
-    const queuedTracked = trackedOnlyClaims.filter((claim) => trackedClaimIds.has(claim.claim_id));
-    const availableTracked = trackedOnlyClaims.filter((claim) => !trackedClaimIds.has(claim.claim_id));
-    return dedupeClaimsById([...queuedTracked, ...availableTracked]);
-  }, [trackedClaimIds, trackedOnlyClaims]);
-
-  const filteredTrackedSectionClaims = useMemo(() => {
-    const sourceClaims = normalizedSearchQuery
-      ? [
-          ...searchScopedTrackedOnlyClaims.filter((claim) => trackedClaimIds.has(claim.claim_id)),
-          ...searchScopedTrackedOnlyClaims.filter((claim) => !trackedClaimIds.has(claim.claim_id)),
-        ]
-      : trackedSectionClaims;
-    return dedupeClaimsById(sourceClaims.filter((claim) => claimMatchesSearchQuery(claim, normalizedSearchQuery)));
-  }, [normalizedSearchQuery, searchScopedTrackedOnlyClaims, trackedClaimIds, trackedSectionClaims]);
-
-  const sections = useMemo(() => {
-    return buildBrowseSections(dedupeClaimsById(filteredBrowseClaims), filteredTrackedSectionClaims);
-  }, [filteredBrowseClaims, filteredTrackedSectionClaims, normalizedSearchQuery]);
-  const isInitialHydrating = !queue.ready || (!hasLoadedProfile && !profileRegion && !profileCity);
+  const displaySections = useMemo(() => {
+    const sourceSections = claimsStore.browseSections;
+    if (!normalizedSearchQuery) return sourceSections;
+    return sourceSections
+      .map((section) => ({
+        ...section,
+        claims: section.claims.filter((claim) => claimMatchesSearchQuery(claim, normalizedSearchQuery)),
+      }))
+      .filter((section) => section.claims.length > 0);
+  }, [claimsStore.browseSections, normalizedSearchQuery]);
 
   useEffect(() => {
     if (!normalizedSearchQuery) return;
@@ -436,6 +85,7 @@ export function BrowseClaimsScreen({ navigation }: Props) {
     (item: ClaimCard, queued: boolean, trackOnly: boolean) => {
       return (
         <View
+          key={`browse:${trackOnly ? "track" : "form"}:${item.claim_id}`}
           style={[styles.claimCard, { width: railCardWidth }]}
         >
           <View style={styles.claimTopRow}>
@@ -467,15 +117,39 @@ export function BrowseClaimsScreen({ navigation }: Props) {
     [addToYourClaims, navigation, profileCountry, railCardWidth],
   );
 
+  const renderBreachCheckCard = useCallback(() => {
+    return (
+      <Pressable
+        key="browse:breach-check"
+        onPress={() => navigation.navigate("DataBreachCheck")}
+        style={[styles.claimCard, styles.breachCheckCard, { width: railCardWidth }]}
+      >
+        <View style={styles.claimTopRow}>
+          <View style={styles.claimLogoWrap}>
+            <View style={styles.breachCheckIcon}>
+              <AppIcon name="search" size={18} color={colors.secondary} />
+            </View>
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.claimTitle}>Check breaches</Text>
+            <Text style={styles.claimMeta}>Scan an email to surface data-breach settlements.</Text>
+          </View>
+        </View>
+        <View style={styles.actionsRow}>
+          <View style={styles.detailsButton}>
+            <Text style={styles.detailsButtonText}>Open</Text>
+          </View>
+          <View style={styles.addButton}>
+            <Text style={styles.addButtonText}>Scan</Text>
+          </View>
+        </View>
+      </Pressable>
+    );
+  }, [navigation, railCardWidth]);
+
   return (
     <SafeAreaView style={styles.safe}>
-      <View style={[styles.header, { paddingHorizontal: horizontalPad - 2 }]}>
-        <Pressable onPress={() => navigation.goBack()} style={styles.backButton}>
-          <Text style={styles.backButtonText}>{"<- Back"}</Text>
-        </Pressable>
-        <Text style={styles.logoText}>oyster</Text>
-        <View style={{ width: 64 }} />
-      </View>
+      <AppScreenHeader horizontalPad={horizontalPad} showBack onBackPress={() => navigation.goBack()} />
 
       <ScrollView contentContainerStyle={[styles.listContent, { paddingHorizontal: horizontalPad }]}>
         <View style={styles.heroHeader}>
@@ -500,46 +174,60 @@ export function BrowseClaimsScreen({ navigation }: Props) {
           </View>
         </View>
 
-        {!isInitialHydrating && !gmailLoading && !gmailConnected ? (
-          <Pressable
-            style={styles.gmailPromptCard}
-            onPress={() => {
-              void emitAppEvent("gmail_connect_prompted", {
-                properties: {
-                  source: "browse_claims",
-                },
-              });
-              setShowConnectGmailModal(true);
-            }}
-          >
-            <View style={styles.gmailPromptTextWrap}>
-              <Text style={styles.gmailPromptTitle}>Connect Gmail to find more claims</Text>
-              <Text style={styles.gmailPromptBody}>Use receipts and notices to surface stronger matches.</Text>
-            </View>
-            <View style={styles.gmailPromptButton}>
-              <Text style={styles.gmailPromptButtonText}>Connect</Text>
-            </View>
-          </Pressable>
-        ) : null}
+        <View style={styles.gmailPromptSlot}>
+          {claimsStore.loaded && !gmailLoading && !gmailConnected ? (
+            <View style={styles.gmailPromptStack}>
+              <Pressable
+                style={styles.gmailPromptCard}
+                onPress={() => {
+                  void emitAppEvent("gmail_connect_prompted", {
+                    properties: {
+                      source: "browse_claims",
+                    },
+                  });
+                  setShowConnectGmailModal(true);
+                }}
+              >
+                <View style={styles.gmailPromptTextWrap}>
+                  <Text style={styles.gmailPromptTitle}>Connect Gmail to find more claims</Text>
+                  <Text style={styles.gmailPromptBody}>Use receipts and notices to surface stronger matches.</Text>
+                </View>
+                <View style={styles.gmailPromptButton}>
+                  <Text style={styles.gmailPromptButtonText}>Connect</Text>
+                </View>
+              </Pressable>
 
-        {isInitialHydrating ? (
+              <Pressable style={styles.slimCtaCard} onPress={() => navigation.navigate("DataBreachCheck")}>
+                <View style={styles.slimCtaTextWrap}>
+                  <Text style={styles.slimCtaTitle}>Check data breaches</Text>
+                </View>
+                <View style={styles.slimCtaButton}>
+                  <Text style={styles.slimCtaButtonText}>Check</Text>
+                </View>
+              </Pressable>
+            </View>
+          ) : null}
+        </View>
+
+        {displaySections.length === 0 ? (
           <View style={styles.emptyCard}>
-            <Text style={styles.emptyTitle}>Loading claims...</Text>
-            <Text style={styles.emptyBody}>Pulling in claim availability for your profile.</Text>
-          </View>
-        ) : sections.length === 0 ? (
-          <View style={styles.emptyCard}>
-            <Text style={styles.emptyTitle}>{normalizedSearchQuery ? "No claims match that search" : "No extra claims to browse"}</Text>
+            <Text style={styles.emptyTitle}>
+              {normalizedSearchQuery
+                ? "No claims match that search"
+                : "No extra claims to browse"}
+            </Text>
             <Text style={styles.emptyBody}>
-              {normalizedSearchQuery ? "Try a different brand or claim keyword." : "You already added all current form-ready claims."}
+              {normalizedSearchQuery
+                ? "Try a different brand or claim keyword."
+                : "You already added all current form-ready claims."}
             </Text>
           </View>
         ) : (
           <View style={styles.sectionsStack}>
-            {sections.map((section) => (
+            {displaySections.map((section) => (
               <View
                 key={section.key}
-                style={[styles.sectionBlock, section.key === sections[0]?.key ? styles.firstSectionBlock : null]}
+                style={[styles.sectionBlock, section.key === displaySections[0]?.key ? styles.firstSectionBlock : null]}
               >
                 <View style={styles.sectionHeader}>
                   <Text style={styles.sectionTitle}>{section.title}</Text>
@@ -549,6 +237,7 @@ export function BrowseClaimsScreen({ navigation }: Props) {
                   showsHorizontalScrollIndicator={false}
                   contentContainerStyle={styles.railContent}
                 >
+                  {/* Keep "Check breaches" as the slim card under Gmail prompt (avoid flooding rails). */}
                   {dedupeClaimsById(section.claims).map((item) =>
                     renderClaimCard(
                       item,
@@ -571,24 +260,6 @@ export function BrowseClaimsScreen({ navigation }: Props) {
 
 const styles = {
   safe: { flex: 1, backgroundColor: colors.bg },
-  header: {
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    backgroundColor: colors.bg,
-    flexDirection: "row" as const,
-    alignItems: "center" as const,
-    justifyContent: "space-between" as const,
-  },
-  backButton: {
-    width: 64,
-    paddingVertical: 8,
-  },
-  backButtonText: {
-    fontSize: 14,
-    fontWeight: "800" as const,
-    color: colors.primary,
-  },
-  logoText: { fontSize: 28, fontFamily: "FF Fago", color: colors.secondary, fontWeight: "900" as const },
   listContent: {
     paddingTop: 16,
     paddingBottom: APP_BOTTOM_NAV_SPACE,
@@ -632,8 +303,14 @@ const styles = {
     alignItems: "center" as const,
     justifyContent: "center" as const,
   },
-  gmailPromptCard: {
+  gmailPromptSlot: {
+    minHeight: 90,
     marginBottom: 18,
+  },
+  gmailPromptStack: {
+    gap: 10,
+  },
+  gmailPromptCard: {
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
     borderColor: "rgba(21,63,51,0.14)",
@@ -670,6 +347,51 @@ const styles = {
     fontWeight: "900" as const,
     color: colors.primary,
   },
+  slimCtaCard: {
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "rgba(21,63,51,0.14)",
+    borderRadius: 20,
+    paddingHorizontal: 16,
+    paddingVertical: 11,
+    flexDirection: "row" as const,
+    alignItems: "center" as const,
+    justifyContent: "space-between" as const,
+    gap: 12,
+  },
+  slimCtaTextWrap: {
+    flex: 1,
+    minWidth: 0,
+  },
+  slimCtaTitle: {
+    fontSize: 15,
+    fontWeight: "900" as const,
+    color: colors.primary,
+  },
+  slimCtaButton: {
+    borderRadius: 999,
+    backgroundColor: "#ECF4F0",
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+  },
+  slimCtaButtonText: {
+    fontSize: 12,
+    fontWeight: "900" as const,
+    color: colors.primary,
+  },
+  browsePlaceholderStack: {
+    gap: 18,
+  },
+  browsePlaceholderSection: {
+    minHeight: 170,
+  },
+  browsePlaceholderRail: {
+    minHeight: 146,
+    borderRadius: 22,
+    backgroundColor: "#F3F5F2",
+    borderWidth: 1,
+    borderColor: "rgba(21,63,51,0.08)",
+  },
   sectionsStack: {
     gap: 16,
   },
@@ -695,6 +417,18 @@ const styles = {
     backgroundColor: "#fff",
     borderRadius: 22,
     padding: 16,
+  },
+  breachCheckCard: {
+    borderWidth: 1,
+    borderColor: "rgba(33,122,85,0.18)",
+  },
+  breachCheckIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    backgroundColor: "rgba(33,122,85,0.10)",
+    alignItems: "center" as const,
+    justifyContent: "center" as const,
   },
   claimTopRow: {
     flexDirection: "row" as const,

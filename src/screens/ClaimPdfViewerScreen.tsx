@@ -65,7 +65,7 @@ export function ClaimPdfViewerScreen({ navigation, route }: Props) {
             source={{ uri: url }}
             style={styles.webview}
             startInLoadingState
-            originWhitelist={["https://*", "http://*", "file://*"]}
+            originWhitelist={["https://*", "file://*"]}
             onLoadStart={() => {
               setLoading(true);
             }}

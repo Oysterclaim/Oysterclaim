@@ -1,4 +1,5 @@
 import type { Adapter, Step } from "../adapters/types";
+import { logWarn } from "../runtimeLogger";
 
 /**
  * Detect which step matches the current URL.
@@ -30,7 +31,7 @@ export function detectStep(url: string, adapter: Adapter): Step | null {
           specificity = Math.max(specificity, (step.match.url_regex.length || 0) + 100);
         }
       } catch (e) {
-        console.warn(`Invalid regex in step ${step.id}:`, step.match.url_regex, e);
+        logWarn(`Invalid regex in step ${step.id}`, step.match.url_regex, e);
       }
     }
 

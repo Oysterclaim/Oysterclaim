@@ -1,5 +1,4 @@
 import { useMemo, useState, useRef, useEffect } from "react";
-import { useCallback } from "react";
 import { Alert,
   FlatList,
   Pressable,
@@ -8,31 +7,25 @@ import { Alert,
   Animated,
   Dimensions,
   TouchableOpacity,
-  InteractionManager,
+  Image,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { useFocusEffect } from "@react-navigation/native";
-import { BrandLogo } from "../components/BrandLogo";
-import { SupportOysterHeaderAction } from "../components/SupportOysterHeaderAction";
+import { AppScreenHeader } from "../components/AppScreenHeader";
 import type { RootStackParamList } from "../navigation/types";
+import { TOP20_CLAIMS } from "../data/top20Claims";
+import { getClaimBrandLogo } from "../data/claimBrandLogos";
 import { colors } from "../theme";
 import { useQueue } from "../state/QueueContext";
-import { hydrateDiscoveryClaimsByIds } from "../lib/discoveryClaims";
-import type { ClaimCard } from "../types";
 import {
-  formatClaimTitleForDisplay,
   sortClaimsByBrandPriority,
   formatClaimDeadline,
   formatClaimIdRequirement,
   formatClaimProofRequirement,
   formatClaimUpTo,
   isClaimClosed,
-  matchesClaimCountry,
-  shouldShowClaimForProfileLocation,
+  isUSClaim,
 } from "../lib/claims";
-import { filterClaimsForInlineWebFiling } from "../lib/webClaimFilingSupport";
-import { readProfile } from "../storage/profile";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Queue">;
 
@@ -40,11 +33,6 @@ export function QueueScreen({ navigation }: Props) {
   const queue = useQueue();
   const [menuOpen, setMenuOpen] = useState(false);
   const [headerHeight, setHeaderHeight] = useState(0);
-  const [profileCountry, setProfileCountry] = useState("US");
-  const [profileRegion, setProfileRegion] = useState("");
-  const [profileCity, setProfileCity] = useState("");
-  const [hydratedClaimCards, setHydratedClaimCards] = useState<ClaimCard[]>([]);
-  const [removingClaimId, setRemovingClaimId] = useState<string | null>(null);
   const drawerWidth = Math.min(320, Math.round(Dimensions.get("window").width * 0.78));
   const drawerAnim = useRef(new Animated.Value(-drawerWidth)).current;
 
@@ -64,59 +52,16 @@ export function QueueScreen({ navigation }: Props) {
     setMenuOpen(false);
   }
 
-  const queuedIds = useMemo(
-    () => queue.ids.filter((id) => (queue.statusById[id] ?? "queued") === "queued"),
-    [queue.ids, queue.statusById],
-  );
-  const queuedIdsKey = useMemo(() => queuedIds.join("|"), [queuedIds]);
-
-  useFocusEffect(
-    useCallback(() => {
-      let active = true;
-      const task = InteractionManager.runAfterInteractions(() => {
-        void readProfile()
-          .then((profile) => {
-            if (!active) return;
-            setProfileCountry(String(profile.country || "US").trim().toUpperCase() === "CA" ? "CA" : "US");
-            setProfileRegion(String(profile.region || "").trim());
-            setProfileCity(String(profile.city || "").trim());
-          })
-          .catch(() => {
-            if (!active) return;
-            setProfileCountry("US");
-            setProfileRegion("");
-            setProfileCity("");
-          });
-
-        void (async () => {
-          try {
-            const cards = await hydrateDiscoveryClaimsByIds(queuedIds);
-            if (!active) return;
-            setHydratedClaimCards(cards);
-          } catch {
-            if (!active) return;
-            setHydratedClaimCards([]);
-          }
-        })();
-      });
-      return () => {
-        active = false;
-        task.cancel();
-      };
-    }, [queuedIds, queuedIdsKey]),
-  );
-
   const claims = useMemo(() => {
-    const byId = new Map(hydratedClaimCards.map((c) => [c.claim_id, c]));
+    const byId = new Map(TOP20_CLAIMS.map((c) => [c.claim_id, c]));
     const filtered = queue.ids
       .filter((id) => (queue.statusById[id] ?? "queued") === "queued")
       .map((id) => byId.get(id))
       .filter((claim): claim is NonNullable<typeof claim> => Boolean(claim))
-      .filter((claim) => matchesClaimCountry(claim, profileCountry))
-      .filter((claim) => !isClaimClosed(claim))
-      .filter((claim) => shouldShowClaimForProfileLocation(claim, profileRegion, profileCity));
-    return filterClaimsForInlineWebFiling(sortClaimsByBrandPriority(filtered));
-  }, [hydratedClaimCards, profileCity, profileCountry, profileRegion, queue.ids, queue.statusById]);
+      .filter((claim) => isUSClaim(claim))
+      .filter((claim) => !isClaimClosed(claim));
+    return sortClaimsByBrandPriority(filtered);
+  }, [queue.ids, queue.statusById]);
 
   const counts = useMemo(() => {
     let guided = 0;
@@ -132,32 +77,30 @@ export function QueueScreen({ navigation }: Props) {
   }, [claims]);
 
   const remove = async (claimId: string) => {
-    const id = String(claimId || "").trim();
-    if (!id || removingClaimId) return;
-    setRemovingClaimId(id);
     try {
-      await queue.remove(id);
+      await queue.remove(claimId);
     } catch (err) {
       Alert.alert("Couldn't remove", err instanceof Error ? err.message : String(err));
-    } finally {
-      setRemovingClaimId((current) => (current === id ? null : current));
     }
   };
 
   return (
     <SafeAreaView style={styles.safe}>
-      <View style={styles.header} onLayout={(e) => setHeaderHeight(e.nativeEvent.layout.height)}>
-        <View style={styles.headerLeftRow}>
+      <AppScreenHeader
+        title="Queue"
+        horizontalPad={18}
+        onLayout={(e) => setHeaderHeight(e.nativeEvent.layout.height)}
+        leftSlot={
           <Pressable onPress={toggleMenu} style={styles.menuButton} accessibilityLabel="Open menu">
             <Text style={styles.menuIcon}>{"\u2630"}</Text>
           </Pressable>
-          <View style={styles.brandContainer}>
-            <Text style={styles.logoText}>oyster</Text>
-          </View>
-        </View>
-        <View style={styles.headerRight} />
-        <SupportOysterHeaderAction />
-      </View>
+        }
+        rightSlot={
+          <Pressable onPress={() => navigation.navigate("BrowseClaims")} style={styles.headerButton}>
+            <Text style={styles.headerButtonText}>Discover</Text>
+          </Pressable>
+        }
+      />
 
       {menuOpen ? (
         <TouchableOpacity activeOpacity={1} onPress={closeMenu} style={[styles.drawerOverlay, { top: headerHeight }]} />
@@ -189,7 +132,7 @@ export function QueueScreen({ navigation }: Props) {
             closeMenu();
           }}
         >
-          <Text style={styles.drawerItemText}>Your claims</Text>
+          <Text style={styles.drawerItemText}>My Claims</Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={styles.drawerItem}
@@ -214,17 +157,17 @@ export function QueueScreen({ navigation }: Props) {
             <Text style={styles.pill}>{counts.track} track</Text>
           </View>
           <Pressable
-            onPress={() => navigation.navigate("Claims")}
+            onPress={() => navigation.navigate("BrowseClaims")}
             disabled={counts.total === 0}
             style={({ pressed }) => [
               styles.primaryButton,
               { opacity: counts.total === 0 ? 0.45 : pressed ? 0.85 : 1 },
             ]}
           >
-            <Text style={styles.primaryButtonText}>Open claims</Text>
+            <Text style={styles.primaryButtonText}>Open discover</Text>
           </Pressable>
           <Pressable onPress={() => navigation.navigate("MyClaims")} style={styles.secondaryHeroButton}>
-            <Text style={styles.secondaryHeroButtonText}>Your claims</Text>
+            <Text style={styles.secondaryHeroButtonText}>My claims</Text>
           </Pressable>
         </View>
 
@@ -238,30 +181,25 @@ export function QueueScreen({ navigation }: Props) {
           }
           renderItem={({ item }) => {
             if (!item) return null;
+            const brandLogo = getClaimBrandLogo(item.brand);
             return (
               <View style={styles.card}>
                 <View style={styles.cardRow}>
-                  <BrandLogo brand={item.brand} size={44} borderRadius={10} imageStyle={styles.cardLogo} />
+                  {brandLogo ? <Image source={brandLogo} style={styles.cardLogo} /> : null}
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.title}>{formatClaimTitleForDisplay(item, profileCountry)}</Text>
+                    <Text style={styles.title}>{item.title}</Text>
                     <Text style={styles.meta}>
                       Mode: {item.mode_default === "guided_webview" ? "Guided" : "Track"}
                     </Text>
                     <Text style={styles.meta}>ID: {formatClaimIdRequirement(item)}</Text>
                     <Text style={styles.meta}>Proof: {formatClaimProofRequirement(item)}</Text>
-                    <Text style={styles.meta}>Deadline: {formatClaimDeadline(item)}</Text>
+                    <Text style={styles.meta}>Deadline: {formatClaimDeadline(item.deadline_date)}</Text>
                     <Text style={styles.meta}>{formatClaimUpTo(item.payout_up_to)}</Text>
                   </View>
                 </View>
                 <View style={styles.row}>
-                  <Pressable
-                    onPress={() => void remove(item.claim_id)}
-                    style={[styles.dangerButton, removingClaimId === item.claim_id ? { opacity: 0.65 } : null]}
-                    disabled={Boolean(removingClaimId)}
-                  >
-                    <Text style={styles.dangerButtonText}>
-                      {removingClaimId === item.claim_id ? "Removing..." : "Remove"}
-                    </Text>
+                  <Pressable onPress={() => void remove(item.claim_id)} style={styles.dangerButton}>
+                    <Text style={styles.dangerButtonText}>Remove</Text>
                   </Pressable>
                 </View>
               </View>
@@ -276,19 +214,6 @@ export function QueueScreen({ navigation }: Props) {
 
 const styles = {
   safe: { flex: 1, backgroundColor: colors.bg },
-  header: {
-    paddingHorizontal: 18,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-    flexDirection: "row" as const,
-    alignItems: "center" as const,
-    justifyContent: "space-between" as const,
-    backgroundColor: colors.bg,
-  },
-  headerBack: { width: 44, height: 36, alignItems: "center" as const, justifyContent: "center" as const },
-  headerBackText: { fontSize: 18, fontWeight: "900" as const, color: colors.primary },
-  headerTitle: { fontSize: 20, fontWeight: "900" as const, color: colors.primary },
   headerButton: {
     paddingHorizontal: 14,
     paddingVertical: 10,
@@ -328,7 +253,6 @@ const styles = {
   row: { marginTop: 10, flexDirection: "row" as const, gap: 10, flexWrap: "wrap" as const },
   dangerButton: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 14, borderWidth: 1, borderColor: "rgba(180,35,24,0.25)", backgroundColor: colors.dangerBg },
   dangerButtonText: { fontSize: 13, fontWeight: "900" as const, color: colors.danger },
-  headerLeftRow: { flexDirection: "row" as const, alignItems: "center" as const },
   menuButton: { width: 48, height: 40, justifyContent: "center" as const, alignItems: "center" as const, marginRight: 8 },
   menuIcon: { fontSize: 20, color: colors.primary },
   drawerOverlay: { position: "absolute" as const, left: 0, top: 0, right: 0, bottom: 0, backgroundColor: "rgba(0,0,0,0.25)" },
@@ -357,8 +281,8 @@ const styles = {
   drawerItemDisabled: { paddingVertical: 12, opacity: 0.6 },
   drawerItemText: { fontSize: 16, color: colors.primary, fontWeight: "700" as const },
   drawerItemTextActive: { color: colors.secondary },
-  brandContainer: { flexDirection: "row" as const, alignItems: "center" as const },
-  logoText: { fontSize: 28, fontFamily: "FF Fago", color: colors.secondary, fontWeight: "900" as const },
-  headerRight: { flexDirection: "row" as const, alignItems: "center" as const },
 };
+
+
+
 

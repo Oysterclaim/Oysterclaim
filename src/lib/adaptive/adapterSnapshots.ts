@@ -1,4 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as Crypto from "expo-crypto";
 import { isSupabaseConfigured, supabase } from "../supabase";
 
 const STORAGE_KEY = "claimly_adapter_form_snapshots_v1";
@@ -201,7 +202,7 @@ function buildSanitizedSnapshot(input: PersistAdapterSnapshotInput): StoredAdapt
 
   const createdAt = new Date().toISOString();
   return {
-    id: `${input.sessionId}:${Date.now()}:${Math.random().toString(36).slice(2, 10)}`,
+    id: `${input.sessionId}:${Date.now()}:${Crypto.randomUUID()}`,
     created_at: createdAt,
     user_id: null,
     session_id: sessionId,

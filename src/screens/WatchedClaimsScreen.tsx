@@ -1,18 +1,18 @@
-import { useCallback, useRef, useState } from "react";
-import { Alert, Image, Pressable, ScrollView, Text, TextInput, View, useWindowDimensions } from "react-native";
+import { useCallback, useState } from "react";
+import { Alert, Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { AppIcon } from "../components/AppIcon";
+import { AppScreenHeader } from "../components/AppScreenHeader";
 import { BrandLogo } from "../components/BrandLogo";
 import { ONBOARDING_QUIZ_BRAND_ALIASES } from "../data/onboardingQuizBrands";
 import { addDiscoveryEmail, listDiscoveryEmails, removeDiscoveryEmail, type DiscoveryEmailRecord } from "../lib/discoveryEmails";
-import { triggerEmailDiscoveryScan } from "../lib/emailDiscovery";
+import { emitAppEvent } from "../lib/appEvents";
 import { syncOnboardingBrandPreferences, upsertCurrentPushSubscription } from "../lib/newSettlementNotifications";
 import {
   curateWatchItems,
   formatWatchDiscoveryDate,
-  getDomainLogoUri,
   normalizeWatchName,
 } from "../lib/watchPresentation";
 import { listUserWatchItemsForEmail } from "../lib/watchItems";
@@ -23,6 +23,20 @@ import { colors } from "../theme";
 import type { UserWatchItem } from "../types";
 
 type Props = NativeStackScreenProps<RootStackParamList, "WatchedClaims">;
+
+type WatchedClaimsScreenCache = {
+  loaded: boolean;
+  watchItems: UserWatchItem[];
+  discoveryEmails: DiscoveryEmailRecord[];
+  notificationPreferenceKeys: string[];
+};
+
+const watchedClaimsScreenCache: WatchedClaimsScreenCache = {
+  loaded: false,
+  watchItems: [],
+  discoveryEmails: [],
+  notificationPreferenceKeys: [],
+};
 
 const FEATURED_FUTURE_ITEMS = [
   {
@@ -103,14 +117,7 @@ function buildNotificationEnableMessage(
   }
 
   switch (pushResult.reason) {
-    case "permissions_denied":
-      return `You're following ${label}. Notifications are off on this device.`;
-    case "web_platform":
-      return `You're following ${label}.`;
-    case "simulator":
-      return `You're following ${label}.`;
-    case "missing_project_id":
-    case "token_unavailable":
+    case "notifications_disabled":
       return `You're following ${label}.`;
     default:
       return `You're following ${label}.`;
@@ -122,18 +129,21 @@ export function WatchedClaimsScreen({ navigation }: Props) {
   const compact = width < 360;
   const roomy = width > 430;
   const horizontalPad = compact ? 14 : roomy ? 24 : 18;
-  const [watchItems, setWatchItems] = useState<UserWatchItem[]>([]);
-  const [discoveryEmails, setDiscoveryEmails] = useState<DiscoveryEmailRecord[]>([]);
+  const [watchItems, setWatchItems] = useState<UserWatchItem[]>(() => watchedClaimsScreenCache.watchItems);
+  const [discoveryEmails, setDiscoveryEmails] = useState<DiscoveryEmailRecord[]>(() => watchedClaimsScreenCache.discoveryEmails);
   const [hiddenProfileDiscoveryEmails, setHiddenProfileDiscoveryEmails] = useState<string[]>([]);
   const [discoveryEmailInput, setDiscoveryEmailInput] = useState("");
   const [addingDiscoveryEmail, setAddingDiscoveryEmail] = useState(false);
   const [removingDiscoveryEmail, setRemovingDiscoveryEmail] = useState<string | null>(null);
-  const [notificationPreferenceKeys, setNotificationPreferenceKeys] = useState<string[]>([]);
+  const [notificationPreferenceKeys, setNotificationPreferenceKeys] = useState<string[]>(() => watchedClaimsScreenCache.notificationPreferenceKeys);
   const [syncingNotificationKey, setSyncingNotificationKey] = useState<string | null>(null);
   const atDiscoveryEmailLimit = discoveryEmails.length >= 3;
   const showDiscoveryEmailTrash = discoveryEmails.length === 3;
-  const lastHibpRefreshAtRef = useRef(0);
-  const hibpRefreshingRef = useRef(false);
+  const watchedReady =
+    watchedClaimsScreenCache.loaded ||
+    watchItems.length > 0 ||
+    discoveryEmails.length > 0 ||
+    notificationPreferenceKeys.length > 0;
 
   const loadScreenData = useCallback(async (activeRef?: { current: boolean }) => {
     const [profile, nextDiscoveryEmails, nextNotificationPreferenceKeys] = await Promise.all([
@@ -192,6 +202,10 @@ export function WatchedClaimsScreen({ navigation }: Props) {
 
     if (activeRef && !activeRef.current) return;
     const curated = curateWatchItems(mergedWatchItems);
+    watchedClaimsScreenCache.loaded = true;
+    watchedClaimsScreenCache.watchItems = curated;
+    watchedClaimsScreenCache.discoveryEmails = [...profileDiscoveryEmail, ...activeDiscoveryEmails];
+    watchedClaimsScreenCache.notificationPreferenceKeys = nextNotificationPreferenceKeys;
     setWatchItems(curated);
     setDiscoveryEmails([...profileDiscoveryEmail, ...activeDiscoveryEmails]);
     setNotificationPreferenceKeys(nextNotificationPreferenceKeys);
@@ -199,42 +213,9 @@ export function WatchedClaimsScreen({ navigation }: Props) {
 
   useFocusEffect(
     useCallback(() => {
+      if (watchedClaimsScreenCache.loaded) return undefined;
       const activeRef = { current: true };
-      void (async () => {
-        const now = Date.now();
-        const minIntervalMs = 120_000;
-        if (
-          now - lastHibpRefreshAtRef.current >= minIntervalMs &&
-          !hibpRefreshingRef.current &&
-          activeRef.current
-        ) {
-          hibpRefreshingRef.current = true;
-          try {
-            const [profile, discoveryList] = await Promise.all([
-              readProfile().catch(() => null),
-              listDiscoveryEmails().catch(() => []),
-            ]);
-            if (!activeRef.current) return;
-            const profileEmail = String(profile?.email ?? "").trim().toLowerCase();
-            const activeList = discoveryList.filter((item) => item.status === "active");
-            const emails = Array.from(
-              new Set(
-                [profileEmail, ...activeList.map((item) => item.email_normalized)]
-                  .map((e) => e.trim().toLowerCase())
-                  .filter(Boolean),
-              ),
-            );
-            for (const email of emails) {
-              if (!activeRef.current) break;
-              await triggerEmailDiscoveryScan({ email, trigger: "manual" }).catch(() => null);
-            }
-            lastHibpRefreshAtRef.current = Date.now();
-          } finally {
-            hibpRefreshingRef.current = false;
-          }
-        }
-        if (activeRef.current) await loadScreenData(activeRef);
-      })();
+      void loadScreenData(activeRef);
       return () => {
         activeRef.current = false;
       };
@@ -286,7 +267,11 @@ export function WatchedClaimsScreen({ navigation }: Props) {
       if (!email || removingDiscoveryEmail) return;
       if (item.id.startsWith("profile:")) {
         setHiddenProfileDiscoveryEmails((prev) => (prev.includes(email) ? prev : [...prev, email]));
-        setDiscoveryEmails((prev) => prev.filter((existing) => existing.email_normalized !== email));
+        setDiscoveryEmails((prev) => {
+          const next = prev.filter((existing) => existing.email_normalized !== email);
+          watchedClaimsScreenCache.discoveryEmails = next;
+          return next;
+        });
         return;
       }
 
@@ -317,6 +302,7 @@ export function WatchedClaimsScreen({ navigation }: Props) {
 
       setSyncingNotificationKey(normalizedKey);
       setNotificationPreferenceKeys(nextPreferenceKeys);
+      watchedClaimsScreenCache.notificationPreferenceKeys = nextPreferenceKeys;
 
       try {
         await setOnboardingBrandSelections(nextPreferenceKeys);
@@ -340,11 +326,12 @@ export function WatchedClaimsScreen({ navigation }: Props) {
           throw new Error(pushResult.error || "Could not enable push notifications.");
         }
 
-        Alert.alert("Alerts on", buildNotificationEnableMessage(label, pushResult));
+        Alert.alert("Following saved", buildNotificationEnableMessage(label, pushResult));
       } catch (err) {
         setNotificationPreferenceKeys(notificationPreferenceKeys);
+        watchedClaimsScreenCache.notificationPreferenceKeys = notificationPreferenceKeys;
         void setOnboardingBrandSelections(notificationPreferenceKeys).catch(() => {});
-        Alert.alert("Couldn't update alerts", err instanceof Error ? err.message : String(err));
+        Alert.alert("Couldn't save follow", err instanceof Error ? err.message : String(err));
       } finally {
         setSyncingNotificationKey(null);
       }
@@ -354,94 +341,35 @@ export function WatchedClaimsScreen({ navigation }: Props) {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <View style={[styles.header, { paddingHorizontal: horizontalPad }]}>
-        <Pressable onPress={() => navigation.goBack()} style={styles.backButton}>
-          <Text style={styles.backButtonText}>{"<"}</Text>
-        </Pressable>
-        <Text style={styles.logoText}>oyster</Text>
-        <View style={styles.headerSpacer} />
-      </View>
+      <AppScreenHeader horizontalPad={horizontalPad} showBack onBackPress={() => navigation.goBack()} />
 
       <ScrollView contentContainerStyle={[styles.container, { paddingHorizontal: horizontalPad }]}>
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Future settlements</Text>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.futureRail}
-          >
-            {FEATURED_FUTURE_ITEMS.map((item) => {
-              const notificationsEnabled = notificationPreferenceKeys.includes(item.notificationKey);
-              const buttonBusy = syncingNotificationKey === item.notificationKey;
-              return (
-                <View key={item.id} style={styles.futureCard}>
-                  <View style={styles.futureTopRow}>
-                    <View style={styles.logoWrap}>
-                      <BrandLogo brand={item.brand} size={44} borderRadius={12} imageStyle={styles.logo} />
-                    </View>
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel={`${notificationsEnabled ? "Turn off" : "Turn on"} alerts for ${item.title}`}
-                      disabled={Boolean(syncingNotificationKey)}
-                      hitSlop={8}
-                      onPress={() => void handleToggleNotification(item.notificationKey, item.title)}
-                      style={({ pressed }) => [
-                        styles.bellButton,
-                        notificationsEnabled && styles.bellButtonActive,
-                        (pressed || buttonBusy) && styles.bellButtonPressed,
-                        syncingNotificationKey && styles.bellButtonDisabled,
-                      ]}
-                    >
-                      {notificationsEnabled ? (
-                        <AppIcon name="notifications" size={18} color={colors.secondary} />
-                      ) : (
-                        <AppIcon name="bell" size={17} color={colors.textMuted} />
-                      )}
-                    </Pressable>
-                  </View>
-                  <Text style={styles.cardTitle}>{item.title}</Text>
-                </View>
-              );
-            })}
-          </ScrollView>
-        </View>
-
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Watched claims</Text>
-          {watchItems.length === 0 ? (
-            <View style={styles.emptyCard}>
-              <Text style={styles.emptyTitle}>No watched claims yet.</Text>
-            </View>
-          ) : (
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.watchRail}
-            >
-              {watchItems.map((item) => {
-                const foundDate = formatWatchDiscoveryDate(item);
-                const notificationKey = inferWatchNotificationKey(item);
-                const notificationsEnabled = notificationKey ? notificationPreferenceKeys.includes(notificationKey) : false;
-                const buttonBusy = notificationKey ? syncingNotificationKey === notificationKey : false;
-                return (
-                  <View key={`watch:${item.id}`} style={styles.futureCard}>
-                    <View style={styles.futureTopRow}>
-                      <View style={styles.logoWrap}>
-                        <BrandLogo
-                          brand={normalizeWatchName(item.breach_name)}
-                          breachDomain={item.breach_domain}
-                          size={44}
-                          borderRadius={12}
-                          imageStyle={styles.logo}
-                        />
-                      </View>
-                      {notificationKey ? (
+          <View style={styles.sectionBodyRail}>
+            {!watchedReady ? (
+              <View style={styles.railPlaceholder} />
+            ) : (
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.futureRail}
+              >
+                {FEATURED_FUTURE_ITEMS.map((item) => {
+                  const notificationsEnabled = notificationPreferenceKeys.includes(item.notificationKey);
+                  const buttonBusy = syncingNotificationKey === item.notificationKey;
+                  return (
+                    <View key={item.id} style={styles.futureCard}>
+                      <View style={styles.futureTopRow}>
+                        <View style={styles.logoWrap}>
+                          <BrandLogo brand={item.brand} size={44} borderRadius={12} imageStyle={styles.logo} />
+                        </View>
                         <Pressable
                           accessibilityRole="button"
-                          accessibilityLabel={`${notificationsEnabled ? "Turn off" : "Turn on"} alerts for ${normalizeWatchName(item.breach_name)}`}
+                          accessibilityLabel={`${notificationsEnabled ? "Turn off" : "Turn on"} alerts for ${item.title}`}
                           disabled={Boolean(syncingNotificationKey)}
                           hitSlop={8}
-                          onPress={() => void handleToggleNotification(notificationKey, normalizeWatchName(item.breach_name))}
+                          onPress={() => void handleToggleNotification(item.notificationKey, item.title)}
                           style={({ pressed }) => [
                             styles.bellButton,
                             notificationsEnabled && styles.bellButtonActive,
@@ -455,77 +383,107 @@ export function WatchedClaimsScreen({ navigation }: Props) {
                             <AppIcon name="bell" size={17} color={colors.textMuted} />
                           )}
                         </Pressable>
-                      ) : (
-                        <View style={[styles.bellButton, styles.bellButtonDisabled]}>
-                          <AppIcon name="bell" size={17} color={colors.textMuted} />
-                        </View>
-                      )}
+                      </View>
+                      <Text style={styles.cardTitle}>{item.title}</Text>
                     </View>
-                    <Text style={styles.cardTitle} numberOfLines={3}>
-                      {normalizeWatchName(item.breach_name)}
-                    </Text>
-                    {foundDate ? <Text style={styles.cardMeta}>{foundDate}</Text> : null}
-                  </View>
-                );
-              })}
-            </ScrollView>
-          )}
+                  );
+                })}
+              </ScrollView>
+            )}
+          </View>
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Discovery emails</Text>
-          <View style={styles.discoveryEmailAddRow}>
-            <TextInput
-              value={discoveryEmailInput}
-              onChangeText={setDiscoveryEmailInput}
-              placeholder="Add discovery email"
-              placeholderTextColor="rgba(21,63,51,0.42)"
-              autoCapitalize="none"
-              autoCorrect={false}
-              keyboardType="email-address"
-              style={styles.discoveryEmailInput}
-            />
-            {discoveryEmails.length === 3 ? <Text style={styles.discoveryEmailLimitNote}>max 3</Text> : null}
-            <Pressable
-              onPress={() => {
-                if (atDiscoveryEmailLimit) {
-                  Alert.alert("Max emails reached", "You can only add up to 3 discovery emails.");
-                  return;
-                }
-                void handleAddDiscoveryEmail();
-              }}
-              disabled={addingDiscoveryEmail}
-              style={({ pressed }) => [
-                styles.discoveryEmailAddButton,
-                { opacity: pressed || addingDiscoveryEmail || atDiscoveryEmailLimit ? 0.7 : 1 },
-              ]}
-            >
-              <AppIcon name={atDiscoveryEmailLimit ? "minus" : "plus"} size={16} color={colors.primary} />
-            </Pressable>
+          <Text style={styles.sectionTitle}>Watched claims</Text>
+          <View style={styles.sectionBodyRail}>
+            {!watchedReady ? (
+              <View style={styles.railPlaceholder} />
+            ) : watchItems.length === 0 ? (
+              <View style={styles.emptyCard}>
+                <Text style={styles.emptyTitle}>No watched claims yet.</Text>
+              </View>
+            ) : (
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.watchRail}
+              >
+                {watchItems.map((item) => {
+                  const foundDate = formatWatchDiscoveryDate(item);
+                  const notificationKey = inferWatchNotificationKey(item);
+                  const notificationsEnabled = notificationKey ? notificationPreferenceKeys.includes(notificationKey) : false;
+                  const buttonBusy = notificationKey ? syncingNotificationKey === notificationKey : false;
+                  return (
+                    <View key={`watch:${item.id}`} style={styles.futureCard}>
+                      <View style={styles.futureTopRow}>
+                        <View style={styles.logoWrap}>
+                          <BrandLogo
+                            brand={normalizeWatchName(item.breach_name)}
+                            breachDomain={item.breach_domain}
+                            size={44}
+                            borderRadius={12}
+                            imageStyle={styles.logo}
+                          />
+                        </View>
+                        {notificationKey ? (
+                          <Pressable
+                            accessibilityRole="button"
+                            accessibilityLabel={`${notificationsEnabled ? "Turn off" : "Turn on"} alerts for ${normalizeWatchName(item.breach_name)}`}
+                            disabled={Boolean(syncingNotificationKey)}
+                            hitSlop={8}
+                            onPress={() => void handleToggleNotification(notificationKey, normalizeWatchName(item.breach_name))}
+                            style={({ pressed }) => [
+                              styles.bellButton,
+                              notificationsEnabled && styles.bellButtonActive,
+                              (pressed || buttonBusy) && styles.bellButtonPressed,
+                              syncingNotificationKey && styles.bellButtonDisabled,
+                            ]}
+                          >
+                            {notificationsEnabled ? (
+                              <AppIcon name="notifications" size={18} color={colors.secondary} />
+                            ) : (
+                              <AppIcon name="bell" size={17} color={colors.textMuted} />
+                            )}
+                          </Pressable>
+                        ) : (
+                          <View style={[styles.bellButton, styles.bellButtonDisabled]}>
+                            <AppIcon name="bell" size={17} color={colors.textMuted} />
+                          </View>
+                        )}
+                      </View>
+                      <Text style={styles.cardTitle} numberOfLines={3}>
+                        {normalizeWatchName(item.breach_name)}
+                      </Text>
+                      {foundDate ? <Text style={styles.cardMeta}>{foundDate}</Text> : null}
+                    </View>
+                  );
+                })}
+              </ScrollView>
+            )}
           </View>
-          {discoveryEmails.length === 0 ? (
-            <Text style={styles.discoveryEmailsEmpty}>No added emails yet.</Text>
-          ) : (
-            <View style={styles.discoveryEmailsList}>
-              {discoveryEmails.map((item) => (
-                <View key={`email:${item.id}`} style={styles.discoveryEmailRow}>
-                  <Text style={styles.discoveryEmailLine}>
-                    {item.email_normalized}
-                    {item.is_primary ? "  primary" : ""}
-                  </Text>
-                  {showDiscoveryEmailTrash ? (
-                    <Pressable
-                      onPress={() => handleRemoveDiscoveryEmail(item)}
-                      disabled={Boolean(removingDiscoveryEmail)}
-                      style={({ pressed }) => [styles.discoveryEmailDeleteButton, { opacity: pressed || removingDiscoveryEmail ? 0.65 : 1 }]}
-                    >
-                      <AppIcon name="trash-2" size={14} color={colors.textMuted} />
-                    </Pressable>
-                  ) : null}
+        </View>
+
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Check</Text>
+          <View style={styles.discoverySectionBody}>
+            {!watchedReady ? <View style={styles.discoveryPlaceholder} /> : null}
+            {watchedReady ? (
+              <Pressable
+                style={styles.gmailThinCard}
+                onPress={() => {
+                  void emitAppEvent("data_breach_check_opened", { properties: { source: "watched_claims" } });
+                  navigation.navigate("DataBreachCheck");
+                }}
+              >
+                <View style={styles.gmailThinTextWrap}>
+                  <Text style={styles.gmailThinTitle}>Check data breaches</Text>
                 </View>
-              ))}
-            </View>
-          )}
+                <View style={styles.gmailThinButton}>
+                  <Text style={styles.gmailThinButtonText}>Check</Text>
+                </View>
+              </Pressable>
+            ) : null}
+          </View>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -534,28 +492,6 @@ export function WatchedClaimsScreen({ navigation }: Props) {
 
 const styles = {
   safe: { flex: 1, backgroundColor: colors.bg },
-  header: {
-    paddingVertical: 12,
-    backgroundColor: colors.bg,
-    flexDirection: "row" as const,
-    alignItems: "center" as const,
-    justifyContent: "space-between" as const,
-  },
-  backButton: {
-    width: 32,
-    height: 32,
-    alignItems: "center" as const,
-    justifyContent: "center" as const,
-  },
-  backButtonText: {
-    fontSize: 18,
-    fontWeight: "800" as const,
-    color: colors.primary,
-  },
-  headerSpacer: {
-    width: 32,
-  },
-  logoText: { fontSize: 28, fontFamily: "FF Fago", color: colors.secondary, fontWeight: "900" as const },
   container: {
     paddingTop: 16,
     paddingBottom: 40,
@@ -568,6 +504,47 @@ const styles = {
     fontWeight: "900" as const,
     color: colors.primary,
     marginBottom: 10,
+  },
+  sectionBodyRail: {
+    minHeight: 148,
+  },
+  gmailThinCard: {
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: "rgba(21,63,51,0.12)",
+    backgroundColor: "#FFFFFF",
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    flexDirection: "row" as const,
+    alignItems: "center" as const,
+    justifyContent: "space-between" as const,
+    gap: 12,
+  },
+  gmailThinTextWrap: {
+    flex: 1,
+    minWidth: 0,
+  },
+  gmailThinTitle: {
+    fontSize: 14,
+    fontWeight: "900" as const,
+    color: colors.primary,
+  },
+  gmailThinBody: {
+    marginTop: 3,
+    fontSize: 12,
+    lineHeight: 16,
+    color: colors.textMuted,
+  },
+  gmailThinButton: {
+    borderRadius: 999,
+    backgroundColor: "#ECF4F0",
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+  },
+  gmailThinButtonText: {
+    fontSize: 12,
+    fontWeight: "900" as const,
+    color: colors.primary,
   },
   emptyCard: {
     backgroundColor: "#fff",
@@ -686,6 +663,23 @@ const styles = {
   },
   bellButtonDisabled: {
     opacity: 0.45,
+  },
+  railPlaceholder: {
+    minHeight: 136,
+    borderRadius: 22,
+    backgroundColor: "#F3F5F2",
+    borderWidth: 1,
+    borderColor: "rgba(21,63,51,0.08)",
+  },
+  discoverySectionBody: {
+    minHeight: 84,
+  },
+  discoveryPlaceholder: {
+    minHeight: 72,
+    borderRadius: 18,
+    backgroundColor: "#F3F5F2",
+    borderWidth: 1,
+    borderColor: "rgba(21,63,51,0.08)",
   },
   discoveryEmailAddRow: {
     flexDirection: "row" as const,

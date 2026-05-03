@@ -1,34 +1,24 @@
 import { useCallback, useMemo, useState } from "react";
-import { Alert, InteractionManager, Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
-import { useFocusEffect } from "@react-navigation/native";
+import { Alert, Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { AppIcon } from "../components/AppIcon";
 import { AppBottomNav, APP_BOTTOM_NAV_SPACE } from "../components/AppBottomNav";
+import { AppScreenHeader } from "../components/AppScreenHeader";
 import { BrandLogo } from "../components/BrandLogo";
-import { SupportOysterHeaderAction } from "../components/SupportOysterHeaderAction";
 import { claimMatchesOnboardingBrand } from "../data/onboardingQuizBrands";
-import { useClaimCatalog } from "../lib/claimCatalog";
-import { hydrateDiscoveryClaimsByIds } from "../lib/discoveryClaims";
 import { recordDiscoveryFeedback } from "../lib/discoveryFeedback";
 import { emitAppEvent } from "../lib/appEvents";
+import { refreshLocalClaimsStore, useLocalClaimsStore } from "../lib/localClaimsStore";
 import {
-  dedupeClaimsById,
-  filterClaimsForDiscoveryCatalog,
   formatClaimTitleForDisplay,
   formatClaimUpTo,
   hasRunnableClaimForm,
-  isClaimCatalogClosed,
-  matchesClaimCountry,
-  shouldShowClaimForProfileLocation,
-  sortClaimsByBrandPriority,
 } from "../lib/claims";
 import { filterClaimsForInlineWebFiling } from "../lib/webClaimFilingSupport";
 import type { RootStackParamList } from "../navigation/types";
 import { useQueue } from "../state/QueueContext";
-import { hideYourClaimId, readHiddenYourClaimIds } from "../storage/claimsUi";
-import { readOnboardingBrandSelections } from "../storage/onboarding";
-import { readProfile } from "../storage/profile";
+import { hideYourClaimId } from "../storage/claimsUi";
 import { readUserClaimCandidates, setUserClaimCandidateHiddenInYourClaims } from "../storage/userClaimCandidates";
 import { colors } from "../theme";
 import type { ClaimCard, UserClaimCandidate } from "../types";
@@ -43,232 +33,25 @@ const CLAIM_CARD_MIN_HEIGHT = 124;
 const CLAIM_HEADER_GAP = 10;
 const CLAIM_FOOTER_MIN_HEIGHT = 42;
 
-const claimsScreenCache: {
-  loaded: boolean;
-  profileCountry: string;
-  brandSelections: string[];
-  profileRegion: string;
-  profileCity: string;
-  hiddenClaimIds: string[];
-  candidateClaims: ClaimCard[];
-  candidateRecords: UserClaimCandidate[];
-  hydratedQueueClaims: ClaimCard[];
-} = {
-  loaded: false,
-  profileCountry: "US",
-  brandSelections: [],
-  profileRegion: "",
-  profileCity: "",
-  hiddenClaimIds: [],
-  candidateClaims: [],
-  candidateRecords: [],
-  hydratedQueueClaims: [],
-};
-
 export function ClaimsScreen({ navigation }: Props) {
-  const { claims: claimCatalog } = useClaimCatalog();
+  const claimsStore = useLocalClaimsStore();
   const queue = useQueue();
   const { width } = useWindowDimensions();
   const compact = width < 360;
   const roomy = width > 430;
   const horizontalPad = compact ? 14 : roomy ? 24 : 18;
-  const [brandSelections, setBrandSelections] = useState<string[]>(claimsScreenCache.brandSelections);
-  const [profileCountry, setProfileCountry] = useState(claimsScreenCache.profileCountry);
-  const [profileRegion, setProfileRegion] = useState(claimsScreenCache.profileRegion);
-  const [profileCity, setProfileCity] = useState(claimsScreenCache.profileCity);
-  const [hiddenClaimIds, setHiddenClaimIds] = useState<string[]>(claimsScreenCache.hiddenClaimIds);
-  const [candidateClaims, setCandidateClaims] = useState<ClaimCard[]>(claimsScreenCache.candidateClaims);
-  const [candidateRecords, setCandidateRecords] = useState<UserClaimCandidate[]>(claimsScreenCache.candidateRecords);
-  const [hydratedQueueClaims, setHydratedQueueClaims] = useState<ClaimCard[]>(claimsScreenCache.hydratedQueueClaims);
   const [removingClaimId, setRemovingClaimId] = useState<string | null>(null);
-  const [hasLoadedScreenData, setHasLoadedScreenData] = useState(claimsScreenCache.loaded);
-
-  useFocusEffect(
-    useCallback(() => {
-      let active = true;
-      const task = InteractionManager.runAfterInteractions(() => {
-        void Promise.all([
-          readOnboardingBrandSelections(),
-          readProfile(),
-          readHiddenYourClaimIds(),
-          readUserClaimCandidates(),
-        ])
-          .then(async ([values, profile, hiddenIds, candidates]) => {
-            if (!active) return;
-            setCandidateRecords(candidates);
-            const hydratedQueuedClaims = await hydrateDiscoveryClaimsByIds(queue.ids);
-            if (!active) return;
-            const hydratedCandidateClaims = await hydrateDiscoveryClaimsByIds(
-              candidates
-                .filter(
-                  (candidate) =>
-                    candidate.confidence_tier === "confirmed" ||
-                    candidate.confidence_tier === "likely" ||
-                    candidate.confidence_tier === "watchlist",
-                )
-                .filter((candidate) => !candidate.is_hidden_in_your_claims)
-                .map((candidate) => candidate.claim_id),
-            );
-            if (!active) return;
-            setBrandSelections(values);
-            setProfileCountry(String(profile.country || "US").trim().toUpperCase() === "CA" ? "CA" : "US");
-            setProfileRegion(String(profile.region || "").trim());
-            setProfileCity(String(profile.city || "").trim());
-            setHiddenClaimIds(hiddenIds);
-            setHydratedQueueClaims(hydratedQueuedClaims);
-            setCandidateClaims(hydratedCandidateClaims);
-            claimsScreenCache.loaded = true;
-            claimsScreenCache.profileCountry = String(profile.country || "US").trim().toUpperCase() === "CA" ? "CA" : "US";
-            claimsScreenCache.brandSelections = values;
-            claimsScreenCache.profileRegion = String(profile.region || "").trim();
-            claimsScreenCache.profileCity = String(profile.city || "").trim();
-            claimsScreenCache.hiddenClaimIds = hiddenIds;
-            claimsScreenCache.candidateClaims = hydratedCandidateClaims;
-            claimsScreenCache.candidateRecords = candidates;
-            claimsScreenCache.hydratedQueueClaims = hydratedQueuedClaims;
-            setHasLoadedScreenData(true);
-          })
-          .catch(() => {
-            if (!active) return;
-            setBrandSelections([]);
-            setProfileCountry("US");
-            setProfileRegion("");
-            setProfileCity("");
-            setHiddenClaimIds([]);
-            setHydratedQueueClaims([]);
-            setCandidateClaims([]);
-            setCandidateRecords([]);
-            claimsScreenCache.loaded = true;
-            claimsScreenCache.profileCountry = "US";
-            claimsScreenCache.brandSelections = [];
-            claimsScreenCache.profileRegion = "";
-            claimsScreenCache.profileCity = "";
-            claimsScreenCache.hiddenClaimIds = [];
-            claimsScreenCache.candidateClaims = [];
-            claimsScreenCache.candidateRecords = [];
-            claimsScreenCache.hydratedQueueClaims = [];
-            setHasLoadedScreenData(true);
-          });
-      });
-      return () => {
-        active = false;
-        task.cancel();
-      };
-    }, [queue.ids]),
-  );
-
-  const openClaims = useMemo(() => {
-    const claims = filterClaimsForDiscoveryCatalog(claimCatalog).filter((claim) =>
-      matchesClaimCountry(claim, profileCountry) &&
-      shouldShowClaimForProfileLocation(claim, profileRegion, profileCity),
-    );
-    return filterClaimsForInlineWebFiling(sortClaimsByBrandPriority(claims));
-  }, [claimCatalog, profileCity, profileCountry, profileRegion]);
-
-  const claimById = useMemo(() => {
-    const out = new Map<string, ClaimCard>();
-    for (const claim of openClaims) out.set(claim.claim_id, claim);
-    for (const claim of hydratedQueueClaims) out.set(claim.claim_id, claim);
-    return out;
-  }, [hydratedQueueClaims, openClaims]);
-
-  const queueClaims = useMemo(() => {
-    const out: ClaimCard[] = [];
-    for (const id of queue.ids) {
-      const status = queue.statusById[id] ?? "queued";
-      if (status !== "queued") continue;
-      const claim = claimById.get(id);
-      if (claim) out.push(claim);
-    }
-    return dedupeClaimsById(filterClaimsForInlineWebFiling(out));
-  }, [claimById, queue.ids, queue.statusById]);
-
-  const quizClaims = useMemo(() => {
-    if (brandSelections.length === 0) return [] as ClaimCard[];
-    return openClaims.filter((claim) => brandSelections.some((key) => claimMatchesOnboardingBrand(claim, key)));
-  }, [brandSelections, openClaims]);
-
-  const existingClaimIds = useMemo(() => new Set(queue.ids), [queue.ids]);
   const candidateById = useMemo(() => {
     const out = new Map<string, UserClaimCandidate>();
-    for (const candidate of candidateRecords) out.set(candidate.claim_id, candidate);
+    for (const candidate of claimsStore.candidateRecords) out.set(candidate.claim_id, candidate);
     return out;
-  }, [candidateRecords]);
+  }, [claimsStore.candidateRecords]);
 
-  const formReadyClaims = useMemo(
-    () => dedupeClaimsById(sortClaimsByBrandPriority(queueClaims.filter((claim) => hasRunnableClaimForm(claim)))),
-    [queueClaims],
-  );
+  const profileCountry = claimsStore.profileCountry;
+  const displaySummaryValue = claimsStore.claimsSummaryValue;
+  const displayYourClaims = claimsStore.yourClaims;
+  const displayTrackedClaims = claimsStore.trackedClaims;
 
-  const trackedClaims = useMemo(
-    () => dedupeClaimsById(sortClaimsByBrandPriority(queueClaims.filter((claim) => !hasRunnableClaimForm(claim)))),
-    [queueClaims],
-  );
-
-  const suggestedClaims = useMemo(() => {
-    const hidden = new Set(hiddenClaimIds);
-    const out = new Map<string, ClaimCard>();
-    for (const claim of quizClaims) {
-      if (hidden.has(claim.claim_id)) continue;
-      if (existingClaimIds.has(claim.claim_id)) continue;
-      out.set(claim.claim_id, claim);
-    }
-    return dedupeClaimsById(sortClaimsByBrandPriority(Array.from(out.values())));
-  }, [existingClaimIds, hiddenClaimIds, quizClaims]);
-
-  const mappedCandidateClaims = useMemo(() => {
-    if (candidateClaims.length === 0) return [] as ClaimCard[];
-    const hidden = new Set(hiddenClaimIds);
-    const out = new Map<string, ClaimCard>();
-    for (const claim of candidateClaims) {
-      if (isClaimCatalogClosed(claim)) continue;
-      if (!matchesClaimCountry(claim, profileCountry)) continue;
-      if (!shouldShowClaimForProfileLocation(claim, profileRegion, profileCity)) continue;
-      if (hidden.has(claim.claim_id)) continue;
-      if (existingClaimIds.has(claim.claim_id)) continue;
-      out.set(claim.claim_id, claim);
-    }
-    return dedupeClaimsById(filterClaimsForInlineWebFiling(sortClaimsByBrandPriority(Array.from(out.values()))));
-  }, [candidateClaims, existingClaimIds, hiddenClaimIds, profileCity, profileCountry, profileRegion]);
-
-  const suggestedFormClaims = useMemo(
-    () => dedupeClaimsById(sortClaimsByBrandPriority(suggestedClaims.filter((claim) => hasRunnableClaimForm(claim)))),
-    [suggestedClaims],
-  );
-
-  const suggestedTrackedClaims = useMemo(
-    () => dedupeClaimsById(sortClaimsByBrandPriority(suggestedClaims.filter((claim) => !hasRunnableClaimForm(claim)))),
-    [suggestedClaims],
-  );
-
-  const yourClaims = useMemo(
-    () => dedupeClaimsById(sortClaimsByBrandPriority([...formReadyClaims, ...mappedCandidateClaims, ...suggestedFormClaims])),
-    [formReadyClaims, mappedCandidateClaims, suggestedFormClaims],
-  );
-
-  const allTrackedClaims = useMemo(
-    () => dedupeClaimsById(filterClaimsForInlineWebFiling(sortClaimsByBrandPriority([...trackedClaims, ...suggestedTrackedClaims]))),
-    [suggestedTrackedClaims, trackedClaims],
-  );
-
-  const totalUpTo = useMemo(
-    () =>
-      [...formReadyClaims, ...trackedClaims, ...mappedCandidateClaims, ...suggestedFormClaims, ...suggestedTrackedClaims].reduce(
-        (sum, claim) => sum + (typeof claim.payout_up_to === "number" ? claim.payout_up_to : 0),
-        0,
-      ),
-    [formReadyClaims, mappedCandidateClaims, suggestedFormClaims, suggestedTrackedClaims, trackedClaims],
-  );
-  const hasUpToValue = totalUpTo > 0;
-  const summaryValue = hasUpToValue ? `Up to $${totalUpTo.toLocaleString()}` : "$0.00";
-  const isInitialHydrating =
-    !queue.ready ||
-    (!hasLoadedScreenData &&
-      brandSelections.length === 0 &&
-      hiddenClaimIds.length === 0 &&
-      candidateClaims.length === 0 &&
-      candidateRecords.length === 0 &&
-      hydratedQueueClaims.length === 0);
   const openClaimNow = useCallback(
     (claim: ClaimCard) => {
       void emitAppEvent("claim_cta_opened", {
@@ -296,8 +79,6 @@ export function ClaimsScreen({ navigation }: Props) {
       if (!claimId || removingClaimId) return;
       setRemovingClaimId(claimId);
       const candidate = candidateById.get(claim.claim_id);
-      setHiddenClaimIds((prev) => (prev.includes(claim.claim_id) ? prev : [...prev, claim.claim_id]));
-      setCandidateClaims((prev) => prev.filter((item) => item.claim_id !== claim.claim_id));
       try {
         await Promise.all([
           hideYourClaimId(claim.claim_id),
@@ -322,6 +103,7 @@ export function ClaimsScreen({ navigation }: Props) {
           },
         });
         await queue.remove(claim.claim_id);
+        await refreshLocalClaimsStore({ force: true });
       } finally {
         setRemovingClaimId((current) => (current === claimId ? null : current));
       }
@@ -413,52 +195,44 @@ export function ClaimsScreen({ navigation }: Props) {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <View style={[styles.header, { paddingHorizontal: horizontalPad }]}>
-        <Text style={styles.logoText}>oyster</Text>
-        <SupportOysterHeaderAction />
-      </View>
+      <AppScreenHeader horizontalPad={horizontalPad} />
 
       <ScrollView contentContainerStyle={[styles.listContent, { paddingHorizontal: horizontalPad }]}>
         <View style={styles.summaryCard}>
           <Text style={styles.summaryLabel}>Claim</Text>
-          <Text style={styles.summaryValue}>{summaryValue}</Text>
+          <Text style={styles.summaryValue}>{displaySummaryValue}</Text>
         </View>
 
-        {isInitialHydrating ? (
-          <View style={styles.loadingCard}>
-            <Text style={styles.loadingTitle}>Loading claims...</Text>
-            <Text style={styles.loadingBody}>Pulling in your saved claims and matches.</Text>
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Claims</Text>
+          <View style={styles.sectionBody}>
+            {displayYourClaims.length === 0 ? (
+              <View style={styles.emptyCard}>
+                <Text style={styles.emptyTitle}>No claims found yet</Text>
+              </View>
+            ) : (
+              displayYourClaims.map((claim) => renderYourClaimCard(claim))
+            )}
           </View>
-        ) : (
-          <>
-            <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Claims</Text>
-              {yourClaims.length === 0 ? (
-                <View style={styles.emptyCard}>
-                  <Text style={styles.emptyTitle}>No claims found yet</Text>
-                </View>
-              ) : (
-                yourClaims.map((claim) => renderYourClaimCard(claim))
-              )}
-            </View>
+        </View>
 
-            <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Tracked claims</Text>
-              {allTrackedClaims.length === 0 ? (
-                <View style={styles.emptyCard}>
-                  <Text style={styles.emptyTitle}>No tracked claims</Text>
-                </View>
-              ) : (
-                allTrackedClaims.map((claim) => renderYourClaimCard(claim))
-              )}
-            </View>
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Tracked claims</Text>
+          <View style={styles.sectionBody}>
+            {displayTrackedClaims.length === 0 ? (
+              <View style={styles.emptyCard}>
+                <Text style={styles.emptyTitle}>No tracked claims</Text>
+              </View>
+            ) : (
+              displayTrackedClaims.map((claim) => renderYourClaimCard(claim))
+            )}
+          </View>
+        </View>
 
-            <Pressable style={styles.browseLink} onPress={() => navigation.navigate("BrowseClaims")}>
-              <Text style={styles.browseLinkText}>Browse more claims</Text>
-              <AppIcon name="arrow-up-right" size={16} color={colors.primary} />
-            </Pressable>
-          </>
-        )}
+        <Pressable style={styles.browseLink} onPress={() => navigation.navigate("BrowseClaims")}>
+          <Text style={styles.browseLinkText}>Browse more claims</Text>
+          <AppIcon name="arrow-up-right" size={16} color={colors.primary} />
+        </Pressable>
 
       </ScrollView>
 
@@ -469,13 +243,6 @@ export function ClaimsScreen({ navigation }: Props) {
 
 const styles = {
   safe: { flex: 1, backgroundColor: colors.bg },
-  header: {
-    paddingVertical: 12,
-    backgroundColor: colors.bg,
-    position: "relative" as const,
-    minHeight: 44,
-  },
-  logoText: { fontSize: 28, fontFamily: "FF Fago", color: colors.secondary, fontWeight: "900" as const },
   listContent: {
     paddingTop: 16,
     paddingBottom: APP_BOTTOM_NAV_SPACE,
@@ -520,6 +287,9 @@ const styles = {
     fontWeight: "900" as const,
     color: colors.primary,
     marginBottom: 10,
+  },
+  sectionBody: {
+    minHeight: 110,
   },
   claimCard: {
     backgroundColor: "#fff",
@@ -620,6 +390,17 @@ const styles = {
     backgroundColor: "#fff",
     borderRadius: 18,
     padding: 14,
+  },
+  placeholderStack: {
+    gap: 10,
+  },
+  placeholderCard: {
+    minHeight: CLAIM_CARD_MIN_HEIGHT,
+    borderRadius: CLAIM_CARD_RADIUS,
+    backgroundColor: "#F3F5F2",
+    borderWidth: 1,
+    borderColor: "rgba(21,63,51,0.08)",
+    marginBottom: 10,
   },
   emptyTitle: {
     fontSize: 15,

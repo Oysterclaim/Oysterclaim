@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Linking, Pressable, View, type ViewStyle } from "react-native";
-import * as WebBrowser from "expo-web-browser";
 import { AppIcon } from "./AppIcon";
 import { getDonationUrl, isDonationEnabled } from "../lib/donations";
 import { emitAppEvent } from "../lib/appEvents";
+import { openBrowserAsync } from "../lib/browserSession";
 import { colors } from "../theme";
 import { DonationSuccessModal } from "./DonationSuccessModal";
 import { FeePaymentModal } from "./FeePaymentModal";
@@ -39,9 +39,7 @@ export function SupportOysterHeartButton({ claimId = null, iconSize = 16, varian
     }
 
     try {
-      await WebBrowser.openBrowserAsync(donationUrl, {
-        presentationStyle: WebBrowser.WebBrowserPresentationStyle.PAGE_SHEET,
-      });
+      await openBrowserAsync(donationUrl);
     } catch {
       try {
         await Linking.openURL(donationUrl);

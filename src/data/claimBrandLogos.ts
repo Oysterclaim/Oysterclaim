@@ -1,4 +1,7 @@
 import type { ImageSourcePropType } from "react-native";
+import { getDomainForRemoteBrandLogo } from "../lib/claimBrandHostLookup";
+import { hunterBrandLogoUri } from "../lib/hunterBrandLogoUri";
+import { shouldSkipRemoteLogo } from "../lib/logoCache";
 
 const CLAIM_BRAND_LOGOS: Record<string, ImageSourcePropType> = {
   Amazon: require("../../assets/brand-icons/amazon.png"),
@@ -260,12 +263,43 @@ function normalizeBrand(brand: string | null | undefined): string {
   return String(brand || "").replace(/\s+/g, " ").trim();
 }
 
+const REMOTE_LOGO_CACHE = new Map<string, ImageSourcePropType>();
+
+export function getRemoteBrandLogoForClaimBrand(brand: string | null | undefined): ImageSourcePropType | undefined {
+  const key = normalizeBrand(brand);
+  if (!key) return undefined;
+  return getRemoteBrandLogo(key);
+}
+
+export function getBundledBrandLogoForClaimBrand(brand: string | null | undefined): ImageSourcePropType | undefined {
+  const key = normalizeBrand(brand);
+  if (!key) return undefined;
+  return getLocalBrandLogo(key);
+}
+
+function getRemoteBrandLogo(brand: string): ImageSourcePropType | undefined {
+  const domain = getDomainForRemoteBrandLogo(brand);
+  if (!domain) return undefined;
+  const fromCache = REMOTE_LOGO_CACHE.get(domain);
+  if (fromCache) return fromCache;
+  const uri = hunterBrandLogoUri(domain);
+  if (!uri) return undefined;
+  // If this host has recently failed to load, skip remote to avoid empty tiles.
+  // This is async, so we use a best-effort in-memory fallback: only skip when previously cached by REMOTE_LOGO_CACHE.
+  // The component-level onError handling still provides immediate fallback.
+  const src: ImageSourcePropType = { uri };
+  REMOTE_LOGO_CACHE.set(domain, src);
+  return src;
+}
+
 function getLocalBrandLogo(brand: string): ImageSourcePropType | undefined {
   if (CLAIM_BRAND_LOGOS[brand]) return CLAIM_BRAND_LOGOS[brand];
   for (const rule of LOCAL_ALIAS_RULES) {
     if (rule.pattern.test(brand)) {
       const bundled = CLAIM_BRAND_LOGOS[rule.sourceBrand as keyof typeof CLAIM_BRAND_LOGOS];
       if (bundled) return bundled;
+      const via = getRemoteBrandLogo(rule.sourceBrand);
+      if (via) return via;
     }
   }
   return undefined;
@@ -284,7 +318,8 @@ function getLocalDomainLogo(domain: string): ImageSourcePropType | undefined {
 export function getClaimBrandLogo(brand: string | null | undefined): ImageSourcePropType | undefined {
   const key = normalizeBrand(brand);
   if (!key) return undefined;
-  return getLocalBrandLogo(key);
+  // Prefer Hunter (remote) when we know the right host; fallback to bundled assets.
+  return getRemoteBrandLogo(key) ?? getLocalBrandLogo(key);
 }
 
 /**
@@ -298,11 +333,24 @@ export function getBrandLogoForWatchDisplay(
   if (key) {
     const local = getLocalBrandLogo(key);
     if (local) return local;
+    const byBrand = getRemoteBrandLogo(key);
+    if (byBrand) return byBrand;
   }
   const domainKey = normalizeBrand(breachDomain).toLowerCase();
   if (domainKey) {
     const local = getLocalDomainLogo(domainKey);
     if (local) return local;
+    const host = domainKey.replace(/^https?:\/\//i, "").split("/")[0]?.replace(/^www\./i, "") ?? "";
+    if (host) {
+      const cacheKey = host.toLowerCase();
+      const fromCache = REMOTE_LOGO_CACHE.get(cacheKey);
+      if (fromCache) return fromCache;
+      const uri = hunterBrandLogoUri(host);
+      if (!uri) return undefined;
+      const src: ImageSourcePropType = { uri };
+      REMOTE_LOGO_CACHE.set(cacheKey, src);
+      return src;
+    }
   }
   return undefined;
 }

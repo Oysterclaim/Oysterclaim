@@ -2,7 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import { emitAppEvent } from "../lib/appEvents";
 import { mergeQueueStateForCanonicalClaimIds, resolveCanonicalClaimId } from "../lib/claimIdAliases";
 import type { QueueStatus } from "../types";
-import { readQueueState, writeQueueState } from "../storage/queue";
+import { getCachedQueueState, hasCachedQueueState, readQueueState, writeQueueState } from "../storage/queue";
 import { markSubmittedClaimBillingUnlock } from "../storage/payment";
 
 type QueueContextValue = {
@@ -49,10 +49,11 @@ function queuePersistSignature(s: {
 }
 
 export function QueueProvider({ children }: { children: React.ReactNode }) {
-  const [ready, setReady] = useState(false);
-  const [ids, setIds] = useState<string[]>([]);
-  const [statusById, setStatusById] = useState<Record<string, QueueStatus | undefined>>({});
-  const [submittedAtById, setSubmittedAtById] = useState<Record<string, string | undefined>>({});
+  const cachedQueueState = getCachedQueueState();
+  const [ready, setReady] = useState(hasCachedQueueState());
+  const [ids, setIds] = useState<string[]>(cachedQueueState.ids);
+  const [statusById, setStatusById] = useState<Record<string, QueueStatus | undefined>>(cachedQueueState.statusById);
+  const [submittedAtById, setSubmittedAtById] = useState<Record<string, string | undefined>>(cachedQueueState.submittedAtById);
 
   useEffect(() => {
     let cancelled = false;

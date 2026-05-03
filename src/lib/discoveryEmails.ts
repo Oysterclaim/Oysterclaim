@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { supabase } from "./supabase";
-import { isFailedEmailDiscoveryProviderStatus, triggerEmailDiscoveryScan } from "./emailDiscovery";
+import { triggerEmailDiscoveryScan } from "./emailDiscovery";
+import { ensureSupabaseUserSession, getCurrentSupabaseUserId } from "./supabaseSession";
 
 export type DiscoveryEmailRecord = {
   id: string;
@@ -33,24 +34,6 @@ function humanizeDiscoveryEmailError(message: string): string {
     return "Couldn't add that email right now. Try again in a moment.";
   }
   return message;
-}
-
-function getHibpFailure(
-  statuses: Awaited<ReturnType<typeof triggerEmailDiscoveryScan>>["providerStatuses"],
-): { reason?: string; error?: string } | null {
-  for (const status of statuses) {
-    if (status.provider === "hibp" && isFailedEmailDiscoveryProviderStatus(status) && !status.skipped) {
-      return status;
-    }
-  }
-  return null;
-}
-
-async function getCurrentSessionUserId(): Promise<string> {
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
-  return String(session?.user?.id ?? "").trim();
 }
 
 async function readLocalDiscoveryEmails(): Promise<DiscoveryEmailRecord[]> {
@@ -194,7 +177,7 @@ async function syncRemoteDiscoveryEmail(userId: string, email: string, isPrimary
 
 export async function listDiscoveryEmails(): Promise<DiscoveryEmailRecord[]> {
   const localItems = await readLocalDiscoveryEmails();
-  const userId = await getCurrentSessionUserId();
+  const userId = await getCurrentSupabaseUserId();
   if (!userId) return enforceSinglePrimary(localItems).filter((item) => item.status === "active");
 
   const remoteItems = await fetchRemoteDiscoveryEmails(userId);
@@ -221,21 +204,17 @@ export async function addDiscoveryEmail(email: string): Promise<DiscoveryEmailRe
   const nextLocalItems = upsertLocalDiscoveryEmail(localItems, normalized);
   await writeLocalDiscoveryEmails(nextLocalItems);
 
-  const userId = await getCurrentSessionUserId();
-  if (userId) {
+  try {
+    const userId = await ensureSupabaseUserSession();
     const primaryItem = nextLocalItems.find((item) => item.status === "active" && item.is_primary);
     await syncRemoteDiscoveryEmail(userId, normalized, primaryItem?.email_normalized === normalized ? true : undefined);
+  } catch {
+    // Keep the local add and scan path working even if auth is temporarily unavailable.
   }
 
   const scanResult = await triggerEmailDiscoveryScan({ email: normalized, trigger: "manual" });
   if (!scanResult.ok) {
-    const blockingFailure = getHibpFailure(scanResult.providerStatuses);
-    if (blockingFailure?.reason === "rate_limited") {
-      return nextLocalItems.filter((item) => item.status === "active");
-    }
-    if (blockingFailure && blockingFailure.error) {
-      throw new Error(humanizeDiscoveryEmailError(blockingFailure.error));
-    }
+    return nextLocalItems.filter((item) => item.status === "active");
   }
 
   const scannedItems = upsertLocalDiscoveryEmail(await readLocalDiscoveryEmails(), normalized, {
@@ -253,13 +232,7 @@ export async function rescanDiscoveryEmail(email: string): Promise<void> {
 
   const scanResult = await triggerEmailDiscoveryScan({ email: normalized, trigger: "manual" });
   if (!scanResult.ok) {
-    const blockingFailure = getHibpFailure(scanResult.providerStatuses);
-    if (blockingFailure?.reason === "rate_limited") {
-      return;
-    }
-    if (blockingFailure && blockingFailure.error) {
-      throw new Error(humanizeDiscoveryEmailError(blockingFailure.error));
-    }
+    return;
   }
 
   const next = upsertLocalDiscoveryEmail(await readLocalDiscoveryEmails(), normalized, {
@@ -292,7 +265,7 @@ export async function removeDiscoveryEmail(email: string): Promise<DiscoveryEmai
 
   await writeLocalDiscoveryEmails(next);
 
-  const userId = await getCurrentSessionUserId();
+  const userId = await getCurrentSupabaseUserId();
   if (userId) {
     const { error } = await supabase
       .from("user_discovery_emails")

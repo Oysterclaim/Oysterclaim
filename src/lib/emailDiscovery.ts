@@ -1,4 +1,4 @@
-import { triggerHIBPBreachScan, type HIBPScanTrigger } from "./hibpDiscovery";
+import { triggerHIBPBreachScan, type HIBPScanTrigger, type HibpPreviewBreach } from "./hibpDiscovery";
 import { clearHibpRetry, isHibpRateLimitedError, scheduleHibpRetry } from "./hibpRetryQueue";
 import type { UserClaimCandidate, UserWatchItem } from "../types";
 
@@ -12,6 +12,7 @@ export type EmailDiscoveryScanResult = {
   ok: boolean;
   mappedCandidates: UserClaimCandidate[];
   watchItems: UserWatchItem[];
+  previewBreaches: HibpPreviewBreach[];
   providerStatuses: EmailDiscoveryProviderStatus[];
 };
 
@@ -72,7 +73,9 @@ export async function triggerEmailDiscoveryScan(args: TriggerEmailDiscoveryArgs)
   const providerStatuses: EmailDiscoveryProviderStatus[] = [];
 
   const hibpResult = await triggerHIBPBreachScan(args);
+  let previewBreaches: HibpPreviewBreach[] = [];
   if (hibpResult.ok) {
+    previewBreaches = hibpResult.previewBreaches ?? [];
     await clearHibpRetry(args.email);
     providerStatuses.push({
       provider: "hibp",
@@ -110,6 +113,7 @@ export async function triggerEmailDiscoveryScan(args: TriggerEmailDiscoveryArgs)
     ok: providerStatuses.some((status) => status.ok),
     mappedCandidates,
     watchItems,
+    previewBreaches,
     providerStatuses,
   };
 }

@@ -1,6 +1,7 @@
-import * as WebBrowser from "expo-web-browser";
 import Constants from "expo-constants";
+import * as WebBrowser from "./browserSession";
 import { beginLocalOAuthFlow, endLocalOAuthFlow } from "./oauthFlow";
+import { logWarn } from "./runtimeLogger";
 import { completeSecureSupabaseOAuthFromUrl, prepareSecureOAuthRedirect } from "./secureOAuth";
 import { supabase } from "./supabase";
 
@@ -11,12 +12,12 @@ const authExtra =
 const OAUTH_REDIRECT_URL =
   (authExtra.gmailRedirectUri ?? process.env.EXPO_PUBLIC_GMAIL_REDIRECT_URI ?? APP_CALLBACK_URL).trim() ||
   APP_CALLBACK_URL;
-const EXPECTED_HOSTED_REDIRECT = "https://tryclaimly.app/auth/gmail";
+const EXPECTED_HOSTED_REDIRECT = "https://oysterclaim.com/auth/gmail";
 
 function isHostedRedirectConfigured(): boolean {
   try {
     const parsed = new URL(OAUTH_REDIRECT_URL);
-    return parsed.protocol === "https:" && parsed.hostname === "tryclaimly.app" && parsed.pathname === "/auth/gmail";
+    return parsed.protocol === "https:" && parsed.hostname === "oysterclaim.com" && parsed.pathname === "/auth/gmail";
   } catch {
     return false;
   }
@@ -32,7 +33,7 @@ export async function startGmailOAuthAsync(): Promise<GmailAuthResult> {
   if (!isHostedRedirectConfigured()) {
     const msg = `Gmail OAuth redirect is misconfigured. Set EXPO_PUBLIC_GMAIL_REDIRECT_URI=${EXPECTED_HOSTED_REDIRECT}`;
     if (__DEV__) {
-      console.warn(msg);
+      logWarn(msg);
     } else {
       return { error: msg };
     }

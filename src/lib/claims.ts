@@ -223,8 +223,16 @@ export function formatClaimTitleForDisplay(
   claim: Pick<ClaimCard, "title" | "country_code">,
   profileCountry: string | null | undefined,
 ): string {
-  const rawTitle = String(claim.title || "").trim();
+  let rawTitle = String(claim.title || "").trim();
   if (!rawTitle) return "";
+
+  rawTitle = rawTitle
+    .replace(/\s+\((Track)\)$/i, "")
+    .replace(/\s+(Class Action\s+)?Settlement$/i, "")
+    .replace(/\s+Litigation$/i, "")
+    .replace(/\s+Lawsuit$/i, "")
+    .trim();
+
   if (String(profileCountry || "").trim().toUpperCase() !== "CA") return rawTitle;
   if (getClaimCountryCode(claim) !== "CA") return rawTitle;
   return rawTitle.replace(/\s+\((Canada|Canada Track)\)$/i, "").trim();

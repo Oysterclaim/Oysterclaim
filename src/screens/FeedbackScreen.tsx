@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Alert, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { AppScreenHeader } from "../components/AppScreenHeader";
 import { supabase } from "../lib/supabase";
 import { emitAppEvent } from "../lib/appEvents";
 import type { RootStackParamList } from "../navigation/types";
@@ -29,20 +30,20 @@ export function FeedbackScreen({ navigation }: Props) {
       Alert.alert("Add feedback", "Write a quick note before sending.");
       return;
     }
-    if (!session?.user?.id) {
-      Alert.alert("Sign in required", "Please sign in before sending feedback.");
-      return;
-    }
 
     setSending(true);
     try {
-      const { error } = await supabase.from("user_feedback_submissions").insert({
-        user_id: session.user.id,
-        email: session.user.email ?? null,
-        kind,
-        message: trimmed,
+      const { data, error: responseError } = await supabase.functions.invoke("submit-feedback", {
+        body: {
+          email: session?.user?.email ?? null,
+          kind,
+          message: trimmed,
+        },
       });
-      if (error) throw error;
+      if (responseError) throw new Error(responseError.message || "Please try again.");
+      if (data && typeof data === "object" && "error" in data) {
+        throw new Error(String((data as { error?: string }).error || "Please try again."));
+      }
 
       void emitAppEvent("feedback_submitted", {
         properties: {
@@ -62,13 +63,7 @@ export function FeedbackScreen({ navigation }: Props) {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <View style={styles.header}>
-        <Pressable onPress={() => navigation.goBack()} style={styles.headerBack}>
-          <Text style={styles.headerBackText}>Back</Text>
-        </Pressable>
-        <Text style={styles.headerTitle}>Feedback</Text>
-        <View style={styles.headerSpacer} />
-      </View>
+      <AppScreenHeader title="Feedback" showBack onBackPress={() => navigation.goBack()} />
 
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <Text style={styles.title}>What should we improve?</Text>
@@ -110,20 +105,6 @@ export function FeedbackScreen({ navigation }: Props) {
 
 const styles = {
   safe: { flex: 1, backgroundColor: colors.bg },
-  header: {
-    paddingHorizontal: 18,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-    flexDirection: "row" as const,
-    alignItems: "center" as const,
-    justifyContent: "space-between" as const,
-    backgroundColor: colors.bg,
-  },
-  headerBack: { minWidth: 58, height: 36, alignItems: "flex-start" as const, justifyContent: "center" as const },
-  headerBackText: { fontSize: 15, fontWeight: "700" as const, color: colors.primary },
-  headerTitle: { fontSize: 20, fontWeight: "900" as const, color: colors.primary },
-  headerSpacer: { width: 58, height: 36 },
   container: {
     padding: 18,
     paddingBottom: 36,

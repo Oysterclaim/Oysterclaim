@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Alert, Linking, Platform, Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { AppScreenHeader } from "../components/AppScreenHeader";
 import { BrandLogo } from "../components/BrandLogo";
 import type { RootStackParamList } from "../navigation/types";
 import { colors } from "../theme";
@@ -18,7 +19,7 @@ import {
 } from "../lib/claims";
 import { emitAppEvent } from "../lib/appEvents";
 import { isClaimInlineFilingSupportedOnWeb } from "../lib/webClaimFilingSupport";
-import { readProfile } from "../storage/profile";
+import { getCachedProfile, hasCachedProfile, readProfile } from "../storage/profile";
 
 type Props = NativeStackScreenProps<RootStackParamList, "ClaimDetails">;
 
@@ -34,7 +35,9 @@ export function ClaimDetailsScreen({ navigation, route }: Props) {
   const roomy = width > 430;
   const horizontalPad = compact ? 14 : roomy ? 24 : 18;
   const { claim } = route.params;
-  const [profileCountry, setProfileCountry] = useState("US");
+  const [profileCountry, setProfileCountry] = useState(() =>
+    hasCachedProfile() && String(getCachedProfile().country || "US").trim().toUpperCase() === "CA" ? "CA" : "US",
+  );
   const queue = useQueue();
 
   const closed = isClaimClosed(claim);
@@ -98,6 +101,7 @@ export function ClaimDetailsScreen({ navigation, route }: Props) {
 
   return (
     <SafeAreaView style={styles.safe}>
+      <AppScreenHeader title="Claim details" showBack onBackPress={() => navigation.goBack()} horizontalPad={horizontalPad} />
       <ScrollView contentContainerStyle={[styles.container, { paddingHorizontal: horizontalPad }]}>
         <BrandLogo brand={claim.brand} size={64} borderRadius={14} imageStyle={styles.logo} />
         <Text style={styles.title}>{formatClaimTitleForDisplay(claim, profileCountry)}</Text>

@@ -67,8 +67,9 @@ export function useClaimLifecycle() {
   const { session } = useAuth();
   const queue = useQueue();
   const { claimById } = useClaimCatalog();
-  const { events } = useGmailUpdates(400, 45_000);
-  const { byClaimId: payoutByClaimId, claimIds: payoutClaimIds } = usePayoutSignals(45_000);
+  const { events } = useGmailUpdates(400, 0);
+  const { byClaimId: payoutByClaimId, claimIds: payoutClaimIds } = usePayoutSignals(0);
+  const [localStateLoaded, setLocalStateLoaded] = useState(false);
   const [manualPayoutByClaimId, setManualPayoutByClaimId] = useState<Record<string, { cents: number; at: string }>>(
     {},
   );
@@ -84,6 +85,7 @@ export function useClaimLifecycle() {
     setManualPayoutByClaimId(manual);
     setOutcomeFeeSkippedIds(skipped);
     setDismissedClaimIds(dismissed);
+    setLocalStateLoaded(true);
   }, []);
 
   useEffect(() => {
@@ -253,6 +255,7 @@ export function useClaimLifecycle() {
     totalRecoveredCents,
     queuedClaimIds,
     outcomeFeeSkippedIds,
+    localStateLoaded,
     refreshOutcomeLocalState,
   };
 }

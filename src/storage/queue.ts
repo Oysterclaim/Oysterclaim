@@ -8,6 +8,10 @@ type QueueState = {
 };
 
 const STORAGE_KEY = "claimly_queue_v1";
+const EMPTY_QUEUE_STATE: QueueState = { ids: [], statusById: {}, submittedAtById: {} };
+
+let cachedQueueState: QueueState = EMPTY_QUEUE_STATE;
+let cachedQueueLoaded = false;
 
 function normalizeIds(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
@@ -47,15 +51,33 @@ export async function readQueueState(): Promise<QueueState> {
   const raw = await AsyncStorage.getItem(STORAGE_KEY);
   const parsed = safeParse(raw);
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-    return { ids: [], statusById: {}, submittedAtById: {} };
+    cachedQueueState = EMPTY_QUEUE_STATE;
+    cachedQueueLoaded = true;
+    return cachedQueueState;
   }
   const obj = parsed as Partial<QueueState>;
   const ids = normalizeIds(obj.ids);
   const statusById = obj.statusById && typeof obj.statusById === "object" ? (obj.statusById as QueueState["statusById"]) : {};
   const submittedAtById = normalizeTimestampMap(obj.submittedAtById);
-  return { ids, statusById, submittedAtById };
+  cachedQueueState = { ids, statusById, submittedAtById };
+  cachedQueueLoaded = true;
+  return cachedQueueState;
 }
 
 export async function writeQueueState(next: QueueState): Promise<void> {
+  cachedQueueState = next;
+  cachedQueueLoaded = true;
   await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+}
+
+export function getCachedQueueState(): QueueState {
+  return cachedQueueState;
+}
+
+export function hasCachedQueueState(): boolean {
+  return cachedQueueLoaded;
+}
+
+export async function prewarmQueueState(): Promise<void> {
+  await readQueueState();
 }

@@ -62,3 +62,6 @@ verify_jwt = false
 
 [functions.ingest-court-events]
 verify_jwt = false
+
+[functions.submit-feedback]
+verify_jwt = false

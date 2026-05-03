@@ -1,4 +1,5 @@
 import Constants from "expo-constants";
+import { logWarn } from "./runtimeLogger";
 import { supabase, supabaseAnonKeyForEdgeFunctions } from "./supabase";
 
 const extra = (Constants.expoConfig as { extra?: { claimlyApiUrl?: string; supabaseAnonKey?: string } } | undefined)?.extra ?? {};
@@ -18,7 +19,7 @@ async function getAuthHeaders(options?: { forceRefresh?: boolean }): Promise<Rec
         return headers;
       }
       if (refreshError) {
-        console.warn("[paymentApi] Failed to refresh session:", refreshError.message);
+        logWarn("[paymentApi] Failed to refresh session", refreshError.message);
       }
     }
 
@@ -33,10 +34,10 @@ async function getAuthHeaders(options?: { forceRefresh?: boolean }): Promise<Rec
       return headers;
     }
     if (error || !session) {
-      console.warn("[paymentApi] No session. Payment requires sign-in.");
+      logWarn("[paymentApi] No session. Payment requires sign-in");
     }
   } catch (err) {
-    console.warn("[paymentApi] Failed to get session:", err);
+    logWarn("[paymentApi] Failed to get session", err);
   }
   return headers;
 }

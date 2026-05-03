@@ -18,7 +18,7 @@ const CLAIM_ADMIN_EMAILS: Record<string, string[]> = {
   "la-times-cipa-tracker-3b13aa5c": ["ksa.info@kroll.com", "info@bursor.com"],
 };
 
-const INTERNAL_BLOCKLIST = ["tryclaimly.app", "claimly.com"];
+const INTERNAL_BLOCKLIST = ["oysterclaim.com", "tryclaimly.app", "claimly.com"];
 const LOCALPART_BAD_HINTS = ["no-reply", "noreply", "donotreply", "webmaster"];
 const LOCALPART_GOOD_HINTS = ["info", "admin", "administrator", "claims", "support", "settlement", "contact"];
 
@@ -65,7 +65,7 @@ function buildCandidateUrls(claim: ClaimCard | null, adapter?: Adapter | null): 
   const urls: string[] = [];
   const add = (value: string | null | undefined) => {
     const next = String(value || "").trim();
-    if (!next.startsWith("http://") && !next.startsWith("https://")) return;
+    if (!next.startsWith("https://")) return;
     urls.push(next);
   };
 

@@ -1,5 +1,6 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Crypto from "expo-crypto";
+import { getSecureItem, setSecureItem } from "../storage/secureKeyValue";
+import { isTrustedAuthRedirectUrl } from "./trustedAuthRedirect";
 import { isSupabaseConfigured, supabase } from "./supabase";
 
 export type OAuthFlow = "auth_google" | "gmail_connect";
@@ -15,6 +16,7 @@ type OAuthAttemptMap = Partial<Record<OAuthFlow, OAuthAttempt>>;
 
 export type OAuthValidationReason =
   | "invalid_callback_url"
+  | "untrusted_callback_origin"
   | "missing_attempt"
   | "attempt_expired"
   | "missing_markers"
@@ -58,21 +60,21 @@ function toRedactedErrorCode(message: string): string {
 }
 
 async function readAttemptMap(): Promise<OAuthAttemptMap> {
-  const raw = await AsyncStorage.getItem(OAUTH_ATTEMPTS_KEY);
+  const raw = await getSecureItem(OAUTH_ATTEMPTS_KEY);
   const parsed = safeParse(raw);
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
   return parsed as OAuthAttemptMap;
 }
 
 async function writeAttemptMap(map: OAuthAttemptMap): Promise<void> {
-  await AsyncStorage.setItem(OAUTH_ATTEMPTS_KEY, JSON.stringify(map));
+  await setSecureItem(OAUTH_ATTEMPTS_KEY, JSON.stringify(map));
 }
 
 async function getOrCreateSecuritySessionId(): Promise<string> {
-  const existing = await AsyncStorage.getItem(OAUTH_SECURITY_SESSION_KEY);
+  const existing = await getSecureItem(OAUTH_SECURITY_SESSION_KEY);
   if (existing && existing.trim().length > 0) return existing;
   const created = Crypto.randomUUID();
-  await AsyncStorage.setItem(OAUTH_SECURITY_SESSION_KEY, created);
+  await setSecureItem(OAUTH_SECURITY_SESSION_KEY, created);
   return created;
 }
 
@@ -136,6 +138,8 @@ function reasonToMessage(reason: OAuthValidationReason): string {
   switch (reason) {
     case "invalid_callback_url":
       return "Google callback was invalid. Please try again.";
+    case "untrusted_callback_origin":
+      return "Google callback came from an untrusted redirect. Please try again.";
     case "missing_attempt":
       return "Security check failed. Please restart Google sign-in.";
     case "attempt_expired":
@@ -157,6 +161,11 @@ export async function validateSecureOAuthCallback(
   flow: OAuthFlow,
   callbackUrl: string,
 ): Promise<{ ok: true; parsed: URL } | { ok: false; reason: OAuthValidationReason }> {
+  if (!isTrustedAuthRedirectUrl(callbackUrl)) {
+    await emitOAuthEvent("oauth_callback_validation_failed", { flow, reason: "untrusted_callback_origin" }, callbackUrl);
+    return { ok: false, reason: "untrusted_callback_origin" };
+  }
+
   let parsed: URL;
   try {
     parsed = new URL(callbackUrl);

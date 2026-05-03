@@ -18,11 +18,6 @@ type EventOptions = {
   properties?: Record<string, unknown>;
 };
 
-type ExpoExtra = {
-  posthogHost?: string;
-  posthogKey?: string;
-};
-
 function truncate(value: string): string {
   if (value.length <= MAX_STRING_LENGTH) return value;
   return value.slice(0, MAX_STRING_LENGTH);
@@ -85,17 +80,6 @@ function appVersion(): string | null {
   return fromManifest || null;
 }
 
-function getPostHogConfig(): { host: string; key: string } | null {
-  const extra = (Constants.expoConfig?.extra ?? {}) as ExpoExtra;
-  const host = String(extra.posthogHost ?? process.env.EXPO_PUBLIC_POSTHOG_HOST ?? "").trim();
-  const key = String(extra.posthogKey ?? process.env.EXPO_PUBLIC_POSTHOG_KEY ?? "").trim();
-  if (!host || !key) return null;
-  return {
-    host: host.replace(/\/+$/, ""),
-    key,
-  };
-}
-
 async function getOrCreateSessionId(): Promise<string> {
   const existing = await AsyncStorage.getItem(APP_EVENTS_SESSION_KEY);
   const current = String(existing || "").trim();
@@ -105,40 +89,13 @@ async function getOrCreateSessionId(): Promise<string> {
   return created;
 }
 
-async function sendToPostHog(
-  eventName: string,
-  sessionId: string,
-  path: string | null,
-  properties: Record<string, JsonValue>,
-): Promise<void> {
-  const config = getPostHogConfig();
-  if (!config) return;
-
-  await fetch(`${config.host}/capture/`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      api_key: config.key,
-      event: eventName,
-      distinct_id: sessionId,
-      properties: {
-        ...properties,
-        $current_url: path ?? undefined,
-        $pathname: path ?? undefined,
-        distinct_id: sessionId,
-        session_id: sessionId,
-      },
-    }),
-  });
-}
-
 export async function emitAppEvent(eventName: string, options?: EventOptions): Promise<void> {
   const name = String(eventName || "").trim();
   if (!name) return;
 
   try {
+    if (!isSupabaseConfigured) return;
+
     const sessionId = await getOrCreateSessionId();
     const path = sanitizePath(options?.path ?? null);
     const baseProperties: Record<string, unknown> = {
@@ -147,21 +104,12 @@ export async function emitAppEvent(eventName: string, options?: EventOptions): P
       app_version: appVersion(),
     };
     const sanitizedProperties = toRecord(toJsonValue(baseProperties));
-
-    const jobs: Array<PromiseLike<unknown>> = [sendToPostHog(name, sessionId, path, sanitizedProperties)];
-
-    if (isSupabaseConfigured) {
-      jobs.push(
-        supabase.from("app_events").insert({
-          session_id: sessionId,
-          event_name: name,
-          path,
-          properties: sanitizedProperties,
-        }),
-      );
-    }
-
-    await Promise.allSettled(jobs);
+    await supabase.from("app_events").insert({
+      session_id: sessionId,
+      event_name: name,
+      path,
+      properties: sanitizedProperties,
+    });
   } catch {
     // Best-effort only.
   }

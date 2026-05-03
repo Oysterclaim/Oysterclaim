@@ -1,9 +1,9 @@
 import { useEffect, useRef } from "react";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { DeviceEventEmitter, NativeModules, Platform } from "react-native";
 import { emitAppEvent } from "../lib/appEvents";
 import { ENABLE_ANDROID_NOTIFICATION_SIGNALS } from "../lib/featureFlags";
 import { sendAndroidNotificationSignals, type AndroidNotificationSignal } from "../lib/notificationSignals";
+import { getSecureItem, removeSecureItem, setSecureItem } from "../storage/secureKeyValue";
 
 type UseAndroidNotificationSignalsArgs = {
   enabled: boolean;
@@ -102,12 +102,16 @@ async function writePersistedQueue(storageKey: string, queue: AndroidNotificatio
     queue.length > MAX_PERSISTED_QUEUE_SIZE
       ? queue.slice(-MAX_PERSISTED_QUEUE_SIZE)
       : queue;
+  if (trimmed.length === 0) {
+    await removeSecureItem(storageKey);
+    return;
+  }
   const payload: PersistedSignalQueue = {
     version: QUEUE_STORAGE_VERSION,
     queue: trimmed,
     updatedAt: new Date().toISOString(),
   };
-  await AsyncStorage.setItem(storageKey, JSON.stringify(payload));
+  await setSecureItem(storageKey, JSON.stringify(payload));
 }
 
 export function useAndroidNotificationSignals({ enabled, userId }: UseAndroidNotificationSignalsArgs) {
@@ -246,7 +250,7 @@ export function useAndroidNotificationSignals({ enabled, userId }: UseAndroidNot
     }
 
     async function hydrateQueue() {
-      const persistedRaw = await AsyncStorage.getItem(storageKey);
+      const persistedRaw = await getSecureItem(storageKey);
       const persistedQueue = parsePersistedQueue(persistedRaw);
       queueRef.current = persistedQueue;
       loadedRef.current = true;

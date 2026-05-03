@@ -1,5 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Crypto from "expo-crypto";
+import { logWarn } from "./runtimeLogger";
 import { isSupabaseConfigured, supabase } from "./supabase";
 
 export type SubmissionSource = "webview_overlay" | "run_screen" | "auto_detection";
@@ -135,7 +136,7 @@ export async function recordClaimSubmittedAttestation(options: RecordSubmissionO
   // Always emit event history; this also acts as fallback if the table is missing.
   await emitSubmissionEvent(userId, claimId, options.source, evidenceTier, currentUrl, nowIso);
 
-  if (!wroteSubmissionTable && __DEV__) {
-    console.warn("[Oyster] user_claim_submissions upsert failed; used app_events fallback only.");
+  if (!wroteSubmissionTable) {
+    logWarn("[Oyster] user_claim_submissions upsert failed; used app_events fallback only");
   }
 }
