@@ -42,7 +42,9 @@ module.exports = {
     orientation: "default",
     icon: "./assets/adaptive-icon.png",
     userInterfaceStyle: "light",
-    newArchEnabled: true,
+    // Disabled: Play pre-launch on Android 16 / 16KB-page devices showed a black screen; New Arch + native
+    // modules (e.g. MMKV/Nitro) is a common failure mode until all .so blobs are 16KB-aligned on that stack.
+    newArchEnabled: false,
     splash: {
       image: "./assets/adaptive-icon.png",
       resizeMode: "contain",
@@ -75,6 +77,8 @@ module.exports = {
           "expo-font",
           "expo-keep-awake",
           "expo-linking",
+          // JS uses `src/shims/asyncStorage` via Metro; native AsyncStorage was null in release → black screen.
+          "@react-native-async-storage/async-storage",
         ],
       },
     },
@@ -85,6 +89,9 @@ module.exports = {
         {
           android: {
             minSdkVersion: 29,
+            // Match Play target expectations; ensures modern AGP/alignment behavior for release builds.
+            compileSdkVersion: 35,
+            targetSdkVersion: 35,
           },
         },
       ],

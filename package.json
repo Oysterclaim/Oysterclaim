@@ -4,7 +4,7 @@
   "private": true,
   "main": "index.ts",
   "scripts": {
-    "postinstall": "node scripts/patch-react-native-webview-android.cjs && node scripts/patch-async-storage-to-mmkv.cjs && node scripts/patch-expo-md5-android.cjs && node scripts/patch-expo-runtime-md5-jars.cjs && node scripts/patch-expo-crypto-android.cjs && node scripts/patch-expo-autolinking-md5-android.cjs && node scripts/patch-expo-filesystem-storage-android.cjs && node scripts/patch-expo-logging-android.cjs && node scripts/patch-react-native-logging-android.cjs && node scripts/patch-react-native-screens-android.cjs && node scripts/patch-expo-modules-core-android.cjs && node scripts/patch-react-native-ghost-findings-android.cjs && node scripts/patch-react-runtime-ghost-strings-jars.cjs && node scripts/patch-hardcoded-strings-android-jars.cjs && node scripts/patch-sha1-android-jars.cjs && node scripts/patch-external-storage-android-jars.cjs && node scripts/patch-react-native-android-edge-play.cjs",
+    "postinstall": "node scripts/patch-react-native-webview-android.cjs && node scripts/patch-expo-md5-android.cjs && node scripts/patch-expo-runtime-md5-jars.cjs && node scripts/patch-expo-crypto-android.cjs && node scripts/patch-expo-autolinking-md5-android.cjs && node scripts/patch-expo-filesystem-storage-android.cjs && node scripts/patch-expo-logging-android.cjs && node scripts/patch-react-native-logging-android.cjs && node scripts/patch-react-native-screens-android.cjs && node scripts/patch-expo-modules-core-android.cjs && node scripts/patch-react-native-ghost-findings-android.cjs && node scripts/patch-react-runtime-ghost-strings-jars.cjs && node scripts/patch-hardcoded-strings-android-jars.cjs && node scripts/patch-sha1-android-jars.cjs && node scripts/patch-external-storage-android-jars.cjs && node scripts/patch-react-native-android-edge-play.cjs",
     "patch:android-runtime-jars": "node scripts/patch-android-runtime-jars.cjs",
     "patch:android-logging-jars": "node scripts/patch-fbcore-logging-jars.cjs",
     "patch:imagepipeline-tempfile-jars": "node scripts/patch-imagepipeline-tempfile-jars.cjs",
@@ -35,7 +35,8 @@
           "expo-file-system",
           "expo-font",
           "expo-keep-awake",
-          "expo-linking"
+          "expo-linking",
+          "@react-native-async-storage/async-storage"
         ]
       }
     }
@@ -58,10 +59,10 @@
     "react-native": "0.81.5",
     "react-native-get-random-values": "~1.11.0",
     "react-native-mmkv": "^4.3.1",
-    "react-native-nitro-modules": "^0.35.0",
+    "react-native-nitro-modules": "^0.35.6",
     "react-native-safe-area-context": "~5.6.0",
     "react-native-screens": "~4.16.0",
-    "react-native-svg": "^15.12.1",
+    "react-native-svg": "15.12.1",
     "react-native-url-polyfill": "^3.0.0",
     "react-native-web": "^0.21.0",
     "react-native-webview": "13.15.0"
