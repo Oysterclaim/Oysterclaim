@@ -50,6 +50,7 @@ const adapter048 = require("../../data/adapters/claim-48-gamespot-cipa-settlemen
 const adapter049 = require("../../data/adapters/claim-49-usaa-late-fee-litigation.json");
 const adapter050 = require("../../data/adapters/claim-50-pregon-v-state-farm-settlement.json");
 const adapter051 = require("../../data/adapters/claim-51-northwestern-covid-tuition-refund.json");
+const adapter052 = require("../../data/adapters/claim-52-nissan-north-america-data-breach-settlement-867e5f34.json");
 
 // Registry of all adapters
 const ADAPTER_REGISTRY: Adapter[] = [];
@@ -115,6 +116,7 @@ registerAdapter(adapter048, "claim-48-gamespot-cipa-settlement");
 registerAdapter(adapter049, "claim-49-usaa-late-fee-litigation");
 registerAdapter(adapter050, "claim-50-pregon-v-state-farm-settlement");
 registerAdapter(adapter051, "claim-51-northwestern-covid-tuition-refund");
+registerAdapter(adapter052, "claim-52-nissan-north-america-data-breach-settlement-867e5f34");
 
 /**
  * Get an adapter by claim_id.

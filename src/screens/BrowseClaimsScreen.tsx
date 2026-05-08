@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Alert, Image, Pressable, ScrollView, Text, TextInput, View, useWindowDimensions } from "react-native";
+import { Alert, Pressable, ScrollView, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -16,6 +16,7 @@ import {
   dedupeClaimsById,
   formatClaimTitleForDisplay,
   formatClaimUpTo,
+  isClaimIdRequired,
 } from "../lib/claims";
 import type { RootStackParamList } from "../navigation/types";
 import { useQueue } from "../state/QueueContext";
@@ -42,20 +43,28 @@ export function BrowseClaimsScreen({ navigation }: Props) {
   const { connected: gmailConnected, loading: gmailLoading } = useGmailConnected();
   const [showConnectGmailModal, setShowConnectGmailModal] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [noClaimIdFilter, setNoClaimIdFilter] = useState(false);
+  const [filtersExpanded, setFiltersExpanded] = useState(false);
   const profileCountry = claimsStore.profileCountry;
   const trackedClaimIds = useMemo(() => new Set(queue.ids), [queue.ids]);
 
   const normalizedSearchQuery = useMemo(() => searchQuery.trim().toLowerCase(), [searchQuery]);
   const displaySections = useMemo(() => {
     const sourceSections = claimsStore.browseSections;
-    if (!normalizedSearchQuery) return sourceSections;
     return sourceSections
       .map((section) => ({
         ...section,
-        claims: section.claims.filter((claim) => claimMatchesSearchQuery(claim, normalizedSearchQuery)),
+        claims: section.claims
+          .filter((claim) => (normalizedSearchQuery ? claimMatchesSearchQuery(claim, normalizedSearchQuery) : true))
+          .filter((claim) => {
+            if (!noClaimIdFilter) return true;
+            // "No claim ID" filter must match the runner's notice/secret gate.
+            // If the claim would show the "needs claim id" modal, it should NOT appear here.
+            return !isClaimIdRequired(claim);
+          }),
       }))
       .filter((section) => section.claims.length > 0);
-  }, [claimsStore.browseSections, normalizedSearchQuery]);
+  }, [claimsStore.browseSections, noClaimIdFilter, normalizedSearchQuery]);
 
   useEffect(() => {
     if (!normalizedSearchQuery) return;
@@ -66,6 +75,15 @@ export function BrowseClaimsScreen({ navigation }: Props) {
       },
     });
   }, [normalizedSearchQuery]);
+
+  useEffect(() => {
+    void emitAppEvent("browse_filter_toggled", {
+      properties: {
+        filter: "no_claim_id",
+        enabled: noClaimIdFilter,
+      },
+    });
+  }, [noClaimIdFilter]);
 
   const addToYourClaims = useCallback(
     async (claim: ClaimCard) => {
@@ -173,6 +191,27 @@ export function BrowseClaimsScreen({ navigation }: Props) {
             ) : null}
           </View>
         </View>
+
+        <View style={styles.filterRow}>
+          <Pressable
+            onPress={() => setFiltersExpanded((v) => !v)}
+            hitSlop={10}
+            style={[styles.filterButton, filtersExpanded && styles.filterButtonActive]}
+          >
+            <AppIcon name="filter" size={16} color={filtersExpanded ? colors.secondary : colors.textMuted} />
+          </Pressable>
+        </View>
+
+        {filtersExpanded ? (
+          <View style={styles.filtersExpandedRow}>
+            <Pressable
+              onPress={() => setNoClaimIdFilter((v) => !v)}
+              style={[styles.filterChip, noClaimIdFilter && styles.filterChipActive]}
+            >
+              <Text style={[styles.filterChipText, noClaimIdFilter && styles.filterChipTextActive]}>No claim ID</Text>
+            </Pressable>
+          </View>
+        ) : null}
 
         <View style={styles.gmailPromptSlot}>
           {claimsStore.loaded && !gmailLoading && !gmailConnected ? (
@@ -302,6 +341,53 @@ const styles = {
     height: 18,
     alignItems: "center" as const,
     justifyContent: "center" as const,
+  },
+  filterRow: {
+    flexDirection: "row" as const,
+    alignItems: "center" as const,
+    justifyContent: "flex-end" as const,
+    gap: 10,
+    marginTop: -6,
+    marginBottom: 14,
+  },
+  filterButton: {
+    width: 34,
+    height: 34,
+    borderRadius: 999,
+    alignItems: "center" as const,
+    justifyContent: "center" as const,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "rgba(21,63,51,0.10)",
+  },
+  filterButtonActive: {
+    backgroundColor: "rgba(33,122,85,0.08)",
+    borderColor: "rgba(33,122,85,0.22)",
+  },
+  filtersExpandedRow: {
+    flexDirection: "row" as const,
+    justifyContent: "flex-end" as const,
+    marginTop: -6,
+    marginBottom: 14,
+  },
+  filterChip: {
+    borderRadius: 999,
+    backgroundColor: "#FFFFFF",
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+  },
+  filterChipActive: {
+    borderWidth: 1,
+    borderColor: "rgba(33,122,85,0.30)",
+    backgroundColor: "rgba(33,122,85,0.10)",
+  },
+  filterChipText: {
+    fontSize: 12,
+    fontWeight: "900" as const,
+    color: colors.primary,
+  },
+  filterChipTextActive: {
+    color: colors.secondary,
   },
   gmailPromptSlot: {
     minHeight: 90,

@@ -146,6 +146,7 @@ export function WatchedClaimsScreen({ navigation }: Props) {
     notificationPreferenceKeys.length > 0;
 
   const loadScreenData = useCallback(async (activeRef?: { current: boolean }) => {
+    // Phase 1: load lightweight local state first so the screen becomes interactive immediately.
     const [profile, nextDiscoveryEmails, nextNotificationPreferenceKeys] = await Promise.all([
       readProfile().catch(() => null),
       listDiscoveryEmails().catch(() => []),
@@ -163,9 +164,15 @@ export function WatchedClaimsScreen({ navigation }: Props) {
       ),
     );
 
-    const watchGroups = await Promise.all(
-      allEmails.map((email) => listUserWatchItemsForEmail(email).catch(() => [])),
-    );
+    watchedClaimsScreenCache.loaded = true;
+    watchedClaimsScreenCache.discoveryEmails = [...profileDiscoveryEmail, ...activeDiscoveryEmails];
+    watchedClaimsScreenCache.notificationPreferenceKeys = nextNotificationPreferenceKeys;
+    if (activeRef && !activeRef.current) return;
+    setDiscoveryEmails([...profileDiscoveryEmail, ...activeDiscoveryEmails]);
+    setNotificationPreferenceKeys(nextNotificationPreferenceKeys);
+
+    // Phase 2: fetch watch items (can be slow / network-bound).
+    const watchGroups = await Promise.all(allEmails.map((email) => listUserWatchItemsForEmail(email).catch(() => [])));
 
     const dedupedWatchItems = Array.from(
       new Map(
@@ -202,13 +209,8 @@ export function WatchedClaimsScreen({ navigation }: Props) {
 
     if (activeRef && !activeRef.current) return;
     const curated = curateWatchItems(mergedWatchItems);
-    watchedClaimsScreenCache.loaded = true;
     watchedClaimsScreenCache.watchItems = curated;
-    watchedClaimsScreenCache.discoveryEmails = [...profileDiscoveryEmail, ...activeDiscoveryEmails];
-    watchedClaimsScreenCache.notificationPreferenceKeys = nextNotificationPreferenceKeys;
     setWatchItems(curated);
-    setDiscoveryEmails([...profileDiscoveryEmail, ...activeDiscoveryEmails]);
-    setNotificationPreferenceKeys(nextNotificationPreferenceKeys);
   }, [hiddenProfileDiscoveryEmails]);
 
   useFocusEffect(
@@ -347,49 +349,41 @@ export function WatchedClaimsScreen({ navigation }: Props) {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Future settlements</Text>
           <View style={styles.sectionBodyRail}>
-            {!watchedReady ? (
-              <View style={styles.railPlaceholder} />
-            ) : (
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.futureRail}
-              >
-                {FEATURED_FUTURE_ITEMS.map((item) => {
-                  const notificationsEnabled = notificationPreferenceKeys.includes(item.notificationKey);
-                  const buttonBusy = syncingNotificationKey === item.notificationKey;
-                  return (
-                    <View key={item.id} style={styles.futureCard}>
-                      <View style={styles.futureTopRow}>
-                        <View style={styles.logoWrap}>
-                          <BrandLogo brand={item.brand} size={44} borderRadius={12} imageStyle={styles.logo} />
-                        </View>
-                        <Pressable
-                          accessibilityRole="button"
-                          accessibilityLabel={`${notificationsEnabled ? "Turn off" : "Turn on"} alerts for ${item.title}`}
-                          disabled={Boolean(syncingNotificationKey)}
-                          hitSlop={8}
-                          onPress={() => void handleToggleNotification(item.notificationKey, item.title)}
-                          style={({ pressed }) => [
-                            styles.bellButton,
-                            notificationsEnabled && styles.bellButtonActive,
-                            (pressed || buttonBusy) && styles.bellButtonPressed,
-                            syncingNotificationKey && styles.bellButtonDisabled,
-                          ]}
-                        >
-                          {notificationsEnabled ? (
-                            <AppIcon name="notifications" size={18} color={colors.secondary} />
-                          ) : (
-                            <AppIcon name="bell" size={17} color={colors.textMuted} />
-                          )}
-                        </Pressable>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.futureRail}>
+              {FEATURED_FUTURE_ITEMS.map((item) => {
+                const notificationsEnabled = notificationPreferenceKeys.includes(item.notificationKey);
+                const buttonBusy = syncingNotificationKey === item.notificationKey;
+                return (
+                  <View key={item.id} style={styles.futureCard}>
+                    <View style={styles.futureTopRow}>
+                      <View style={styles.logoWrap}>
+                        <BrandLogo brand={item.brand} size={44} borderRadius={12} imageStyle={styles.logo} />
                       </View>
-                      <Text style={styles.cardTitle}>{item.title}</Text>
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={`${notificationsEnabled ? "Turn off" : "Turn on"} alerts for ${item.title}`}
+                        disabled={Boolean(syncingNotificationKey)}
+                        hitSlop={8}
+                        onPress={() => void handleToggleNotification(item.notificationKey, item.title)}
+                        style={({ pressed }) => [
+                          styles.bellButton,
+                          notificationsEnabled && styles.bellButtonActive,
+                          (pressed || buttonBusy) && styles.bellButtonPressed,
+                          syncingNotificationKey && styles.bellButtonDisabled,
+                        ]}
+                      >
+                        {notificationsEnabled ? (
+                          <AppIcon name="notifications" size={18} color={colors.secondary} />
+                        ) : (
+                          <AppIcon name="bell" size={17} color={colors.textMuted} />
+                        )}
+                      </Pressable>
                     </View>
-                  );
-                })}
-              </ScrollView>
-            )}
+                    <Text style={styles.cardTitle}>{item.title}</Text>
+                  </View>
+                );
+              })}
+            </ScrollView>
           </View>
         </View>
 

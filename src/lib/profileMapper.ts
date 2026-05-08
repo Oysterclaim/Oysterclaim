@@ -1,5 +1,5 @@
-import type { ProfileData } from "../../storage/profile";
-import { formatPostalForCountry, getCountryLabel, getRegionLabel } from "../geo";
+import type { ProfileData } from "../storage/profile";
+import { formatPostalForCountry, getCountryLabel, getRegionLabel } from "./geo";
 
 const PROFILE_KEY_ALIAS_MAP: Record<string, string> = {
   "identity.firstname": "identity.first_name",
@@ -44,11 +44,7 @@ export function resolveProfileValue(key: string, profile: ProfileData): string {
   if (normalized === "address.region" || normalized === "address.state") {
     return getRegionLabel(profile.country, profile.region);
   }
-  if (
-    normalized === "address.postal_code" ||
-    normalized === "address.postalcode" ||
-    normalized === "address.zip"
-  ) {
+  if (normalized === "address.postal_code" || normalized === "address.postalcode" || normalized === "address.zip") {
     return formatPostalForCountry(profile.country, profile.postalCode);
   }
   if (normalized === "address.country") {
@@ -65,3 +61,4 @@ export function resolveProfileValue(key: string, profile: ProfileData): string {
 
   return "";
 }
+

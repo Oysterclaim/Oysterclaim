@@ -231,10 +231,12 @@ function buildBrowseSections(browseClaims: ClaimCard[], trackedSectionClaims: Cl
   return sections;
 }
 
-function deriveLocalClaimsStoreState(queueIds: string[]): LocalClaimsStoreState {
+function deriveLocalClaimsStoreState(queueState: { ids: string[]; statusById?: Record<string, string | undefined> }): LocalClaimsStoreState {
   const claimCatalog = getCachedClaimCatalog();
   const claimsData = getCachedClaimsScreenData();
   const browseData = getCachedBrowseScreenData();
+  const queueIds = Array.isArray(queueState.ids) ? queueState.ids : [];
+  const statusById = (queueState.statusById && typeof queueState.statusById === "object") ? queueState.statusById : {};
 
   const openClaims = filterClaimsForDiscoveryCatalog(claimCatalog).filter((claim) =>
     matchesClaimCountry(claim, claimsData.profileCountry) &&
@@ -246,13 +248,18 @@ function deriveLocalClaimsStoreState(queueIds: string[]): LocalClaimsStoreState 
   for (const claim of claimsData.hydratedQueueClaims) claimById.set(claim.claim_id, claim);
 
   const queueClaims: ClaimCard[] = [];
+  const queuedOnlyClaims: ClaimCard[] = [];
   for (const id of queueIds) {
     const claim = claimById.get(id);
     if (claim) queueClaims.push(claim);
+    const status = String(statusById[id] ?? "queued");
+    if (status === "queued" && claim) queuedOnlyClaims.push(claim);
   }
 
-  const formReadyClaims = dedupeClaimsById(sortClaimsByBrandPriority(queueClaims.filter((claim) => hasRunnableClaimForm(claim))));
-  const trackedClaims = dedupeClaimsById(sortClaimsByBrandPriority(queueClaims.filter((claim) => !hasRunnableClaimForm(claim))));
+  // Claims tab should only show items the user is still actively filing/tracking (status=queued).
+  // Submitted/paid claims belong in `MyClaims` lifecycle.
+  const formReadyClaims = dedupeClaimsById(sortClaimsByBrandPriority(queuedOnlyClaims.filter((claim) => hasRunnableClaimForm(claim))));
+  const trackedClaims = dedupeClaimsById(sortClaimsByBrandPriority(queuedOnlyClaims.filter((claim) => !hasRunnableClaimForm(claim))));
 
   const brandSelections = claimsData.brandSelections;
   const quizClaims =
@@ -360,14 +367,15 @@ export async function refreshLocalClaimsStore(options?: { queueIds?: string[]; f
 
   inFlightLocalClaimsStoreRefresh = (async () => {
     try {
-      const queueIds = Array.isArray(options?.queueIds) ? options.queueIds : (await readQueueState()).ids;
+      const queueState = await readQueueState();
+      const queueIds = Array.isArray(options?.queueIds) ? options.queueIds : queueState.ids;
       await Promise.all([
         // Keep Browse/Claims in sync with freshly ingested Supabase catalog.
         syncClaimCatalogFromRemote({ applyLive: true }).catch(() => null),
         loadClaimsScreenData(queueIds.length ? queueIds : undefined),
         loadBrowseScreenData(queueIds.length ? queueIds : undefined),
       ]);
-      const next = deriveLocalClaimsStoreState(queueIds);
+      const next = deriveLocalClaimsStoreState({ ids: queueIds, statusById: queueState.statusById });
       emitLocalClaimsStore(next);
       await updateLocalClaimsSnapshot({
         claims: {

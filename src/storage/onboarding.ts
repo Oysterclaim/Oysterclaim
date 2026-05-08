@@ -6,7 +6,9 @@ const ONBOARDING_COMPLETED_BUILD_KEY = "claimly_onboarding_completed_build_v1";
 const ONBOARDING_BRAND_SELECTIONS_KEY = "claimly_onboarding_brand_selections_v1";
 const ONBOARDING_WATCH_ITEMS_KEY = "claimly_onboarding_watch_items_v1";
 const ONBOARDING_FORCED_RESET_APPLIED_BUILD_KEY = "claimly_onboarding_forced_reset_applied_build_v1";
-const ONE_TIME_ONBOARDING_RESET_BUILD_SIGNATURES = new Set(["1.0.3+30"]);
+// Keep onboarding persistent across app updates. If you ever need to force a reset for a specific
+// broken build migration, temporarily add its build signature here.
+const ONE_TIME_ONBOARDING_RESET_BUILD_SIGNATURES = new Set<string>();
 
 type ExpoConfigBuildFields = {
   version?: string;

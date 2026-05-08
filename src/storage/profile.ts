@@ -354,3 +354,16 @@ export function getProfileCompletion(
   const percent = total > 0 ? Math.round((filled / total) * 100) : 100;
   return { filled, total, percent, missing };
 }
+
+export async function resetProfileStorage(): Promise<void> {
+  try {
+    await SecureStore.deleteItemAsync(SECURE_PROFILE_KEY, SECURE_STORE_OPTIONS);
+  } catch {
+    // Best-effort only.
+  }
+  await AsyncStorage.multiRemove([STORAGE_KEY, LEARNED_NOTICE_KEY]);
+  removeBrowserStorage(STORAGE_KEY);
+  removeBrowserStorage(LEARNED_NOTICE_KEY);
+  cachedProfile = DEFAULT_PROFILE;
+  cachedProfileLoaded = true;
+}

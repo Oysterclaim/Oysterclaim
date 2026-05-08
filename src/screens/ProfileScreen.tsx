@@ -24,12 +24,14 @@ import {
   type ProfileData,
 } from "../storage/profile";
 import { deleteSecret, listVaultItems, type SecretType, type VaultItem } from "../storage/vault";
+import { resetLocalAppExperience } from "../storage/appReset";
 import { OptionPickerField } from "../components/OptionPickerField";
 import { formatPostalForCountry, getCountryOptions, getRegionOptions } from "../lib/geo";
 import { triggerEmailDiscoveryScan } from "../lib/emailDiscovery";
 import { emitAppEvent } from "../lib/appEvents";
 import { supabase } from "../lib/supabase";
 import { AppBottomNav, APP_BOTTOM_NAV_SPACE } from "../components/AppBottomNav";
+import { requestOnboardingReset } from "../lib/onboardingResetSignal";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Profile">;
 
@@ -66,7 +68,7 @@ const DEFAULT_PROFILE: ProfileData = {
 };
 
 export function ProfileScreen({ navigation }: Props) {
-  const { session } = useAuth();
+  const { session, signOut } = useAuth();
   const { width } = useWindowDimensions();
   const compact = width < 360;
   const roomy = width > 430;
@@ -78,6 +80,7 @@ export function ProfileScreen({ navigation }: Props) {
   const [showConnectModal, setShowConnectModal] = useState(false);
   const [showDataUseModal, setShowDataUseModal] = useState(false);
   const [disconnectingGmail, setDisconnectingGmail] = useState(false);
+  const [resettingApp, setResettingApp] = useState(false);
   const [feeModal, setFeeModal] = useState<{ claimId?: string | null; amountCents: number } | null>(null);
   const [successVisible, setSuccessVisible] = useState(false);
   const lastSavedEmailRef = useRef("");
@@ -196,6 +199,31 @@ export function ProfileScreen({ navigation }: Props) {
       ],
     );
   }, [disconnectingGmail, refetchGmailConnection, session?.user?.id]);
+
+  const handleRestartOnboarding = useCallback(() => {
+    if (resettingApp) return;
+    Alert.alert(
+      "Restart onboarding?",
+      "This will erase your local app history on this device (profile, queued claims, saved IDs, and progress) and restart the app like a new user.",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Restart",
+          style: "destructive",
+          onPress: async () => {
+            setResettingApp(true);
+            try {
+              await signOut();
+              await resetLocalAppExperience();
+              requestOnboardingReset();
+            } finally {
+              setResettingApp(false);
+            }
+          },
+        },
+      ],
+    );
+  }, [resettingApp, signOut]);
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -464,6 +492,18 @@ export function ProfileScreen({ navigation }: Props) {
             <Text style={styles.accountSubtleButtonText}>Request Delete Account</Text>
           </Pressable>
         </View>
+
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Reset</Text>
+          <Text style={styles.sectionSubtitle}>Start over on this device</Text>
+          <Pressable
+            onPress={handleRestartOnboarding}
+            style={[styles.accountSubtleButton, resettingApp && styles.buttonDisabled]}
+            disabled={resettingApp}
+          >
+            <Text style={styles.accountSubtleButtonText}>{resettingApp ? "Restarting..." : "Restart onboarding"}</Text>
+          </Pressable>
+        </View>
       </ScrollView>
       <ConnectGmailModal
         visible={showConnectModal}
@@ -586,4 +626,5 @@ const styles = {
   accountSubtleButtonSpacing: {
     marginBottom: 10,
   },
+  buttonDisabled: { opacity: 0.6 },
 };

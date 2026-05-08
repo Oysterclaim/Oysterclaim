@@ -23,6 +23,12 @@ type ClaimCatalogRow = {
   mode_default: "auto" | "guided" | "track" | null;
 };
 
+const FORCED_COUNTRY_BY_CLAIM_ID: Partial<Record<string, "US" | "CA">> = {
+  // Guard rails: some catalog rows have missing/incorrect country tags.
+  // Amazon Prime settlement is US-focused; never show it as Canada.
+  "amazon-prime-d31838ae": "US",
+};
+
 let cachedClaims: ClaimCard[] = TOP20_CLAIMS;
 let hasHydratedClaimCatalog = true;
 let inFlightRestore: Promise<ClaimCard[]> | null = null;
@@ -77,11 +83,14 @@ function mapCatalogRowToClaimCard(row: ClaimCatalogRow): ClaimCard | null {
   const officialClaimUrl = String(row.official_claim_url || row.official_info_url || "").trim();
   if (!officialInfoUrl || !officialClaimUrl) return null;
 
+  const forcedCountry = FORCED_COUNTRY_BY_CLAIM_ID[resolveCanonicalClaimId(claimId)];
+  const country_code = forcedCountry ?? row.country_code ?? "US";
+
   return {
     claim_id: resolveCanonicalClaimId(claimId),
     brand: String(row.brand || "").trim() || "Settlement",
     title: String(row.title || "").trim() || claimId,
-    country_code: row.country_code ?? "US",
+    country_code,
     eligible_regions: Array.isArray(row.eligible_regions) ? row.eligible_regions.filter(Boolean) : undefined,
     mode_default: mapCatalogModeToClaimMode(row.mode_default),
     status: mapCatalogStatusToClaimStatus(row.status),

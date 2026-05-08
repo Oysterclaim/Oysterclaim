@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { NavigationContainer, createNavigationContainerRef } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { StatusBar } from "expo-status-bar";
-import { ActivityIndicator, View, Text } from "react-native";
+import { ActivityIndicator, AppState, Image, View, Text } from "react-native";
 import { enableScreens } from "react-native-screens";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AuthProvider, useAuth } from "./src/contexts/AuthContext";
@@ -15,7 +15,6 @@ import { MyClaimsScreen } from "./src/screens/MyClaimsScreen";
 import { WatchedClaimsScreen } from "./src/screens/WatchedClaimsScreen";
 import { ProfileScreen } from "./src/screens/ProfileScreen";
 import { FeedbackScreen } from "./src/screens/FeedbackScreen";
-import { WebViewRunnerScreen } from "./src/screens/WebViewRunnerScreen";
 import { ClaimPdfViewerScreen } from "./src/screens/ClaimPdfViewerScreen";
 import { OnboardingFlow } from "./src/screens/OnboardingFlow";
 import { DataBreachCheckScreen } from "./src/screens/DataBreachCheckScreen";
@@ -29,7 +28,7 @@ import { maybeStartImmediatePlayUpdate } from "./src/lib/playInAppUpdates";
 import { promptAndroidNotificationPermissionAfterOnboarding } from "./src/lib/newSettlementNotifications";
 import { prewarmBrowseScreenData } from "./src/lib/browseScreenData";
 import { prewarmClaimsScreenData } from "./src/lib/claimsScreenData";
-import { restoreClaimCatalogFromStorage, syncClaimCatalogFromRemote } from "./src/lib/claimCatalog";
+import { getCachedClaimCatalog, restoreClaimCatalogFromStorage, syncClaimCatalogFromRemote } from "./src/lib/claimCatalog";
 import { refreshLocalClaimsStore, restoreLocalClaimsStore } from "./src/lib/localClaimsStore";
 import { useAndroidNotificationSignals } from "./src/hooks/useAndroidNotificationSignals";
 import { useGmailExtractedSecrets } from "./src/hooks/useGmailExtractedSecrets";
@@ -71,6 +70,33 @@ const SKIP_AUTH = false;
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const navigationRef = createNavigationContainerRef<RootStackParamList>();
 
+function AppPrivacyCover({ visible }: { visible: boolean }) {
+  if (!visible) return null;
+  return (
+    <View
+      pointerEvents="none"
+      style={{
+        position: "absolute",
+        left: 0,
+        top: 0,
+        right: 0,
+        bottom: 0,
+        backgroundColor: colors.bg,
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      <Image
+        source={require("./brand-logo.png")}
+        resizeMode="contain"
+        style={{ width: 128, height: 128, opacity: 0.95 }}
+      />
+    </View>
+  );
+}
+
 function getActiveRouteName(): string | null {
   if (!navigationRef.isReady()) return null;
   const route = navigationRef.getCurrentRoute();
@@ -96,7 +122,6 @@ function MainStack({ initialRouteName }: { initialRouteName: keyof RootStackPara
       <Stack.Screen name="MyClaims" component={MyClaimsScreen} />
       <Stack.Screen name="Profile" component={ProfileScreen} />
       <Stack.Screen name="Feedback" component={FeedbackScreen} />
-      <Stack.Screen name="WebViewRunner" component={WebViewRunnerScreen} />
       <Stack.Screen name="ClaimPdfViewer" component={ClaimPdfViewerScreen} />
     </Stack.Navigator>
   );
@@ -122,6 +147,7 @@ function AppGate() {
   const [onboardingChecked, setOnboardingChecked] = useState(false);
   const [showMain, setShowMain] = useState(false);
   const [preparingMain, setPreparingMain] = useState(false);
+  const [privacyCoverVisible, setPrivacyCoverVisible] = useState(false);
   const [initialRouteName, setInitialRouteName] = useState<keyof RootStackParamList>("Claims");
   const pendingNotificationClaimRef = useRef<string | null>(null);
   const hasTrackedAppOpenRef = useRef(false);
@@ -137,7 +163,10 @@ function AppGate() {
       return;
     }
     pendingNotificationClaimRef.current = null;
-    navigationRef.navigate("WebViewRunner", { claimId });
+    const claim = getCachedClaimCatalog().find((item) => item.claim_id === claimId) ?? null;
+    if (claim) {
+      navigationRef.navigate("ClaimDetails", { claim });
+    }
     void emitAppEvent("new_settlement_notification_claim_open_routed", {
       properties: { claim_id: claimId },
     });
@@ -147,7 +176,10 @@ function AppGate() {
     const pendingClaimId = pendingNotificationClaimRef.current;
     if (!pendingClaimId) return;
     pendingNotificationClaimRef.current = null;
-    navigationRef.navigate("WebViewRunner", { claimId: pendingClaimId });
+    const claim = getCachedClaimCatalog().find((item) => item.claim_id === pendingClaimId) ?? null;
+    if (claim) {
+      navigationRef.navigate("ClaimDetails", { claim });
+    }
     void emitAppEvent("new_settlement_notification_claim_open_routed", {
       properties: { claim_id: pendingClaimId, source: "navigation_ready" },
     });
@@ -235,6 +267,13 @@ function AppGate() {
   }, []);
 
   useEffect(() => {
+    const sub = AppState.addEventListener("change", (nextState) => {
+      setPrivacyCoverVisible(nextState !== "active");
+    });
+    return () => sub.remove();
+  }, []);
+
+  useEffect(() => {
     if (hasTrackedAppOpenRef.current) return;
     hasTrackedAppOpenRef.current = true;
     void emitAppEvent("app_open", {
@@ -267,19 +306,30 @@ function AppGate() {
   }, [prepareMainApp]);
 
   if (authLoading && !SKIP_AUTH) {
-    return <LoadingShell />;
+    return (
+      <View style={{ flex: 1 }}>
+        <LoadingShell />
+        <AppPrivacyCover visible={privacyCoverVisible} />
+      </View>
+    );
   }
 
   if (!onboardingChecked || preparingMain) {
-    return <LoadingShell label={preparingMain ? "Preparing app..." : "Loading..."} />;
+    return (
+      <View style={{ flex: 1 }}>
+        <LoadingShell label={preparingMain ? "Preparing app..." : "Loading..."} />
+        <AppPrivacyCover visible={privacyCoverVisible} />
+      </View>
+    );
   }
 
   if (!showMain) {
     return (
-      <>
+      <View style={{ flex: 1 }}>
         <StatusBar style="dark" />
         <OnboardingFlow onComplete={handleOnboardingComplete} />
-      </>
+        <AppPrivacyCover visible={privacyCoverVisible} />
+      </View>
     );
   }
 
@@ -312,6 +362,7 @@ function AppGate() {
         <StatusBar style="dark" />
         <MainStack initialRouteName={initialRouteName} />
       </NavigationContainer>
+      <AppPrivacyCover visible={privacyCoverVisible} />
     </QueueProvider>
   );
 }

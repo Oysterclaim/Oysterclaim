@@ -142,9 +142,13 @@ export function ClaimDetailsScreen({ navigation, route }: Props) {
 
         {trackQueued && hasRunnableClaimForm(claim) && !filingBlockedOnWeb ? (
           <Pressable
-            onPress={() =>
-              navigation.navigate("WebViewRunner", { claimId: claim.claim_id, claim })
-            }
+            onPress={() => {
+              const url = String(claim.official_claim_url || claim.official_info_url || "").trim();
+              if (!url) return;
+              void Linking.openURL(url).catch(() => {
+                Alert.alert("Can't open link", "Try opening the settlement site in your browser.");
+              });
+            }}
             style={({ pressed }) => [styles.primaryButton, { opacity: pressed ? 0.85 : 1 }]}
           >
             <Text style={styles.primaryButtonText}>Open form</Text>

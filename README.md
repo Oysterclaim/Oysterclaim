@@ -1,13 +1,14 @@
-# Claimly Native (MVP)
+# Oyster (Claimly Native)
 
-Expo + TypeScript prototype for the core flow:
+Expo + TypeScript app for browsing, tracking, and filing settlement claims.
 
 - Claims list (Top 20 sample catalog)
 - Claim details (one-page info + "Add to queue")
-- Queue (remove + "Run my queue")
-- Run (open official links + mark submitted)
+- Queue / tracking (add/remove + submitted status)
+- Filing: opens the official claim URL in your system browser
 
-WebView Runner is intentionally not implemented yet (this repo is the scaffolding for it).
+## Guided in-app runner
+The in-app guided WebView runner is intentionally **not included** in this repository. This build redirects users to official settlement sites in the system browser.
 
 ## Run
 

@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
-import { Alert, Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
+import { Alert, Linking, Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { AppIcon } from "../components/AppIcon";
@@ -65,7 +65,14 @@ export function ClaimsScreen({ navigation }: Props) {
         navigation.navigate("ClaimDetails", { claim });
         return;
       }
-      navigation.navigate("WebViewRunner", { claimId: claim.claim_id, claim });
+      const url = String(claim.official_claim_url || claim.official_info_url || "").trim();
+      if (!url) {
+        navigation.navigate("ClaimDetails", { claim });
+        return;
+      }
+      void Linking.openURL(url).catch(() => {
+        navigation.navigate("ClaimDetails", { claim });
+      });
     },
     [navigation],
   );

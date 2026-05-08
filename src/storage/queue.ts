@@ -81,3 +81,7 @@ export function hasCachedQueueState(): boolean {
 export async function prewarmQueueState(): Promise<void> {
   await readQueueState();
 }
+
+export async function resetQueueState(): Promise<void> {
+  await writeQueueState(EMPTY_QUEUE_STATE);
+}

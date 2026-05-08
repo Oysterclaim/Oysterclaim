@@ -14,7 +14,6 @@ export type RootStackParamList = {
   Updates: undefined;
   Profile: undefined;
   Feedback: undefined;
-  WebViewRunner: { claimId: string; claim?: ClaimCard };
   ClaimPdfViewer: {
     url: string;
     title?: string;

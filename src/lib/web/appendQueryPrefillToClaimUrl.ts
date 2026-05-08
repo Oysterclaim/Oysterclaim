@@ -1,7 +1,7 @@
 import type { Adapter, PrefillAction, PrefillTarget } from "../adapters/types";
 import type { ProfileData } from "../../storage/profile";
 import { applyTransforms } from "../transforms";
-import { resolveProfileValue } from "../webview/profile-mapper";
+import { resolveProfileValue } from "../profileMapper";
 
 function getTargets(action: PrefillAction): PrefillTarget[] {
   if (Array.isArray(action.targets) && action.targets.length > 0) {

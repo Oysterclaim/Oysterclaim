@@ -354,3 +354,36 @@ export async function deleteSecret(secretTypeRaw: string, options?: SecretScopeO
     }
   }
 }
+
+export async function resetVaultStorage(): Promise<void> {
+  let items: VaultItem[] = [];
+  try {
+    items = await listVaultItems();
+  } catch {
+    items = [];
+  }
+
+  // Delete any indexed secrets.
+  for (const item of items) {
+    try {
+      await deleteSecret(item.secretType, { claimId: item.claimId });
+    } catch {
+      // Best-effort only.
+    }
+  }
+
+  // Hard-clear global keys for every secret type in case the index is corrupted.
+  for (const type of SECRET_TYPES) {
+    try {
+      await safeSecureStoreDeleteItem(buildSecretKey(type, null));
+    } catch {
+      // Best-effort only.
+    }
+  }
+
+  try {
+    await AsyncStorage.removeItem(VAULT_INDEX_KEY);
+  } catch {
+    // Best-effort only.
+  }
+}

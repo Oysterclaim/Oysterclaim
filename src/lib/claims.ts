@@ -202,16 +202,27 @@ export function isPastDeadline(deadlineDate: string | null | undefined, now: Dat
   return now.getTime() >= hideAt;
 }
 
-export function isUSClaim(claim: Pick<ClaimCard, "country_code">): boolean {
-  return (claim.country_code ?? "US") === "US";
+function inferCountryFromTitle(title: string): "US" | "CA" | null {
+  const t = String(title || "").toLowerCase();
+  if (!t) return null;
+  // Heuristic fallback for catalog rows missing `country_code`.
+  // Keeps "Canada" claims out of US lists and vice versa.
+  if (/\bcanada\b/.test(t) || /\bcanadian\b/.test(t) || /\(canada/.test(t)) return "CA";
+  return null;
 }
 
-export function getClaimCountryCode(claim: Pick<ClaimCard, "country_code">): "US" | "CA" {
-  return claim.country_code === "CA" ? "CA" : "US";
+export function isUSClaim(claim: Pick<ClaimCard, "country_code" | "title">): boolean {
+  return getClaimCountryCode(claim) === "US";
+}
+
+export function getClaimCountryCode(claim: Pick<ClaimCard, "country_code" | "title">): "US" | "CA" {
+  if (claim.country_code === "CA") return "CA";
+  if (claim.country_code === "US") return "US";
+  return inferCountryFromTitle(String(claim.title ?? "")) ?? "US";
 }
 
 export function matchesClaimCountry(
-  claim: Pick<ClaimCard, "country_code">,
+  claim: Pick<ClaimCard, "country_code" | "title">,
   profileCountry: string | null | undefined,
 ): boolean {
   const normalizedProfileCountry = String(profileCountry || "").trim().toUpperCase();

@@ -37,14 +37,17 @@ module.exports = {
     name: "Oyster",
     slug: "claimly-native",
     owner: "hellohellogoodsir",
-    version: "1.0.3",
+    version: "1.0.4",
+    // Keep runtime stable so EAS Update can patch existing Play Store installs immediately.
+    // (Launcher icon still requires a new store build.)
     runtimeVersion: "1.0.3",
     orientation: "default",
-    icon: "./assets/adaptive-icon.png",
+    // Use dedicated app icons to avoid launcher caching stale/corrupt assets.
+    icon: "./assets/oyster-app-icon.png",
     userInterfaceStyle: "light",
     newArchEnabled: true,
     splash: {
-      image: "./assets/adaptive-icon.png",
+      image: "./assets/oyster-app-icon.png",
       resizeMode: "contain",
       backgroundColor: "#ffffff",
     },
@@ -53,9 +56,9 @@ module.exports = {
       bundleIdentifier: iosBundleIdentifier,
     },
     android: {
-      versionCode: 30,
+      versionCode: 31,
       adaptiveIcon: {
-        foregroundImage: "./assets/adaptive-icon.png",
+        foregroundImage: "./assets/oyster-adaptive-icon.png",
         backgroundColor: "#ffffff",
       },
       edgeToEdgeEnabled: true,
@@ -64,7 +67,7 @@ module.exports = {
       blockedPermissions: blockedAndroidPermissions,
     },
     web: {
-      favicon: "./assets/adaptive-icon.png",
+      favicon: "./assets/oyster-favicon.png",
     },
     scheme: "claimly",
     autolinking: {

@@ -1,7 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   Animated,
   Alert,
@@ -15,12 +12,11 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { Asset } from "expo-asset";
 import { BrandLogo } from "../components/BrandLogo";
 
-// Optional onboarding art toggles. Keep any `require()` targets inside this file pointing at real assets
-// so Metro can bundle successfully even when the toggle is false.
-const USE_PROBLEM_ART_WELCOME = false;
-const USE_PROBLEM_ART_NO_PAYWALL = false;
+const USE_PROBLEM_ART_WELCOME = true;
+const USE_PROBLEM_ART_NO_PAYWALL = true;
 import { useAuth } from "../contexts/AuthContext";
 import {
   ONBOARDING_BRAND_LOGO_SOURCES,
@@ -54,6 +50,8 @@ import { emitAppEvent } from "../lib/appEvents";
 import { invalidateProfileDerivedScreenCaches } from "../lib/screenCacheInvalidation";
 import { syncOnboardingBrandPreferences } from "../lib/newSettlementNotifications";
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
+import { resolveCanonicalClaimId } from "../lib/claimIdAliases";
+import { readQueueState, writeQueueState } from "../storage/queue";
 
 const DEFAULT_PROFILE: ProfileData = {
   firstName: "",
@@ -66,6 +64,9 @@ const DEFAULT_PROFILE: ProfileData = {
   postalCode: "",
   country: "US",
 };
+
+const WELCOME_ART = require("../../problem-art/money.png");
+const TRUST_ART = require("../../assets/cloud.png");
 
 type Props = {
   onComplete: () => void;
@@ -98,9 +99,31 @@ const BRAND_PICKER_OPTIONS = Array.from(
   ).values(),
 );
 const DISCOVERY_TRANSITION_MIN_MS = 2200;
+const DISCOVERY_TOTAL_TIMEOUT_MS = 15000;
 
 function wait(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function withTimeout<T>(
+  label: string,
+  promise: Promise<T>,
+  timeoutMs: number,
+): Promise<{ ok: true; value: T } | { ok: false; error: string }> {
+  let timeoutId: ReturnType<typeof setTimeout> | null = null;
+  try {
+    const value = await Promise.race([
+      promise,
+      new Promise<T>((_, reject) => {
+        timeoutId = setTimeout(() => reject(new Error(`${label}_timeout`)), timeoutMs);
+      }),
+    ]);
+    return { ok: true, value };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : String(err) };
+  } finally {
+    if (timeoutId) clearTimeout(timeoutId);
+  }
 }
 
 async function waitForDiscoveryUser(maxWaitMs: number): Promise<{ userId: string; waitedMs: number }> {
@@ -182,6 +205,13 @@ export function OnboardingFlow({ onComplete }: Props) {
   const [discoveryDebug, setDiscoveryDebug] = useState<DiscoveryDebugState | null>(null);
   const [discoveryFallbackState, setDiscoveryFallbackState] = useState<DiscoveryFallbackState>("none");
   const sandTimerTilt = useState(() => new Animated.Value(0))[0];
+
+  // Preload local onboarding art so slides appear instantly (esp. in dev mode).
+  useEffect(() => {
+    void Asset.loadAsync([WELCOME_ART, TRUST_ART]).catch(() => {
+      // Best-effort only.
+    });
+  }, []);
 
   // Prefill email from auth session when available.
   useEffect(() => {
@@ -288,46 +318,94 @@ export function OnboardingFlow({ onComplete }: Props) {
       invalidateProfileDerivedScreenCaches();
       setStep(3);
       const startedAt = Date.now();
-      await refreshSession();
-      const waitedForUser = await waitForDiscoveryUser(2500);
-      const scanResult = profile.email.trim()
-        ? await triggerEmailDiscoveryScan({
-            email: profile.email,
-            trigger: "onboarding",
-          })
-        : {
-            ok: false as const,
-            mappedCandidates: [],
-            watchItems: [],
-            providerStatuses: [{ provider: "hibp" as const, ok: false as const, skipped: true as const, reason: "missing_email" }],
-          };
+      const deadlineAt = startedAt + DISCOVERY_TOTAL_TIMEOUT_MS;
+      const remaining = () => Math.max(0, deadlineAt - Date.now());
+
+      void refreshSession();
+      const waitedForUserResult = await withTimeout(
+        "onboarding_wait_for_user",
+        waitForDiscoveryUser(Math.min(2500, remaining())),
+        Math.min(2800, remaining()),
+      );
+      const waitedForUser = waitedForUserResult.ok ? waitedForUserResult.value : { userId: "", waitedMs: 0 };
+
+      const scanResult =
+        profile.email.trim() && remaining() > 0
+          ? await withTimeout(
+              "onboarding_discovery_scan",
+              triggerEmailDiscoveryScan({
+                email: profile.email,
+                trigger: "onboarding",
+              }),
+              Math.min(9000, remaining()),
+            )
+          : { ok: false as const, error: "missing_email_or_deadline" as const };
+
+      const normalizedScan =
+        scanResult.ok
+          ? scanResult.value
+          : ({
+              ok: false as const,
+              mappedCandidates: [],
+              watchItems: [],
+              previewBreaches: [],
+              providerStatuses: [
+                {
+                  provider: "hibp" as const,
+                  ok: false as const,
+                  skipped: true as const,
+                  reason: scanResult.error,
+                },
+              ],
+            } satisfies { ok: false; mappedCandidates: []; watchItems: []; previewBreaches: []; providerStatuses: EmailDiscoveryProviderStatus[] });
+
       const remainingDelay = DISCOVERY_TRANSITION_MIN_MS - (Date.now() - startedAt);
       if (remainingDelay > 0) {
         await wait(remainingDelay);
       }
-      const successfulScan = scanResult.ok
+      const successfulScan = normalizedScan.ok
         ? {
             ok: true as const,
-            mappedCandidates: scanResult.mappedCandidates,
+            mappedCandidates: normalizedScan.mappedCandidates,
           }
         : null;
       const returnedMappedIds = successfulScan
         ? extractRenderableMappedClaimIds(successfulScan.mappedCandidates ?? [])
         : [];
-      const fallbackMappedIds =
-        returnedMappedIds.length > 0 ? [] : await loadFreshHibpCandidatesWithRetry();
+      const fallbackCandidateAttempt =
+        returnedMappedIds.length > 0 || remaining() <= 0
+          ? { ok: true as const, value: [] as string[] }
+          : await withTimeout(
+              "onboarding_load_fresh_candidates",
+              loadFreshHibpCandidatesWithRetry(),
+              Math.min(3500, remaining()),
+            );
+      const fallbackMappedIds = fallbackCandidateAttempt.ok ? fallbackCandidateAttempt.value : [];
       const finalMappedClaimIds = returnedMappedIds.length > 0 ? returnedMappedIds : fallbackMappedIds;
-      const nextMappedClaims = (await hydrateDiscoveryClaimsByIds(finalMappedClaimIds))
+      const hydrated =
+        finalMappedClaimIds.length > 0 && remaining() > 0
+          ? await withTimeout(
+              "onboarding_hydrate_claims",
+              hydrateDiscoveryClaimsByIds(finalMappedClaimIds),
+              Math.min(4500, remaining()),
+            )
+          : { ok: true as const, value: [] as ClaimCard[] };
+      const nextMappedClaims = (hydrated.ok ? hydrated.value : [])
         .filter((claim) => matchesClaimCountry(claim, profile.country))
         .filter((claim) => !isClaimClosed(claim))
         .filter((claim) => shouldShowClaimForProfileLocation(claim, profile.region, profile.city));
-      const nextWatchItems = profile.email.trim()
-        ? (
-            scanResult.watchItems.length > 0
-              ? scanResult.watchItems
-              : await listUserWatchItemsForEmail(profile.email)
-          )
-        : [];
+
+      const watchItemsResult =
+        profile.email.trim() && remaining() > 0
+          ? await withTimeout(
+              "onboarding_watch_items",
+              normalizedScan.watchItems.length > 0
+                ? Promise.resolve(normalizedScan.watchItems)
+                : listUserWatchItemsForEmail(profile.email),
+              Math.min(3500, remaining()),
+            )
+          : { ok: true as const, value: [] as UserWatchItem[] };
+      const nextWatchItems = watchItemsResult.ok ? watchItemsResult.value : [];
       const curatedWatchItems = curateWatchItems(nextWatchItems);
       await setOnboardingWatchItems(curatedWatchItems);
 
@@ -337,7 +415,7 @@ export function OnboardingFlow({ onComplete }: Props) {
           : successfulScan
             ? "no_useful_matches"
             : "source_unavailable";
-      const hibpFailure = getHibpProviderFailure(scanResult.providerStatuses);
+      const hibpFailure = getHibpProviderFailure(normalizedScan.providerStatuses);
 
       const chosenStep = nextMappedClaims.length > 0 || curatedWatchItems.length > 0 ? 4 : 5;
       const nextDebugState: DiscoveryDebugState = {
@@ -427,8 +505,29 @@ export function OnboardingFlow({ onComplete }: Props) {
       setStep(5);
       return;
     }
-    void completeOnboardingIntoApp();
-  }, [completeOnboardingIntoApp, mappedClaims.length, watchItems.length]);
+    void (async () => {
+      // Ensure breach-matched claims appear on the Claims page after onboarding.
+      if (mappedClaims.length > 0) {
+        try {
+          const state = await readQueueState();
+          const ids = [...state.ids];
+          const nextStatusById = { ...state.statusById };
+          const nextSubmittedAtById = { ...state.submittedAtById };
+          for (const claim of mappedClaims) {
+            const id = resolveCanonicalClaimId(String(claim?.claim_id || "").trim());
+            if (!id) continue;
+            if (!ids.includes(id)) ids.push(id);
+            // Never downgrade richer states; only default missing to queued.
+            if (!nextStatusById[id]) nextStatusById[id] = "queued";
+          }
+          await writeQueueState({ ids, statusById: nextStatusById, submittedAtById: nextSubmittedAtById });
+        } catch {
+          // Best-effort: onboarding still completes even if queue persist fails.
+        }
+      }
+      await completeOnboardingIntoApp();
+    })();
+  }, [completeOnboardingIntoApp, mappedClaims, watchItems.length]);
 
   const handleBrandQuizNext = useCallback(async () => {
     setBrandSaving(true);
@@ -497,7 +596,7 @@ export function OnboardingFlow({ onComplete }: Props) {
             <Text style={styles.welcomePunch}>Find claims tied to brands you've used.</Text>
             {USE_PROBLEM_ART_WELCOME ? (
               <Image
-                source={require("../../problem-art/money.png")}
+                source={WELCOME_ART}
                 style={[styles.welcomeArt, { width: artWidth, height: artHeight }]}
                 resizeMode="contain"
               />
@@ -533,14 +632,14 @@ export function OnboardingFlow({ onComplete }: Props) {
             <Text style={styles.welcomePunch}>No subscription needed</Text>
             {USE_PROBLEM_ART_NO_PAYWALL ? (
               <Image
-                source={require("../../assets/cloud.png")}
+                source={TRUST_ART}
                 style={[styles.welcomeArt, { width: artWidth, height: artHeight }]}
                 resizeMode="contain"
               />
             ) : (
               <View style={[styles.artPlaceholder, { width: artWidth, height: artHeight }]}>
-                <Text style={styles.artPlaceholderText}>assets/ in project root</Text>
-                <Text style={styles.artPlaceholderSub}>e.g. cloud.png</Text>
+                <Text style={styles.artPlaceholderText}>problem-art/ in project root</Text>
+                <Text style={styles.artPlaceholderSub}>e.g. handshake.png</Text>
               </View>
             )}
             <Text style={styles.welcomeSub}>

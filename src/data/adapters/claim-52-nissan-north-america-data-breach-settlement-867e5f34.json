@@ -1,0 +1,40 @@
+{
+  "claim_id": "nissan-north-america-data-breach-settlement-867e5f34",
+  "mode": "guided_webview",
+  "version": "0.1.0",
+  "status": "draft",
+  "urls": {
+    "landing_url": "https://nnadatasettlement.com/",
+    "start_url": "https://forms.ksacms.com/efiling/fr/eform/taylor_v_nissan_north_america_claimform/new?form-version=1&fr-wizard-page=section-1",
+    "claim_form_url": "https://forms.ksacms.com/efiling/fr/eform/taylor_v_nissan_north_america_claimform/new?form-version=1&fr-wizard-page=section-1"
+  },
+  "allowlist": {
+    "allowed_hosts": [
+      "nnadatasettlement.com",
+      "www.nnadatasettlement.com",
+      "forms.ksacms.com",
+      "www.google.com",
+      "www.gstatic.com",
+      "www.recaptcha.net",
+      "challenges.cloudflare.com"
+    ]
+  },
+  "requirements": {
+    "required_secrets": ["class_member_id"],
+    "recommended_docs": ["proof_of_loss"]
+  },
+  "steps": [
+    {
+      "id": "entry",
+      "label": "Claim Form (Class Member ID)",
+      "match": { "url_contains": ["taylor_v_nissan_north_america_claimform"] },
+      "instructions": [
+        "Enter your Class Member ID from the notice email/letter.",
+        "Continue through the official form and submit."
+      ],
+      "prefill_actions": []
+    }
+  ],
+  "completion": { "type": "user_confirmed_submit" }
+}
+

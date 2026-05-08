@@ -3,6 +3,7 @@ import Svg, { Circle, Line, Path, Polyline } from "react-native-svg";
 type AppIconName =
   | "arrow-up-right"
   | "bell"
+  | "filter"
   | "heart"
   | "minus"
   | "notifications"
@@ -59,6 +60,14 @@ export function AppIcon({ name, size = 16, color = "#153F33", strokeWidth = 2 }:
           <Path {...common} d="M10 11v6" />
           <Path {...common} d="M14 11v6" />
           <Path {...common} d="M9 6V4h6v2" />
+        </Svg>
+      );
+    case "filter":
+      return (
+        <Svg width={size} height={size} viewBox="0 0 24 24">
+          <Path {...common} d="M4 6h16" />
+          <Path {...common} d="M7 12h10" />
+          <Path {...common} d="M10 18h4" />
         </Svg>
       );
     case "arrow-up-right":
