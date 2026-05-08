@@ -1,18 +1,42 @@
-# Oyster (Claimly Native)
+# Oyster — Open-source settlement claim tracker (React Native / Expo)
 
-Expo + TypeScript app for browsing, tracking, and filing settlement claims.
+Oyster is an open-source React Native app (Expo + TypeScript) for **discovering class action settlements**, **tracking claims**, and **filing on official settlement sites**.
 
-- Claims list (Top 20 sample catalog)
-- Claim details (one-page info + "Add to queue")
-- Queue / tracking (add/remove + submitted status)
-- Filing: opens the official claim URL in your system browser
+It’s built to help users:
+- Browse settlement opportunities by brand
+- Add claims to a personal list and mark status (queued/submitted/paid)
+- Jump to official claim forms to file in a browser
 
-## Guided in-app runner
-The in-app guided WebView runner is intentionally **not included** in this repository. This build redirects users to official settlement sites in the system browser.
+## How filing works
+This build opens the **official claim URL** in the system browser (Safari/Chrome) and lets the user file directly on the settlement administrator’s site.
 
-## Run
+## Getting started
+
+### Prerequisites
+- Node.js + npm
+- Expo CLI (installed automatically via `npx expo`)
+
+### Install
 
 ```bash
-npm run start
+npm install
 ```
+
+### Run (development)
+
+```bash
+npx expo start
+```
+
+## Configuration
+Copy `.env.example` to `.env` and fill in `EXPO_PUBLIC_*` values as needed (Supabase, OAuth, etc.). Restart the dev server after changes.
+
+## Tech stack
+- React Native + Expo
+- TypeScript
+- React Navigation
+- Supabase (optional; controlled via `EXPO_PUBLIC_*` env vars)
+
+## Contributing
+Issues and PRs are welcome. Please avoid adding secrets or credentials to the repo.
 
