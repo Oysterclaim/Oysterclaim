@@ -1,3 +1,4 @@
+# GitHub only loads workflow YAML from .github/workflows. CI steps live under apps/workflows/ci.
 name: CI
 
 on:
@@ -6,6 +7,7 @@ on:
     branches:
       - main
       - master
+      - "fdroid/**"
 
 jobs:
   validate:
@@ -13,18 +15,37 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Run CI
+        uses: ./apps/workflows/ci
+
+  # Phase 0 (FDROID_FOSS_ROADMAP): prove the Android project still compiles after npm ci.
+  # Replaced in Phase 1+ by assemblePlayRelease / assembleFdroidRelease when flavors exist.
+  compile-android-debug:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
 
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: npm
+          cache-dependency-path: package-lock.json
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Type check
-        run: npx tsc --noEmit
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
 
-      - name: Smoke tests
-        run: npm run smoke
+      - name: Compile Android debug
+        working-directory: apps/mobile/android
+        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
