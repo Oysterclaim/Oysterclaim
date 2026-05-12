@@ -97,7 +97,8 @@ Documented at annotated tag **`v1.0.4-pre-fdroid`** (inspect with `git show v1.0
 
 | Topic | Current Play / default build (this repo) | Target **F-Droid** track (after roadmap) |
 |--------|--------------------------------------------|-------------------------------------------|
-| **Primary Android `applicationId`** | `com.anonymous.claimlynative` (`apps/mobile/android/app/build.gradle`) | **Distinct** id (e.g. `…fdroid`) via Gradle `productFlavor` — Phase 1 |
+| **Primary Android `applicationId`** | **`play`** flavor: `com.anonymous.claimlynative`; **`fdroid`** flavor: `com.oysterclaim.app.fdroid` (`apps/mobile/android/app/build.gradle` + `app.config.js` when channel `fdroid`) | Phase 1 ✅ |
+| **Expo / EAS OTA (`expo-updates`)** | **`play`:** dependency present. **`fdroid`:** Android autolinking skips `expo-updates` when `EXPO_PUBLIC_BUILD_CHANNEL=fdroid` (`react-native.config.js`); fdroid manifest overlay removes update `meta-data`; EAS **`fdroid`** profile has **`updates.enabled: false`**. | Phase 2 ✅ |
 | **Expo slug / scheme** | `oysterclaim` / `oysterclaim` (`app.config.js`) | Same unless policy requires rename; scheme stays for deep links |
 | **EAS / OTA (`expo-updates`)** | Dependency present (`package.json`); `eas.json` **production** channel `production`; `app.config.js` notes **EAS Update** + `runtimeVersion` | **Removed or inert** on `fdroid` flavor — Phase 2 |
 | **EAS Build** | Expected for Play (`eas.json` profiles) | **Not used**; F-Droid builds with **Gradle** from source — Phase 5 |

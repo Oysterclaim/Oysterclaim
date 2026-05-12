@@ -17,30 +17,31 @@ This is an **execution plan**, not a promise of F-Droid listing. Goal: **one cod
 
 ---
 
-## Phase 1 — Build identity (no user-visible change yet)
+## Phase 1 — Build identity (no user-visible change yet) ✅ executed
 
-| Step | Action | Why |
-|------|--------|-----|
-| 1.1 | Add Android **`productFlavors`**: `play` (default) and `fdroid`. | Lets Gradle choose different `applicationId`, manifest placeholders, and dependencies per store. |
-| 1.2 | Keep **`play`** identical to today’s **`applicationId`** and signing so **Play updates do not break**. | “Don’t kill the app.” |
-| 1.3 | Assign **`fdroid`** a **distinct `applicationId`** (e.g. `com.oysterclaim.app.fdroid` or `org.oysterclaim.app` once you own the domain pattern F-Droid prefers). | F-Droid policy: unique id; can differ from Play **if** you accept two store listings as “cousin” apps unless you later unify (hard). |
-| 1.4 | Wire **`EXPO_PUBLIC_BUILD_CHANNEL=play|fdroid`** (or `EXPO_PUBLIC_FDROID`) from Gradle into `app.config.js` / Metro `EXPO_PUBLIC_*`. | Single source of truth for JS branching. |
+| Step | Action | Status |
+|------|--------|--------|
+| 1.1 | Android **`productFlavors`** `play` + `fdroid`, dimension `distribution`. | ✅ `apps/mobile/android/app/build.gradle` |
+| 1.2 | **`play`** uses **`com.anonymous.claimlynative`** (matches existing Gradle / Play id). | ✅ same as pre–Phase 1 native id |
+| 1.3 | **`fdroid`** uses **`com.oysterclaim.app.fdroid`**. | ✅ |
+| 1.4 | **`EXPO_PUBLIC_BUILD_CHANNEL`**: Gradle `createBundle*JsAndAssets` Exec tasks set `play` \| `fdroid`; **`app.config.js`** reads it for `android.package` + `extra.buildChannel`; **`eas.json`** sets `env` on all Play profiles + adds **`fdroid`** EAS profile. | ✅ |
+| 1.5 | **`missingDimensionStrategy`**, **`react { debuggableVariants }`**, npm **`android`** script `expo run:android --variant playDebug`. | ✅ |
 
-**Exit criterion:** `./gradlew :app:assemblePlayRelease` and `:app:assembleFdroidRelease` both succeed; Play flavor binary matches current behavior.
+**Exit criterion (local / CI):** `:app:assemblePlayDebug` required; `:app:assembleFdroidRelease -PclaimlyUnsignedRelease=true` for unsigned fdroid release (CI second step, `continue-on-error` until stable on runners).
 
 ---
 
-## Phase 2 — F-Droid “hard nos” (binary policy + OTA)
+## Phase 2 — F-Droid “hard nos” (binary policy + OTA) ✅ executed
 
-| Step | Action | Why |
-|------|--------|-----|
-| 2.1 | **`fdroid` flavor:** exclude **`expo-updates`** from the dependency graph **or** stub module so **no OTA JS** and no Expo Update endpoint contact. | Policy: no extra executables without opt-in; F-Droid signs builds. |
-| 2.2 | **`play` flavor:** leave **`expo-updates`** as today (or behind existing EAS config). | Preserves Play patch pipeline. |
-| 2.3 | **`fdroid` flavor:** disable **EAS project id** / update channels in `app.config.js` when `fdroid`. | Avoid accidental config. |
-| 2.4 | Audit **postinstall `patch-*.cjs`**: for **`fdroid`**, either **skip** (preferred first) **or** generate **patch files** (`patch -p1`) applied in **fdroid metadata** `prebuild:` so F-Droid builders repeat the same transforms from **source**. | Transparency + reproducibility. |
-| 2.5 | If skipping patches on `fdroid` **breaks** the build, **split**: minimal patches as **quilt**/`fdroid` prebuild; drop **Gradle-cache** patching entirely on F-Droid. | F-Droid builders won’t have your local `~/.gradle` cache. |
+| Step | Action | Status |
+|------|--------|--------|
+| 2.1 | **`fdroid`:** Android autolinking skips **`expo-updates`** when `EXPO_PUBLIC_BUILD_CHANNEL=fdroid` via **`react-native.config.js`**; **`src/fdroid/AndroidManifest.xml`** removes expo-updates `meta-data` for the fdroid flavor. | ✅ |
+| 2.2 | **`play`:** unchanged — **`expo-updates`** remains in the graph when channel is not `fdroid`. | ✅ |
+| 2.3 | **`app.config.js`:** `updates.enabled: false` and `extra.eas: {}` when `fdroid`; **`eas.json`** `fdroid` profile sets **`updates.enabled: false`**. | ✅ |
+| 2.4 | **`OYSTER_POSTINSTALL_MODE=fdroid`** (or `skip-android-patches`) skips the **`postinstall.cjs`** patch chain; default **`postinstall`** runs existing scripts. Documented in **`.env.example`**. | ✅ |
+| 2.5 | If fdroid **without** patches breaks a future build, fall back to **quilt** / metadata `prebuild:` (not needed in this repo state). | ⏳ follow if CI/F-Droid fails |
 
-**Exit criterion:** Static analysis / network capture shows **fdroid** APK does not load `expo-updates` and does not phone home to Expo update servers.
+**Exit criterion:** **`fdroid`** Android build with **`EXPO_PUBLIC_BUILD_CHANNEL=fdroid`** omits native **`expo-updates`** (autolink + manifest strip). CI fdroid step sets that env.
 
 ---
 

@@ -1,0 +1,63 @@
+{
+  "cli": {
+    "version": ">= 18.0.1",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "channel": "development",
+      "env": {
+        "EXPO_PUBLIC_BUILD_CHANNEL": "play"
+      },
+      "android": {
+        "gradleCommand": ":app:assemblePlayDebug"
+      }
+    },
+    "preview": {
+      "distribution": "internal",
+      "channel": "preview",
+      "env": {
+        "EXPO_PUBLIC_BUILD_CHANNEL": "play"
+      },
+      "android": {
+        "buildType": "apk",
+        "gradleCommand": ":app:assemblePlayRelease"
+      }
+    },
+    "production": {
+      "autoIncrement": true,
+      "channel": "production",
+      "env": {
+        "EXPO_PUBLIC_BUILD_CHANNEL": "play"
+      },
+      "android": {
+        "buildType": "app-bundle",
+        "gradleCommand": ":app:bundlePlayRelease"
+      }
+    },
+    "fdroid": {
+      "distribution": "internal",
+      "channel": "fdroid",
+      "env": {
+        "EXPO_PUBLIC_BUILD_CHANNEL": "fdroid"
+      },
+      "updates": {
+        "enabled": false
+      },
+      "android": {
+        "buildType": "apk",
+        "gradleCommand": ":app:assembleFdroidRelease"
+      }
+    }
+  },
+  "submit": {
+    "production": {
+      "android": {
+        "track": "internal",
+        "releaseStatus": "draft"
+      }
+    }
+  }
+}

@@ -18,6 +18,8 @@ This build opens the **official claim URL** in the system browser (Safari/Chrome
 
 ### Install
 
+From the repository root:
+
 ```bash
 npm install
 ```
@@ -25,11 +27,26 @@ npm install
 ### Run (development)
 
 ```bash
+npm start
+```
+
+Alternatively, from `apps/mobile`:
+
+```bash
+cd apps/mobile
 npx expo start
 ```
 
+Android dev install (defaults to **Play** flavor / store id): `npm run android` → `expo run:android --variant playDebug`. F-Droid flavor locally (sets `EXPO_PUBLIC_BUILD_CHANNEL` for autolinking): `npm run android:fdroid` from `apps/mobile` (or `npm run android:fdroid -w oysterclaim-mobile` from repo root). Raw `./gradlew :app:assembleFdroidRelease` needs `EXPO_PUBLIC_BUILD_CHANNEL=fdroid` in the environment so `expo-updates` is not autolinked on Android.
+
+## Layout
+- **`apps/mobile`** — Expo / React Native application
+- **`apps/workflows/ci`** — reusable CI steps (GitHub entry file is `.github/workflows/ci.yml`)
+- **`supabase/`** — database migrations and edge functions
+- **`tmp/export-android`** — local Android export output (was `.tmp/export-android`)
+
 ## Configuration
-Copy `.env.example` to `.env` and fill in `EXPO_PUBLIC_*` values as needed (Supabase, OAuth, etc.). Restart the dev server after changes.
+Copy `.env.example` to the repository root as `.env` (or create `apps/mobile/.env` for local overrides) and fill in `EXPO_PUBLIC_*` values as needed (Supabase, OAuth, etc.). Restart the dev server after changes.
 
 ## Tech stack
 - React Native + Expo
@@ -38,5 +55,11 @@ Copy `.env.example` to `.env` and fill in `EXPO_PUBLIC_*` values as needed (Supa
 - Supabase (optional; controlled via `EXPO_PUBLIC_*` env vars)
 
 ## Contributing
-Issues and PRs are welcome. Please avoid adding secrets or credentials to the repo.
+Issues and PRs are welcome.
+
+- See `CONTRIBUTING.md` for dev workflow and repo rules.
+- See `PRIVACY.md` for data-handling principles.
+- See `SECURITY.md` for responsible disclosure.
+- See `docs/FDROID_AND_DISTRIBUTION.md` for the private sandbox remote notes and a strict F-Droid–oriented audit of the current stack.
+- See `docs/FDROID_FOSS_ROADMAP.md` for the phased plan to ship an F-Droid–true flavor without breaking the Play app.
 

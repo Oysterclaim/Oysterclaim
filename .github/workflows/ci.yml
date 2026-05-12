@@ -20,9 +20,8 @@ jobs:
 
   # Phase 0 (FDROID_FOSS_ROADMAP): prove the Android project still compiles after npm ci.
   # Replaced in Phase 1+ by assemblePlayRelease / assembleFdroidRelease when flavors exist.
-  compile-android-debug:
+  compile-android-flavors:
     runs-on: ubuntu-latest
-    continue-on-error: true
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -46,6 +45,13 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
 
-      - name: Compile Android debug
+      - name: Compile Android playDebug
         working-directory: apps/mobile/android
-        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+        run: chmod +x gradlew && ./gradlew :app:assemblePlayDebug --no-daemon
+
+      - name: Compile Android fdroidRelease (unsigned)
+        continue-on-error: true
+        working-directory: apps/mobile/android
+        env:
+          EXPO_PUBLIC_BUILD_CHANNEL: fdroid
+        run: ./gradlew :app:assembleFdroidRelease -PclaimlyUnsignedRelease=true --no-daemon

@@ -1,74 +1,15 @@
 {
-  "name": "claimly-native",
-  "version": "1.0.0",
+  "name": "oysterclaim",
   "private": true,
-  "main": "index.ts",
+  "workspaces": ["apps/mobile"],
   "scripts": {
-    "postinstall": "node scripts/patch-react-native-webview-android.cjs && node scripts/patch-async-storage-to-mmkv.cjs && node scripts/patch-expo-md5-android.cjs && node scripts/patch-expo-runtime-md5-jars.cjs && node scripts/patch-expo-crypto-android.cjs && node scripts/patch-expo-autolinking-md5-android.cjs && node scripts/patch-expo-filesystem-storage-android.cjs && node scripts/patch-expo-logging-android.cjs && node scripts/patch-react-native-logging-android.cjs && node scripts/patch-react-native-screens-android.cjs && node scripts/patch-expo-modules-core-android.cjs && node scripts/patch-react-native-ghost-findings-android.cjs && node scripts/patch-react-runtime-ghost-strings-jars.cjs && node scripts/patch-hardcoded-strings-android-jars.cjs && node scripts/patch-sha1-android-jars.cjs && node scripts/patch-external-storage-android-jars.cjs && node scripts/patch-react-native-android-edge-play.cjs",
-    "patch:android-runtime-jars": "node scripts/patch-android-runtime-jars.cjs",
-    "patch:android-logging-jars": "node scripts/patch-fbcore-logging-jars.cjs",
-    "patch:imagepipeline-tempfile-jars": "node scripts/patch-imagepipeline-tempfile-jars.cjs",
-    "patch:android-rng-jars": "node scripts/patch-android-rng-jars.cjs",
-    "patch:android-expo-md5-runtime-jars": "node scripts/patch-expo-runtime-md5-jars.cjs",
-    "patch:android-hardcoded-strings-jars": "node scripts/patch-hardcoded-strings-android-jars.cjs",
-    "patch:android-react-ghost-strings-jars": "node scripts/patch-react-runtime-ghost-strings-jars.cjs",
-    "patch:android-sha1-jars": "node scripts/patch-sha1-android-jars.cjs",
-    "patch:android-external-storage-jars": "node scripts/patch-external-storage-android-jars.cjs",
-    "verify:mobsf-secure-baseline": "node scripts/verify-mobsf-secure-baseline.cjs",
-    "start": "expo start",
-    "start:tunnel": "expo start --tunnel",
-    "start:lan": "expo start --lan",
-    "start:localhost": "expo start --localhost",
-    "android": "expo run:android",
-    "ios": "expo run:ios",
-    "smoke": "node scripts/smoke-tests.cjs",
-    "verify:hibp": "node scripts/verify-hibp-live.cjs",
-    "enrich:brand-domains": "node scripts/enrich-brand-domains-from-cufinder.cjs",
-    "adapters:sync-field-inventory": "node scripts/sync-adapter-field-inventory.cjs",
-    "audit:web-claims": "node scripts/audit-web-claim-filing.cjs"
-  },
-  "expo": {
-    "autolinking": {
-      "android": {
-        "exclude": [
-          "expo-device",
-          "expo-file-system",
-          "expo-font",
-          "expo-keep-awake",
-          "expo-linking"
-        ]
-      }
-    }
-  },
-  "dependencies": {
-    "@react-native-async-storage/async-storage": "2.2.0",
-    "@react-navigation/native": "^7.1.28",
-    "@react-navigation/native-stack": "^7.13.0",
-    "@supabase/supabase-js": "^2.49.5",
-    "expo": "~54.0.34",
-    "expo-build-properties": "~1.0.10",
-    "expo-crypto": "~15.0.9",
-    "expo-secure-store": "~15.0.8",
-    "expo-standard-web-crypto": "^3.0.8",
-    "expo-status-bar": "~3.0.9",
-    "expo-updates": "~29.0.17",
-    "pdf-lib": "^1.17.1",
-    "react": "19.1.0",
-    "react-dom": "^19.1.0",
-    "react-native": "0.81.5",
-    "react-native-get-random-values": "~1.11.0",
-    "react-native-mmkv": "^4.3.1",
-    "react-native-nitro-modules": "^0.35.0",
-    "react-native-safe-area-context": "~5.6.0",
-    "react-native-screens": "~4.16.0",
-    "react-native-svg": "^15.12.1",
-    "react-native-url-polyfill": "^3.0.0",
-    "react-native-web": "^0.21.0",
-    "react-native-webview": "13.15.0"
-  },
-  "devDependencies": {
-    "@types/react": "~19.1.0",
-    "dotenv": "^17.3.1",
-    "typescript": "~5.9.2"
+    "start": "npm run start -w oysterclaim-mobile",
+    "start:tunnel": "npm run start:tunnel -w oysterclaim-mobile",
+    "start:lan": "npm run start:lan -w oysterclaim-mobile",
+    "start:localhost": "npm run start:localhost -w oysterclaim-mobile",
+    "android": "npm run android -w oysterclaim-mobile",
+    "android:fdroid": "npm run android:fdroid -w oysterclaim-mobile",
+    "ios": "npm run ios -w oysterclaim-mobile",
+    "smoke": "npm run smoke -w oysterclaim-mobile"
   }
 }

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- F-Droid flavor: strip expo-updates manifest keys so the fdroid APK does not advertise OTA/update wiring. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+  <application>
+    <meta-data android:name="expo.modules.updates.ENABLED" tools:node="remove" />
+    <meta-data android:name="expo.modules.updates.EXPO_UPDATES_CHECK_ON_LAUNCH" tools:node="remove" />
+    <meta-data android:name="expo.modules.updates.EXPO_UPDATES_LAUNCH_WAIT_MS" tools:node="remove" />
+    <meta-data android:name="expo.modules.updates.EXPO_RUNTIME_VERSION" tools:node="remove" />
+  </application>
+</manifest>
