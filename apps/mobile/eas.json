@@ -43,9 +43,6 @@
       "env": {
         "EXPO_PUBLIC_BUILD_CHANNEL": "fdroid"
       },
-      "updates": {
-        "enabled": false
-      },
       "android": {
         "buildType": "apk",
         "gradleCommand": ":app:assembleFdroidRelease"

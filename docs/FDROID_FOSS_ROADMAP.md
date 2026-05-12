@@ -37,7 +37,7 @@ This is an **execution plan**, not a promise of F-Droid listing. Goal: **one cod
 |------|--------|--------|
 | 2.1 | **`fdroid`:** Android autolinking skips **`expo-updates`** when `EXPO_PUBLIC_BUILD_CHANNEL=fdroid` via **`react-native.config.js`**; **`src/fdroid/AndroidManifest.xml`** removes expo-updates `meta-data` for the fdroid flavor. | ✅ |
 | 2.2 | **`play`:** unchanged — **`expo-updates`** remains in the graph when channel is not `fdroid`. | ✅ |
-| 2.3 | **`app.config.js`:** `updates.enabled: false` and `extra.eas: {}` when `fdroid`; **`eas.json`** `fdroid` profile sets **`updates.enabled: false`**. | ✅ |
+| 2.3 | **`app.config.js`:** `updates.enabled: false` and `extra.eas: {}` when `fdroid`; **`eas.json`** `fdroid` profile sets **`env.EXPO_PUBLIC_BUILD_CHANNEL`** (EAS CLI does not accept a profile-level **`updates`** block in this project’s schema). | ✅ |
 | 2.4 | **`OYSTER_POSTINSTALL_MODE=fdroid`** (or `skip-android-patches`) skips the **`postinstall.cjs`** patch chain; default **`postinstall`** runs existing scripts. Documented in **`.env.example`**. | ✅ |
 | 2.5 | If fdroid **without** patches breaks a future build, fall back to **quilt** / metadata `prebuild:` (not needed in this repo state). | ⏳ follow if CI/F-Droid fails |
 
