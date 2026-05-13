@@ -45,7 +45,7 @@ This is an **execution plan**, not a promise of F-Droid listing. Goal: **one cod
 
 ---
 
-## Phase 3 — FOSS license compliance (dependencies)
+## Phase 3 — FOSS license compliance (dependencies) ✅ executed
 
 | Step | Action | Why |
 |------|--------|-----|
@@ -54,7 +54,8 @@ This is an **execution plan**, not a promise of F-Droid listing. Goal: **one cod
 | 3.3 | Ensure **no** `package.json` dependency is **proprietary** (no Firebase, no closed SDKs). | Already mostly clean; re-verify after flavor splits. |
 | 3.4 | **Fonts / images:** add **`LICENSE` / `NOTICE`** next to assets or a single `docs/ASSETS.md` with sources. | Policy: redistributable assets. |
 
-**Exit criterion:** One checked-in **`docs/THIRD_PARTY_LICENSES.md`** (or SPDX SBOM) the F-Droid bot can grep.
+**Exit criterion:** One checked-in **`docs/THIRD_PARTY_LICENSES.md`** (or SPDX SBOM) the F-Droid bot can grep.  
+**Artifacts:** [`THIRD_PARTY_LICENSES.md`](./THIRD_PARTY_LICENSES.md), [`licenses-npm-workspace.csv`](./licenses-npm-workspace.csv), [`licenses-workspace-root.json`](./licenses-workspace-root.json), [`ASSETS.md`](./ASSETS.md). Root and `apps/mobile` declare **`GPL-3.0-only`** in `package.json` (see root [`LICENSE`](../LICENSE)).
 
 ---
 

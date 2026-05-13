@@ -42,3 +42,11 @@ credentials/
 # generated native folders
 /ios
 /android
+
+# Android (workspace prebuild / local builds)
+apps/mobile/android/.gradle/
+apps/mobile/android/app/.cxx/
+apps/mobile/android/app/build/
+apps/mobile/android/build/
+apps/mobile/android/local.properties
+apps/mobile/android/keystore.properties
