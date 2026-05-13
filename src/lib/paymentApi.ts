@@ -1,6 +1,6 @@
 import Constants from "expo-constants";
 import { logWarn } from "./runtimeLogger";
-import { supabase, supabaseAnonKeyForEdgeFunctions } from "./supabase";
+import { isSupabaseConfigured, supabase, supabaseAnonKeyForEdgeFunctions } from "./supabase";
 
 const extra = (Constants.expoConfig as { extra?: { claimlyApiUrl?: string; supabaseAnonKey?: string } } | undefined)?.extra ?? {};
 const baseUrl = (extra.claimlyApiUrl ?? process.env.EXPO_PUBLIC_CLAIMLY_API_URL ?? "").replace(/\/$/, "");
@@ -11,6 +11,9 @@ async function getAuthHeaders(options?: { forceRefresh?: boolean }): Promise<Rec
     "Content-Type": "application/json",
     ...(anonKey ? { apikey: anonKey } : {}),
   };
+  if (!isSupabaseConfigured) {
+    return headers;
+  }
   try {
     if (options?.forceRefresh) {
       const { data: { session: refreshed }, error: refreshError } = await supabase.auth.refreshSession();

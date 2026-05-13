@@ -103,10 +103,10 @@ Documented at annotated tag **`v1.0.4-pre-fdroid`** (inspect with `git show v1.0
 | **EAS / OTA (`expo-updates`)** | Dependency present (`package.json`); `eas.json` **production** channel `production`; `app.config.js` notes **EAS Update** + `runtimeVersion` | **Removed or inert** on `fdroid` flavor — Phase 2 |
 | **EAS Build** | Expected for Play (`eas.json` profiles) | **Not used**; F-Droid builds with **Gradle** from source — Phase 5 |
 | **`postinstall` bytecode / JAR patches** | Long chain runs on **`npm ci`** | **Skipped or reproducible prebuild** on F-Droid — Phase 2 |
-| **Supabase** | Optional via `EXPO_PUBLIC_SUPABASE_*` in `extra` | Same code path; **disclose** `NonFreeNetwork`; optional **off-by-default** UX — Phase 4 |
-| **Gmail OAuth** | `gmail.readonly` scope; feature in app | **Disclose**; optional **off** or first-run consent copy — Phase 4 |
+| **Supabase** | Optional via `EXPO_PUBLIC_SUPABASE_*` in `extra` | Same path; **README** + in-app **F-Droid disclosure** describe it — Phase 4 ✅ |
+| **Gmail OAuth** | `gmail.readonly` scope; feature in app | **Profile + Gmail modal** copy on `fdroid` — Phase 4 ✅ |
 | **Settlement filing** | Opens **system browser** (per README / recent product direction) | Same; keep **no** in-app credential WebView for filing |
-| **Network allowlist XML** | `tryclaimly.app`, Supabase host, `oysterclaim.com` | Remove / replace legacy **`tryclaimly.app`** — Phase 4 |
+| **Network security / domains** | Legacy **`tryclaimly.app`** removed from **HTTPS OAuth allowlist** (`src/lib/trustedAuthRedirect.ts`). Android baseline **`network_security_config`** (no legacy domain pins) via **`plugins/withNetworkSecurityConfig.js`** — Phase 4 ✅ |
 | **Git workflow** | **`main`** = Play-shippable | Work on **`fdroid/foss-track`** until flavors green — Phase 0 |
 
 ---

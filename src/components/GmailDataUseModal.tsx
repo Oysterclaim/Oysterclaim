@@ -1,4 +1,5 @@
 import { Linking, Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { isFdroidBuild } from "../lib/buildChannel";
 import { colors } from "../theme";
 
 type Props = {
@@ -24,6 +25,12 @@ export function GmailDataUseModal({ visible, onClose }: Props) {
             <Text style={styles.body}>
               Read-only. We never send, edit, or delete email.
             </Text>
+            {isFdroidBuild ? (
+              <Text style={styles.body}>
+                When you connect Gmail, sign-in uses Google OAuth in your browser. That flow is subject to Google
+                terms and policies in addition to ours.
+              </Text>
+            ) : null}
           </View>
 
           <View style={styles.actions}>

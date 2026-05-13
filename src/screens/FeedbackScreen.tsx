@@ -3,7 +3,7 @@ import { Alert, Pressable, ScrollView, Text, TextInput, View } from "react-nativ
 import { SafeAreaView } from "react-native-safe-area-context";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { AppScreenHeader } from "../components/AppScreenHeader";
-import { supabase } from "../lib/supabase";
+import { isSupabaseConfigured, supabase } from "../lib/supabase";
 import { emitAppEvent } from "../lib/appEvents";
 import type { RootStackParamList } from "../navigation/types";
 import { colors } from "../theme";
@@ -28,6 +28,14 @@ export function FeedbackScreen({ navigation }: Props) {
     const trimmed = message.trim();
     if (!trimmed) {
       Alert.alert("Add feedback", "Write a quick note before sending.");
+      return;
+    }
+
+    if (!isSupabaseConfigured) {
+      Alert.alert(
+        "Not available in this build",
+        "Feedback submission needs the optional cloud backend (Supabase). Set EXPO_PUBLIC_SUPABASE_* or use a Play build with those secrets.",
+      );
       return;
     }
 

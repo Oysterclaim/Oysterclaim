@@ -59,7 +59,7 @@ This is an **execution plan**, not a promise of F-Droid listing. Goal: **one cod
 
 ---
 
-## Phase 4 — Network, anti-features, and honesty
+## Phase 4 — Network, anti-features, and honesty ✅ executed
 
 | Step | Action | Why |
 |------|--------|-----|
@@ -68,7 +68,8 @@ This is an **execution plan**, not a promise of F-Droid listing. Goal: **one cod
 | 4.3 | **Gmail:** on **`fdroid`**, either **hide** the feature entirely **or** keep with **first-run** screen: “Opens Google OAuth in browser; subject to Google terms.” | Not hidden proprietary dependency. |
 | 4.4 | **Supabase:** same — **off by default** on fdroid **or** on with explicit copy. | Reduces `NonFreeNet` surprise. |
 
-**Exit criterion:** A reviewer can read one screen + README and know **every network destination** the app may use.
+**Exit criterion:** A reviewer can read one screen + README and know **every network destination** the app may use.  
+**Artifacts:** [`README.md`](../README.md) (F-Droid / anti-features section), [`docs/NETWORK_DESTINATIONS.md`](./NETWORK_DESTINATIONS.md), in-app **`FdroidNetworkDisclosureModal`** (`src/components/FdroidNetworkDisclosureModal.tsx`), **`plugins/withNetworkSecurityConfig.js`**, OAuth allowlist **`src/lib/trustedAuthRedirect.ts`** (no `tryclaimly.app`), **`ProfileScreen`** / **`GmailDataUseModal`** fdroid copy.
 
 ---
 

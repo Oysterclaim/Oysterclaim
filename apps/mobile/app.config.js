@@ -97,7 +97,8 @@ module.exports = {
         }
       : {}),
     plugins: [
-      "./plugins/withRemovedAndroidReceivers",
+      "../../plugins/withRemovedAndroidReceivers",
+      "../../plugins/withNetworkSecurityConfig",
       [
         "expo-build-properties",
         {
@@ -107,7 +108,7 @@ module.exports = {
         },
       ],
       // Run after Expo's Orientation plugin + build-properties so merger overrides win.
-      "./plugins/withAndroidNoPortraitLock",
+      "../../plugins/withAndroidNoPortraitLock",
     ],
     extra: {
       buildChannel: rawBuildChannel,

@@ -38,6 +38,12 @@ import { emitAppEvent } from "./src/lib/appEvents";
 import { logWarn } from "./src/lib/runtimeLogger";
 import { restoreLocalMyClaimsSnapshot } from "./src/lib/localMyClaimsSnapshot";
 import { restoreLocalClaimsSnapshot } from "./src/lib/localClaimsSnapshot";
+import { FdroidNetworkDisclosureModal } from "./src/components/FdroidNetworkDisclosureModal";
+import { isFdroidBuild } from "./src/lib/buildChannel";
+import {
+  acknowledgeFdroidNetworkDisclosure,
+  hasAcknowledgedFdroidNetworkDisclosure,
+} from "./src/storage/fdroidDisclosure";
 
 enableScreens();
 
@@ -149,6 +155,7 @@ function AppGate() {
   const [preparingMain, setPreparingMain] = useState(false);
   const [privacyCoverVisible, setPrivacyCoverVisible] = useState(false);
   const [initialRouteName, setInitialRouteName] = useState<keyof RootStackParamList>("Claims");
+  const [fdroidDisclosureVisible, setFdroidDisclosureVisible] = useState(false);
   const pendingNotificationClaimRef = useRef<string | null>(null);
   const hasTrackedAppOpenRef = useRef(false);
   const previousRouteNameRef = useRef<string | null>(null);
@@ -305,6 +312,23 @@ function AppGate() {
     })();
   }, [prepareMainApp]);
 
+  const handleFdroidDisclosureAck = useCallback(() => {
+    void acknowledgeFdroidNetworkDisclosure().then(() => setFdroidDisclosureVisible(false));
+  }, []);
+
+  useEffect(() => {
+    if (!showMain || !isFdroidBuild) return;
+    let cancelled = false;
+    void (async () => {
+      const ack = await hasAcknowledgedFdroidNetworkDisclosure();
+      if (cancelled || ack) return;
+      setFdroidDisclosureVisible(true);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [showMain]);
+
   if (authLoading && !SKIP_AUTH) {
     return (
       <View style={{ flex: 1 }}>
@@ -362,6 +386,7 @@ function AppGate() {
         <StatusBar style="dark" />
         <MainStack initialRouteName={initialRouteName} />
       </NavigationContainer>
+      <FdroidNetworkDisclosureModal visible={fdroidDisclosureVisible} onAcknowledge={handleFdroidDisclosureAck} />
       <AppPrivacyCover visible={privacyCoverVisible} />
     </QueueProvider>
   );

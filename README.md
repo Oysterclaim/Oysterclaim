@@ -54,6 +54,16 @@ Copy `.env.example` to the repository root as `.env` (or create `apps/mobile/.en
 - React Navigation
 - Supabase (optional; controlled via `EXPO_PUBLIC_*` env vars)
 
+## F-Droid transparency (Phase 4)
+
+Oyster ships a separate **`fdroid`** Android flavor (`EXPO_PUBLIC_BUILD_CHANNEL=fdroid`) with **no Expo OTA** and stricter disclosure. For F-Droid metadata and reviewers:
+
+- **Expected anti-feature:** **`NonFreeNetwork`** — the app may contact settlement administrator HTTPS sites (user-initiated), **`oysterclaim.com`** (legal/support), and **optionally** your **Supabase** project, **Google** (Gmail OAuth if enabled), and a **payment API** host if those are configured at build time. There is no bundled proprietary analytics SDK in the mobile `package.json` dependency list.
+- **Single reference doc:** [`docs/NETWORK_DESTINATIONS.md`](docs/NETWORK_DESTINATIONS.md) lists destination *classes* and when they apply.
+- **In-app (fdroid builds):** first-launch **network disclosure** modal (`FdroidNetworkDisclosureModal`) plus extra Gmail / OAuth copy on Profile and in the Gmail data-use modal.
+
+`NonFreeAssets` is only relevant if you redistribute assets under a non-commercial-only license; see [`docs/ASSETS.md`](docs/ASSETS.md).
+
 ## Contributing
 Issues and PRs are welcome.
 

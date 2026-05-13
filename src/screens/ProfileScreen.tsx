@@ -13,6 +13,7 @@ import { useAuth } from "../contexts/AuthContext";
 import { useGmailConnected } from "../hooks/useGmailConnected";
 import { getCachedClaimCatalog } from "../lib/claimCatalog";
 import { ENABLE_STRIPE } from "../lib/featureFlags";
+import { isFdroidBuild } from "../lib/buildChannel";
 import { disconnectGmailAsync } from "../lib/gmailConnection";
 import { invalidateProfileDerivedScreenCaches } from "../lib/screenCacheInvalidation";
 import {
@@ -379,6 +380,12 @@ export function ProfileScreen({ navigation }: Props) {
                 ? "Connected for hidden-settlement discovery."
                 : "Connect Gmail to find hidden settlements."}
           </Text>
+          {isFdroidBuild ? (
+            <Text style={styles.fdroidOAuthHint}>
+              On this build, Gmail sign-in uses Google OAuth in your browser and is subject to Google terms as well
+              as ours.
+            </Text>
+          ) : null}
           {gmailConnected ? (
             <>
               <Pressable
@@ -539,6 +546,7 @@ const styles = {
   section: { marginBottom: 24 },
   sectionTitle: { fontSize: 19, fontWeight: "900" as const, color: colors.primary, marginBottom: 4 },
   sectionSubtitle: { fontSize: 13, color: colors.textMuted, marginBottom: 12 },
+  fdroidOAuthHint: { fontSize: 12, color: colors.textMuted, marginBottom: 12, lineHeight: 17, fontStyle: "italic" },
   profileSectionSubtitle: { marginBottom: 20 },
   field: { marginBottom: 16 },
   label: { fontSize: 13, fontWeight: "700" as const, color: colors.primary, marginBottom: 6 },

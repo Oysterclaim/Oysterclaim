@@ -1,6 +1,6 @@
 export type TrustedAuthRedirectKind = "auth_callback" | "gmail_callback";
 
-const TRUSTED_HTTPS_HOSTS = new Set(["oysterclaim.com", "tryclaimly.app"]);
+const TRUSTED_HTTPS_HOSTS = new Set(["oysterclaim.com", "www.oysterclaim.com"]);
 
 function isTrustedCustomScheme(hostname: string, pathname: string): TrustedAuthRedirectKind | null {
   if (hostname === "auth" && pathname === "/callback") return "auth_callback";
