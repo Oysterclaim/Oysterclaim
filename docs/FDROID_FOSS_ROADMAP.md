@@ -73,16 +73,18 @@ This is an **execution plan**, not a promise of F-Droid listing. Goal: **one cod
 
 ---
 
-## Phase 5 — F-Droid build recipe (their infra)
+## Phase 5 — F-Droid build recipe (their infra) ✅ executed (upstream template + docs)
 
 | Step | Action | Why |
 |------|--------|-----|
 | 5.1 | **`expo prebuild`** (or maintain `android/` in repo) so F-Droid runs **`./gradlew assembleFdroidRelease`** without EAS. | They don’t run `eas build`. |
-| 5.2 | Add **`metadata/org.oysterclaim.app.yml`** (exact id TBD) in a small **`fdroid` data repo** or submit to **fdroiddata** — follow [Inclusion How-To](https://f-droid.org/en/docs/Inclusion_How_To/). | Official inclusion path. |
+| 5.2 | Add **`contrib/fdroid/com.oysterclaim.app.fdroid.yml`** (copy to **fdroiddata** `metadata/`) — follow [Inclusion How-To](https://f-droid.org/en/docs/Inclusion_How_To/). | Official inclusion path. |
 | 5.3 | **`sudo` / `scanignore`:** only if needed for Hermes / RN; document every ignore. | Transparency. |
 | 5.4 | **Reproducible builds:** after first green build, follow F-Droid reproducible steps for your RN/Expo stack. | Gold standard, not day one. |
 
-**Exit criterion:** F-Droid **buildserver** produces a signed APK (test merge or your own `fdroid build` CI mirror).
+**Exit criterion:** F-Droid **buildserver** produces a signed APK (test merge or your own `fdroid build` CI mirror).  
+**Upstream status:** Committed **`apps/mobile/android/`** tree + CI **`assembleFdroidRelease`** attempt; human MR to **fdroiddata** still required for a **signed** store listing.  
+**Artifacts:** [`docs/FDROID_BUILD_RECIPE.md`](./FDROID_BUILD_RECIPE.md), [`contrib/fdroid/README.md`](../contrib/fdroid/README.md), [`contrib/fdroid/com.oysterclaim.app.fdroid.yml`](../contrib/fdroid/com.oysterclaim.app.fdroid.yml) (package id **`com.oysterclaim.app.fdroid`**).
 
 ---
 

@@ -1,0 +1,39 @@
+# UPSTREAM TEMPLATE — copy to fdroiddata/metadata/com.oysterclaim.app.fdroid.yml for MR.
+# Package id must match fdroid flavor in apps/mobile/android/app/build.gradle.
+# Pin `commit` to a tag/SHA before release; do not ship floating `main` from this template.
+
+Categories:
+  - Money
+License: GPL-3.0-only
+AntiFeatures:
+  - NonFreeNet
+
+AutoName: Oysterclaim
+
+Summary: |
+  Discover class action settlements, track claims, and file on official sites.
+
+Description: |
+  Oyster helps you browse settlement opportunities, track claims, and open official
+  claim forms in the system browser. Optional networking (Supabase, Gmail OAuth,
+  settlement sites) is summarized upstream in README and docs/NETWORK_DESTINATIONS.md.
+
+WebSite: https://oysterclaim.com
+SourceCode: https://github.com/Oysterclaim/oysterclaim
+IssueTracker: https://github.com/Oysterclaim/oysterclaim/issues
+
+RepoType: git
+Repo: https://github.com/Oysterclaim/oysterclaim
+
+Builds:
+  - versionName: 1.0.4
+    versionCode: 31
+    commit: main
+    subdir: apps/mobile/android
+    submodules: false
+    prebuild: |
+      export EXPO_PUBLIC_BUILD_CHANNEL=fdroid
+      export OYSTER_POSTINSTALL_MODE=fdroid
+      cd ../.. && npm ci
+      cd apps/mobile/android
+    build: ./gradlew :app:assembleFdroidRelease -PclaimlyUnsignedRelease=true --no-daemon

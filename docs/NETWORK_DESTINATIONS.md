@@ -26,6 +26,6 @@ When you publish on F-Droid, expect at least:
 
 `NonFreeAssets` applies only if you ship assets with non-commercial restrictions; default Oyster icons/marketing are described under [`ASSETS.md`](./ASSETS.md).
 
-## Legacy domain
+## Build (F-Droid / Gradle)
 
-**`tryclaimly.app`** is **not** used for OAuth redirect trust in the app codepath anymore (see `trustedAuthRedirect.ts`). Keep redirects and Supabase auth URLs on **`oysterclaim.com`** going forward.
+See **[`FDROID_BUILD_RECIPE.md`](./FDROID_BUILD_RECIPE.md)** for `assembleFdroidRelease` from a clean checkout and the **fdroiddata** metadata template under **`contrib/fdroid/`**.

@@ -101,7 +101,7 @@ Documented at annotated tag **`v1.0.4-pre-fdroid`** (inspect with `git show v1.0
 | **Expo / EAS OTA (`expo-updates`)** | **`play`:** dependency present. **`fdroid`:** Android autolinking skips `expo-updates` when `EXPO_PUBLIC_BUILD_CHANNEL=fdroid` (`react-native.config.js`); fdroid manifest overlay removes update `meta-data`; **`app.config.js`** disables **`updates`** when channel is `fdroid`; EAS **`fdroid`** profile sets **`env.EXPO_PUBLIC_BUILD_CHANNEL`**. | Phase 2 ✅ |
 | **Expo slug / scheme** | `oysterclaim` / `oysterclaim` (`app.config.js`) | Same unless policy requires rename; scheme stays for deep links |
 | **EAS / OTA (`expo-updates`)** | Dependency present (`package.json`); `eas.json` **production** channel `production`; `app.config.js` notes **EAS Update** + `runtimeVersion` | **Removed or inert** on `fdroid` flavor — Phase 2 |
-| **EAS Build** | Expected for Play (`eas.json` profiles) | **Not used**; F-Droid builds with **Gradle** from source — Phase 5 |
+| **EAS Build** | Expected for Play (`eas.json` profiles) | F-Droid track: **Gradle from source** — recipe in **`docs/FDROID_BUILD_RECIPE.md`**, metadata template **`contrib/fdroid/com.oysterclaim.app.fdroid.yml`** — Phase 5 ✅ |
 | **`postinstall` bytecode / JAR patches** | Long chain runs on **`npm ci`** | **Skipped or reproducible prebuild** on F-Droid — Phase 2 |
 | **Supabase** | Optional via `EXPO_PUBLIC_SUPABASE_*` in `extra` | Same path; **README** + in-app **F-Droid disclosure** describe it — Phase 4 ✅ |
 | **Gmail OAuth** | `gmail.readonly` scope; feature in app | **Profile + Gmail modal** copy on `fdroid` — Phase 4 ✅ |
