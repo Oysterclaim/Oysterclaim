@@ -4,6 +4,7 @@ import type { Adapter } from "../lib/adapters/types";
 import type { ClaimCard } from "../types";
 import { buildSecretDisplayHint, canonicalizeSecretType, storeSecret } from "../storage/vault";
 import { resolveClaimAdminEmail } from "../lib/adminContact";
+import { isFdroidBuild } from "../lib/buildChannel";
 import { colors } from "../theme";
 
 type Props = {
@@ -163,7 +164,7 @@ export function SecretsGateModal({
   const handleSendToAdmin = async () => {
     const claimName = claim?.title || claim?.brand || "Settlement claim";
     setResolvingAdminEmail(true);
-    let adminEmail = "support@claimly.com";
+    let adminEmail = isFdroidBuild ? "support@oysterclaim.com" : "support@claimly.com";
     try {
       adminEmail = await resolveClaimAdminEmail(claim, adapter);
     } catch {

@@ -6,6 +6,7 @@ import { isLocalOAuthFlowActive } from "../lib/oauthFlow";
 import { logWarn } from "../lib/runtimeLogger";
 import { getTrustedAuthRedirectKind } from "../lib/trustedAuthRedirect";
 import { completeSecureSupabaseOAuthFromUrl, type OAuthFlow } from "../lib/secureOAuth";
+import { OAUTH_FLOW_PARAM } from "../lib/oauthAppBranding";
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
 
 type AuthContextValue = {
@@ -138,7 +139,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         // Without a real Supabase client, deep-link auth exchange would crash (null supabase).
         if (!isSupabaseConfigured) return;
 
-        const flowParam = parsed.searchParams.get("claimly_flow");
+        const flowParam = parsed.searchParams.get(OAUTH_FLOW_PARAM);
         const flow: OAuthFlow | null =
           flowParam === "auth_google" || flowParam === "gmail_connect" ? flowParam : null;
 
@@ -157,7 +158,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
         const code = parsed.searchParams.get("code");
         if (code && !flow && !isLocalOAuthFlowActive()) {
-          logWarn("Auth callback rejected: missing claimly_flow marker");
+          logWarn("Auth callback rejected: missing secure OAuth flow marker");
           return;
         }
         if (code) {

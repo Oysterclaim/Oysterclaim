@@ -26,7 +26,7 @@ export function getTrustedAuthRedirectKind(rawUrl: string | null | undefined): T
     const hostname = parsed.hostname.toLowerCase().trim();
     const pathname = parsed.pathname.trim();
 
-    if (parsed.protocol === "claimly:") {
+    if (parsed.protocol === "claimly:" || parsed.protocol === "oysterclaim:") {
       return isTrustedCustomScheme(hostname, pathname);
     }
 

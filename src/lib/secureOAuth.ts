@@ -1,5 +1,6 @@
 import * as Crypto from "expo-crypto";
 import { getSecureItem, setSecureItem } from "../storage/secureKeyValue";
+import { OAUTH_FLOW_PARAM, OAUTH_NONCE_PARAM, OAUTH_STATE_PARAM } from "./oauthAppBranding";
 import { isTrustedAuthRedirectUrl } from "./trustedAuthRedirect";
 import { isSupabaseConfigured, supabase } from "./supabase";
 
@@ -118,10 +119,14 @@ export async function prepareSecureOAuthRedirect(flow: OAuthFlow, baseRedirectUr
   map[flow] = attempt;
   await writeAttemptMap(map);
 
+  redirect.searchParams.set(OAUTH_FLOW_PARAM, flow);
+  redirect.searchParams.set(OAUTH_STATE_PARAM, state);
+  redirect.searchParams.set(OAUTH_NONCE_PARAM, nonce);
+
   await emitOAuthEvent("oauth_attempt_started", {
     flow,
     attempt_age_ms: 0,
-    has_markers: false,
+    has_markers: true,
   }, redirect.toString());
 
   return redirect.toString();
@@ -188,9 +193,9 @@ export async function validateSecureOAuthCallback(
     return { ok: false, reason: "attempt_expired" };
   }
 
-  const callbackFlow = parsed.searchParams.get("claimly_flow");
-  const callbackState = parsed.searchParams.get("claimly_state");
-  const callbackNonce = parsed.searchParams.get("claimly_nonce");
+  const callbackFlow = parsed.searchParams.get(OAUTH_FLOW_PARAM);
+  const callbackState = parsed.searchParams.get(OAUTH_STATE_PARAM);
+  const callbackNonce = parsed.searchParams.get(OAUTH_NONCE_PARAM);
   const hashParams = parsed.hash ? new URLSearchParams(parsed.hash.slice(1)) : null;
   const hasOAuthPayload =
     Boolean(parsed.searchParams.get("code")) ||

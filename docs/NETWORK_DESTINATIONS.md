@@ -14,6 +14,7 @@ This document supports **Phase 4** of [`FDROID_FOSS_ROADMAP.md`](./FDROID_FOSS_R
 
 | Destination / class | When |
 |---------------------|------|
+| **OAuth return to app** | **`oysterclaim://auth/callback`** when built with **`EXPO_PUBLIC_BUILD_CHANNEL=fdroid`**; **`claimly://auth/callback`** remains the Play default until you migrate Supabase/Google redirect URIs. See [`FDROID_PHASE6_GREP.md`](./FDROID_PHASE6_GREP.md). |
 | **Supabase project** (`EXPO_PUBLIC_SUPABASE_URL`) | If URL + anon key are set at build time: authentication, optional remote claim catalog, edge functions, and related tables. If unset, the app runs **without** a Supabase client (`src/lib/supabase.ts`). |
 | **Google Gmail API** | Only if the user connects Gmail: OAuth in the **browser**, readonly Gmail scope as implemented in `src/lib/gmailAuth.ts` and related modules. |
 | **Payment / API host** (`EXPO_PUBLIC_CLAIMLY_API_URL` or `EXPO_PUBLIC_API_URL`) | Card verification / payment flows when that feature is enabled and configured. |

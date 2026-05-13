@@ -1,7 +1,10 @@
 import type { Adapter } from "./adapters/types";
 import type { ClaimCard } from "../types";
+import { isFdroidBuild } from "./buildChannel";
 
-const FALLBACK_ADMIN_EMAIL = "support@claimly.com";
+function defaultFallbackAdminEmail(): string {
+  return isFdroidBuild ? "support@oysterclaim.com" : "support@claimly.com";
+}
 const CLAIM_ADMIN_EMAIL_CACHE = new Map<string, string>();
 
 // Curated from official claim/info pages for active claims.
@@ -184,7 +187,7 @@ async function discoverAdminEmail(claim: ClaimCard | null, adapter?: Adapter | n
 function getConfiguredFallbackEmail(): string {
   const configured = sanitizeEmail(String(process.env.EXPO_PUBLIC_CLAIMLY_ADMIN_EMAIL || ""));
   if (configured) return configured;
-  return FALLBACK_ADMIN_EMAIL;
+  return defaultFallbackAdminEmail();
 }
 
 export async function resolveClaimAdminEmail(claim: ClaimCard | null, adapter?: Adapter | null): Promise<string> {

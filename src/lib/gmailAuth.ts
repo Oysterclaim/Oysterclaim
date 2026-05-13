@@ -3,10 +3,11 @@ import * as WebBrowser from "./browserSession";
 import { beginLocalOAuthFlow, endLocalOAuthFlow } from "./oauthFlow";
 import { logWarn } from "./runtimeLogger";
 import { completeSecureSupabaseOAuthFromUrl, prepareSecureOAuthRedirect } from "./secureOAuth";
+import { getOAuthAppCallbackUrl } from "./oauthAppBranding";
 import { supabase } from "./supabase";
 
 const GMAIL_SCOPE = "https://www.googleapis.com/auth/gmail.readonly";
-const APP_CALLBACK_URL = "claimly://auth/callback";
+const APP_CALLBACK_URL = getOAuthAppCallbackUrl();
 const authExtra =
   (Constants.expoConfig as { extra?: { gmailRedirectUri?: string } } | undefined)?.extra ?? {};
 const OAUTH_REDIRECT_URL =

@@ -67,7 +67,7 @@ function LoadingShell({ label = "Loading..." }: { label?: string }) {
   );
 }
 
-// Required so OAuth redirect (claimly://auth/callback) completes the auth session and promptAsync receives the code.
+// Required so OAuth redirect (claimly:// or oysterclaim://auth/callback) completes the auth session.
 WebBrowser.maybeCompleteAuthSession();
 
 // Set to true to skip all auth (no sign-in screen, no OAuth). Onboarding still runs.

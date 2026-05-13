@@ -20,13 +20,14 @@ import { getAuthErrorMessage } from "../lib/authErrors";
 import * as WebBrowser from "../lib/browserSession";
 import { beginLocalOAuthFlow, endLocalOAuthFlow } from "../lib/oauthFlow";
 import { completeSecureSupabaseOAuthFromUrl, prepareSecureOAuthRedirect } from "../lib/secureOAuth";
+import { getOAuthAppCallbackUrl } from "../lib/oauthAppBranding";
 import { isSupabaseConfigured, isSupabaseReachable, supabase } from "../lib/supabase";
 import { colors } from "../theme";
 
 const NETWORK_HINT =
   "Check: 1) Phone has internet. 2) In Supabase Dashboard your project is active. 3) In the app folder, .env has EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY set. Restart the app after changing .env.";
 
-const APP_CALLBACK_URL = "claimly://auth/callback";
+const APP_CALLBACK_URL = getOAuthAppCallbackUrl();
 const authExtra =
   (Constants.expoConfig as { extra?: { gmailRedirectUri?: string } } | undefined)?.extra ?? {};
 const AUTH_REDIRECT_URL =

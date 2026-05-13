@@ -108,6 +108,7 @@ Documented at annotated tag **`v1.0.4-pre-fdroid`** (inspect with `git show v1.0
 | **Settlement filing** | Opens **system browser** (per README / recent product direction) | Same; keep **no** in-app credential WebView for filing |
 | **Network security / domains** | Legacy **`tryclaimly.app`** removed from **HTTPS OAuth allowlist** (`src/lib/trustedAuthRedirect.ts`). Android baseline **`network_security_config`** (no legacy domain pins) via **`plugins/withNetworkSecurityConfig.js`** — Phase 4 ✅ |
 | **Git workflow** | **`main`** = Play-shippable | Work on **`fdroid/foss-track`** until flavors green — Phase 0 |
+| **Branding (fdroid JS)** | Play may still use legacy **`claimly://`** OAuth return URL | **F-Droid:** `oysterclaim://` + **`oyster_*`** OAuth markers + Oysterclaim support fallback — Phase 6 ✅ (see **`docs/FDROID_PHASE6_GREP.md`**) |
 
 ---
 
