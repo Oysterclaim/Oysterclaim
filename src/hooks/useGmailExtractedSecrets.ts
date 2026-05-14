@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 import { useAuth } from "../contexts/AuthContext";
 import { emitAppEvent } from "../lib/appEvents";
 import { ENABLE_GMAIL_SECRET_IMPORT } from "../lib/featureFlags";
-import { supabase } from "../lib/supabase";
+import { isSupabaseConfigured, supabase } from "../lib/supabase";
 import { buildSecretDisplayHint, canonicalizeSecretType, storeSecret } from "../storage/vault";
 
 const IMPORTED_IDS_KEY = "claimly_gmail_secret_imported_v1";
@@ -68,6 +68,7 @@ export function useGmailExtractedSecrets({ enabled }: { enabled: boolean }) {
       syncingRef.current = true;
       try {
         await loadImportedIds();
+        if (!isSupabaseConfigured) return;
         const { data, error } = await supabase
           .from("gmail_extracted_claim_secrets")
           .select("id,claim_id,secret_type,secret_value,last_seen_at")

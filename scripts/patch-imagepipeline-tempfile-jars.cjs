@@ -199,8 +199,8 @@ if (
   );
 }
 
-const sourceRoot = path.join(packageRoot, "scripts", "runtime-jar-patches", "src");
-const buildRoot = path.join(packageRoot, "scripts", "runtime-jar-patches", ".build");
+const sourceRoot = path.join(__dirname, "runtime-jar-patches", "src");
+const buildRoot = path.join(__dirname, "runtime-jar-patches", ".build");
 const extractionRoot = path.join(buildRoot, "imagepipeline-tempfile");
 const javaToolSourceFiles = [
   path.join(sourceRoot, "tools", "DefaultDiskStorageTempFileClassPatcher.java"),

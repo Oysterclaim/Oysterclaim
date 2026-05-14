@@ -223,16 +223,11 @@ if (
   process.exit(0);
 }
 
-const scratchRoot = path.join(
-  packageRoot,
-  "scripts",
-  "runtime-jar-patches",
-  ".build-expo-md5-runtime",
-);
+const scratchRoot = path.join(__dirname, "runtime-jar-patches", ".build-expo-md5-runtime");
 fs.rmSync(scratchRoot, { recursive: true, force: true });
 fs.mkdirSync(scratchRoot, { recursive: true });
 const javaToolsBuildDir = path.join(scratchRoot, "java-tools");
-const sourceRoot = path.join(packageRoot, "scripts", "runtime-jar-patches", "src");
+const sourceRoot = path.join(__dirname, "runtime-jar-patches", "src");
 compileJavaTool(javaToolsBuildDir, [
   path.join(sourceRoot, "tools", "Utf8ConstantClassPatcher.java"),
 ]);

@@ -1,4 +1,4 @@
-import { supabase } from "./supabase";
+import { isSupabaseConfigured, supabase } from "./supabase";
 import { logWarn } from "./runtimeLogger";
 
 type DiscoveryFeedbackAction =
@@ -18,6 +18,7 @@ export async function recordDiscoveryFeedback(args: {
 }): Promise<void> {
   const claimId = String(args.claimId || "").trim();
   if (!claimId) return;
+  if (!isSupabaseConfigured) return;
 
   const {
     data: { session },

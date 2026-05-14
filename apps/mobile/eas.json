@@ -9,7 +9,8 @@
       "distribution": "internal",
       "channel": "development",
       "env": {
-        "EXPO_PUBLIC_BUILD_CHANNEL": "play"
+        "EXPO_PUBLIC_BUILD_CHANNEL": "play",
+        "EAS_SKIP_ANDROID_POSTINSTALL": "1"
       },
       "android": {
         "gradleCommand": ":app:assemblePlayDebug"
@@ -19,7 +20,8 @@
       "distribution": "internal",
       "channel": "preview",
       "env": {
-        "EXPO_PUBLIC_BUILD_CHANNEL": "play"
+        "EXPO_PUBLIC_BUILD_CHANNEL": "play",
+        "EAS_SKIP_ANDROID_POSTINSTALL": "1"
       },
       "android": {
         "buildType": "apk",
@@ -30,7 +32,8 @@
       "autoIncrement": true,
       "channel": "production",
       "env": {
-        "EXPO_PUBLIC_BUILD_CHANNEL": "play"
+        "EXPO_PUBLIC_BUILD_CHANNEL": "play",
+        "EAS_SKIP_ANDROID_POSTINSTALL": "1"
       },
       "android": {
         "buildType": "app-bundle",
@@ -41,7 +44,8 @@
       "distribution": "internal",
       "channel": "fdroid",
       "env": {
-        "EXPO_PUBLIC_BUILD_CHANNEL": "fdroid"
+        "EXPO_PUBLIC_BUILD_CHANNEL": "fdroid",
+        "EAS_SKIP_ANDROID_POSTINSTALL": "1"
       },
       "android": {
         "buildType": "apk",

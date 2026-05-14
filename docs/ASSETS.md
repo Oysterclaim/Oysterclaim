@@ -4,7 +4,7 @@ Phase **3.4** of [`FDROID_FOSS_ROADMAP.md`](./FDROID_FOSS_ROADMAP.md): where shi
 
 ## Application icons and splash
 
-Under **`apps/mobile/assets/`** (e.g. `oyster-app-icon.png`, `oyster-adaptive-icon.png`): project-created or commissioned artwork for **Oysterclaim**, distributed under the same terms as the app (**GPL-3.0-only**, see root [`LICENSE`](../LICENSE)). Replace or extend this file if you add third-party stock art with its own license file.
+Shipped PNGs live under **repo root** [`assets/`](../assets/) (e.g. `oyster-app-icon.png`, `oyster-adaptive-icon.png`, `oyster-favicon.png`). **`apps/mobile/app.config.js`** references them via **`../../assets/...`** so EAS / Gradle (project root `apps/mobile`) resolve the real files. Same artwork is **GPL-3.0-only** (see root [`LICENSE`](../LICENSE)). Replace or extend these files if you add third-party stock art with its own license file.
 
 ## Legacy / marketing images
 

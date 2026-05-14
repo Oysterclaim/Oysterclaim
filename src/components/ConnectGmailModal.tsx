@@ -27,7 +27,7 @@ export function ConnectGmailModal({
 
   if (!visible) return null;
 
-  const title = variant === "claimUnlock" ? "Gmail unlock soon" : "Gmail soon";
+  const title = variant === "claimUnlock" ? "Gmail unlock in maintenance" : "Gmail in maintenance";
 
   return (
     <Modal visible={visible} transparent animationType="fade">
@@ -44,7 +44,9 @@ export function ConnectGmailModal({
       >
         <Pressable style={styles.card} onPress={(e) => e.stopPropagation()}>
           <Text style={styles.title}>{title}</Text>
-          <Text style={styles.message}>Coming soon. Keep going.</Text>
+          <Text style={styles.message}>
+            Gmail connection is in maintenance right now. You can keep using the rest of the app.
+          </Text>
           <Pressable
             style={styles.primaryButton}
             onPress={() => {

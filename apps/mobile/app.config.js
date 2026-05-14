@@ -47,6 +47,10 @@ const blockedAndroidPermissions = [
   "com.google.android.c2dm.permission.RECEIVE",
 ];
 
+// Monorepo: shared PNGs live under repo root `assets/` (this file is `apps/mobile/`).
+// `./assets/...` would point at missing `apps/mobile/assets/` on EAS → corrupted launcher / splash.
+const ASSET = (name) => `../../assets/${name}`;
+
 module.exports = {
   expo: {
     name: "Oyster",
@@ -57,11 +61,11 @@ module.exports = {
     runtimeVersion: "1.0.3",
     orientation: "default",
     // Use dedicated app icons to avoid launcher caching stale/corrupt assets.
-    icon: "./assets/oyster-app-icon.png",
+    icon: ASSET("oyster-app-icon.png"),
     userInterfaceStyle: "light",
     newArchEnabled: true,
     splash: {
-      image: "./assets/oyster-app-icon.png",
+      image: ASSET("oyster-app-icon.png"),
       resizeMode: "contain",
       backgroundColor: "#ffffff",
     },
@@ -70,9 +74,9 @@ module.exports = {
       bundleIdentifier: iosBundleIdentifier,
     },
     android: {
-      versionCode: 31,
+      versionCode: 32,
       adaptiveIcon: {
-        foregroundImage: "./assets/oyster-adaptive-icon.png",
+        foregroundImage: ASSET("oyster-adaptive-icon.png"),
         backgroundColor: "#ffffff",
       },
       edgeToEdgeEnabled: true,
@@ -81,7 +85,7 @@ module.exports = {
       blockedPermissions: blockedAndroidPermissions,
     },
     web: {
-      favicon: "./assets/oyster-favicon.png",
+      favicon: ASSET("oyster-favicon.png"),
     },
     scheme: "oysterclaim",
     autolinking: {

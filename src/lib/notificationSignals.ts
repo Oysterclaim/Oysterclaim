@@ -1,4 +1,4 @@
-import { supabase } from "./supabase";
+import { isSupabaseConfigured, supabase } from "./supabase";
 
 export type AndroidNotificationSignal = {
   notificationId?: string;
@@ -36,6 +36,9 @@ export async function sendAndroidNotificationSignals(
 ): Promise<SendNotificationSignalsResult> {
   const notifications = args.notifications.map(sanitize).filter((item) => item.title || item.text || item.packageName);
   if (notifications.length === 0) return { ok: false, skipped: true, reason: "empty_batch" };
+  if (!isSupabaseConfigured) {
+    return { ok: false, error: "Supabase is not configured." };
+  }
 
   const {
     data: { session },

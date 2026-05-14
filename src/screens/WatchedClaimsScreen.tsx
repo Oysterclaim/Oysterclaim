@@ -164,6 +164,27 @@ export function WatchedClaimsScreen({ navigation }: Props) {
       ),
     );
 
+    const profileDiscoveryEmail =
+      profileEmail &&
+      !hiddenProfileDiscoveryEmails.includes(profileEmail) &&
+      !activeDiscoveryEmails.some((item) => item.email_normalized === profileEmail)
+        ? [
+            {
+              id: `profile:${profileEmail}`,
+              email_normalized: profileEmail,
+              // Primary is enforced by discovery email records; the profile email line is informational.
+              is_primary: false,
+              is_verified: false,
+              status: "active" as const,
+              source: "manual" as const,
+              first_seen_at: "",
+              last_scanned_at: null,
+              created_at: "",
+              updated_at: "",
+            },
+          ]
+        : [];
+
     watchedClaimsScreenCache.loaded = true;
     watchedClaimsScreenCache.discoveryEmails = [...profileDiscoveryEmail, ...activeDiscoveryEmails];
     watchedClaimsScreenCache.notificationPreferenceKeys = nextNotificationPreferenceKeys;
@@ -187,25 +208,6 @@ export function WatchedClaimsScreen({ navigation }: Props) {
         [...cachedOnboardingWatchItems, ...dedupedWatchItems].map((item) => [item.watch_key || item.id, item]),
       ).values(),
     );
-
-    const profileDiscoveryEmail =
-      profileEmail &&
-      !hiddenProfileDiscoveryEmails.includes(profileEmail) &&
-      !activeDiscoveryEmails.some((item) => item.email_normalized === profileEmail)
-        ? [{
-            id: `profile:${profileEmail}`,
-            email_normalized: profileEmail,
-            // Primary is enforced by discovery email records; the profile email line is informational.
-            is_primary: false,
-            is_verified: false,
-            status: "active" as const,
-            source: "manual" as const,
-            first_seen_at: "",
-            last_scanned_at: null,
-            created_at: "",
-            updated_at: "",
-          }]
-        : [];
 
     if (activeRef && !activeRef.current) return;
     const curated = curateWatchItems(mergedWatchItems);

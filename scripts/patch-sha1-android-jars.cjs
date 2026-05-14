@@ -156,8 +156,8 @@ if (
   process.exit(0);
 }
 
-const sourceRoot = path.join(packageRoot, "scripts", "runtime-jar-patches", "src");
-const buildRoot = path.join(packageRoot, "scripts", "runtime-jar-patches", ".build-sha1");
+const sourceRoot = path.join(__dirname, "runtime-jar-patches", "src");
+const buildRoot = path.join(__dirname, "runtime-jar-patches", ".build-sha1");
 const sourceFiles = [
   path.join(sourceRoot, "com", "facebook", "common", "util", "SecureHashUtil.java"),
   path.join(sourceRoot, "com", "facebook", "cache", "common", "CacheKeyUtil.java"),

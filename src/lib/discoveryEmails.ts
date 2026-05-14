@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { supabase } from "./supabase";
+import { isSupabaseConfigured, supabase } from "./supabase";
 import { triggerEmailDiscoveryScan } from "./emailDiscovery";
 import { ensureSupabaseUserSession, getCurrentSupabaseUserId } from "./supabaseSession";
 
@@ -140,6 +140,7 @@ function upsertLocalDiscoveryEmail(
 }
 
 async function fetchRemoteDiscoveryEmails(userId: string): Promise<DiscoveryEmailRecord[]> {
+  if (!isSupabaseConfigured) return [];
   const { data, error } = await supabase
     .from("user_discovery_emails")
     .select("id,email_normalized,is_primary,is_verified,status,source,first_seen_at,last_scanned_at,created_at,updated_at")
@@ -155,6 +156,7 @@ async function fetchRemoteDiscoveryEmails(userId: string): Promise<DiscoveryEmai
 }
 
 async function syncRemoteDiscoveryEmail(userId: string, email: string, isPrimary?: boolean): Promise<void> {
+  if (!isSupabaseConfigured) return;
   const normalized = normalizeEmail(email);
   const { error } = await supabase
     .from("user_discovery_emails")
@@ -266,7 +268,7 @@ export async function removeDiscoveryEmail(email: string): Promise<DiscoveryEmai
   await writeLocalDiscoveryEmails(next);
 
   const userId = await getCurrentSupabaseUserId();
-  if (userId) {
+  if (userId && isSupabaseConfigured) {
     const { error } = await supabase
       .from("user_discovery_emails")
       .update({

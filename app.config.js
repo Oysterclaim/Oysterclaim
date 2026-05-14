@@ -83,6 +83,7 @@ module.exports = {
     },
     plugins: [
       "./plugins/withRemovedAndroidReceivers",
+      "./plugins/withNetworkSecurityConfig",
       [
         "expo-build-properties",
         {

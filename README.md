@@ -62,7 +62,7 @@ Oyster ships a separate **`fdroid`** Android flavor (`EXPO_PUBLIC_BUILD_CHANNEL=
 - **Single reference doc:** [`docs/NETWORK_DESTINATIONS.md`](docs/NETWORK_DESTINATIONS.md) lists destination *classes* and when they apply.
 - **Build from source (F-Droid / CI):** [`docs/FDROID_BUILD_RECIPE.md`](docs/FDROID_BUILD_RECIPE.md) and upstream metadata template [`contrib/fdroid/com.oysterclaim.app.fdroid.yml`](contrib/fdroid/com.oysterclaim.app.fdroid.yml).
 - **In-app (fdroid builds):** first-launch **network disclosure** modal (`FdroidNetworkDisclosureModal`) plus extra Gmail / OAuth copy on Profile and in the Gmail data-use modal.
-- **Phase 6 (fdroid branding):** OAuth return URL is **`oysterclaim://auth/callback`** (not `claimly://`); browser-visible marker query params use **`oyster_*`**; support fallback email is **`support@oysterclaim.com`**. See [`docs/FDROID_PHASE6_GREP.md`](docs/FDROID_PHASE6_GREP.md) for a grep checklist and intentional exceptions.
+- **Phase 6 (fdroid branding):** F-Droid builds use **`support@oysterclaim.com`** for admin/secrets fallbacks (Play keeps **`support@claimly.com`** unless overridden). **`trustedAuthRedirect`** still allows **`oysterclaim:`** / **`claimly:`** and **`https://oysterclaim.com/...`** for optional Supabase auth deep links. In-app Google sign-in / Gmail browser OAuth modules were removed as unused. See [`docs/FDROID_PHASE6_GREP.md`](docs/FDROID_PHASE6_GREP.md) for a grep checklist and intentional exceptions.
 
 `NonFreeAssets` is only relevant if you redistribute assets under a non-commercial-only license; see [`docs/ASSETS.md`](docs/ASSETS.md).
 

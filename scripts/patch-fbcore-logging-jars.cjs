@@ -85,8 +85,8 @@ if (allFbcoreJars.length === 0) {
   throw new Error("Could not find fbcore jars to patch");
 }
 
-const sourceRoot = path.join(packageRoot, "scripts", "runtime-jar-patches", "src");
-const buildRoot = path.join(packageRoot, "scripts", "runtime-jar-patches", ".build", "fbcore-logging");
+const sourceRoot = path.join(__dirname, "runtime-jar-patches", "src");
+const buildRoot = path.join(__dirname, "runtime-jar-patches", ".build", "fbcore-logging");
 const sourceFiles = [
   path.join(sourceRoot, "com", "facebook", "common", "logging", "FLogDefaultLoggingDelegate.java"),
 ];

@@ -207,8 +207,8 @@ if (
   process.exit(0);
 }
 
-const sourceRoot = path.join(packageRoot, "scripts", "runtime-jar-patches", "src");
-const buildRoot = path.join(packageRoot, "scripts", "runtime-jar-patches", ".build");
+const sourceRoot = path.join(__dirname, "runtime-jar-patches", "src");
+const buildRoot = path.join(__dirname, "runtime-jar-patches", ".build");
 const extractionRoot = path.join(buildRoot, "external-storage");
 const javaToolSourceFiles = [
   path.join(sourceRoot, "tools", "ExternalStorageClassPatcher.java"),

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "../contexts/AuthContext";
 import { resolveCanonicalClaimId } from "../lib/claimIdAliases";
-import { supabase } from "../lib/supabase";
+import { isSupabaseConfigured, supabase } from "../lib/supabase";
 
 type PayoutRow = {
   claim_id: string | null;
@@ -73,6 +73,12 @@ export function usePayoutSignals(pollIntervalMs = 60_000): UsePayoutSignalsResul
   const refetch = useCallback(async () => {
     const userId = session?.user?.id;
     if (!userId) {
+      setRows([]);
+      setLoading(false);
+      setError(null);
+      return;
+    }
+    if (!isSupabaseConfigured) {
       setRows([]);
       setLoading(false);
       setError(null);

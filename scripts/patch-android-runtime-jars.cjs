@@ -285,8 +285,8 @@ if (!okhttpJar || !okioJar) {
   throw new Error("Could not find okhttp/okio jars for RequestBodyUtil compilation");
 }
 
-const sourceRoot = path.join(packageRoot, "scripts", "runtime-jar-patches", "src");
-const buildRoot = path.join(packageRoot, "scripts", "runtime-jar-patches", ".build");
+const sourceRoot = path.join(__dirname, "runtime-jar-patches", "src");
+const buildRoot = path.join(__dirname, "runtime-jar-patches", ".build");
 const extractedRoot = path.join(buildRoot, "extracted");
 const reactSourceFiles = [
   path.join(sourceRoot, "com", "facebook", "react", "modules", "network", "RequestBodyUtil.java"),

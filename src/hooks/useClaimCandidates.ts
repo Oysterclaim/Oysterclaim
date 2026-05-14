@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "../contexts/AuthContext";
-import { supabase } from "../lib/supabase";
+import { isSupabaseConfigured, supabase } from "../lib/supabase";
 
 export type ClaimCandidateTier = "confirmed" | "likely" | "watchlist";
 
@@ -35,6 +35,12 @@ export function useClaimCandidates(limit = 200, pollIntervalMs = 60_000): UseCla
   const refetch = useCallback(async () => {
     const userId = session?.user?.id;
     if (!userId) {
+      setCandidates([]);
+      setError(null);
+      setLoading(false);
+      return;
+    }
+    if (!isSupabaseConfigured) {
       setCandidates([]);
       setError(null);
       setLoading(false);

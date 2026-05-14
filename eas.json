@@ -7,20 +7,37 @@
     "development": {
       "developmentClient": true,
       "distribution": "internal",
-      "channel": "development"
+      "channel": "development",
+      "env": {
+        "EAS_SKIP_ANDROID_POSTINSTALL": "1",
+        "EXPO_PUBLIC_BUILD_CHANNEL": "play"
+      },
+      "android": {
+        "gradleCommand": ":app:assemblePlayDebug"
+      }
     },
     "preview": {
       "distribution": "internal",
       "channel": "preview",
+      "env": {
+        "EAS_SKIP_ANDROID_POSTINSTALL": "1",
+        "EXPO_PUBLIC_BUILD_CHANNEL": "play"
+      },
       "android": {
-        "buildType": "apk"
+        "buildType": "apk",
+        "gradleCommand": ":app:assemblePlayRelease"
       }
     },
     "production": {
       "autoIncrement": true,
       "channel": "production",
+      "env": {
+        "EAS_SKIP_ANDROID_POSTINSTALL": "1",
+        "EXPO_PUBLIC_BUILD_CHANNEL": "play"
+      },
       "android": {
-        "buildType": "app-bundle"
+        "buildType": "app-bundle",
+        "gradleCommand": ":app:bundlePlayRelease"
       }
     }
   },

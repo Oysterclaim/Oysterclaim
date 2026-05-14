@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "../contexts/AuthContext";
-import { supabase } from "../lib/supabase";
+import { isSupabaseConfigured, supabase } from "../lib/supabase";
 
 export function useGmailUnreadCount(pollIntervalMs = 60_000): {
   count: number;
@@ -14,6 +14,11 @@ export function useGmailUnreadCount(pollIntervalMs = 60_000): {
   const refetch = useCallback(async () => {
     const userId = session?.user?.id;
     if (!userId) {
+      setCount(0);
+      setLoading(false);
+      return;
+    }
+    if (!isSupabaseConfigured) {
       setCount(0);
       setLoading(false);
       return;

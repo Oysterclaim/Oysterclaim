@@ -1,6 +1,7 @@
-import { supabase } from "./supabase";
+import { isSupabaseConfigured, supabase } from "./supabase";
 
 export async function getCurrentSupabaseUserId(): Promise<string> {
+  if (!isSupabaseConfigured) return "";
   const {
     data: { session },
   } = await supabase.auth.getSession();
@@ -8,6 +9,9 @@ export async function getCurrentSupabaseUserId(): Promise<string> {
 }
 
 export async function ensureSupabaseUserSession(): Promise<string> {
+  if (!isSupabaseConfigured) {
+    throw new Error("Supabase is not configured. Set EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY.");
+  }
   const existingUserId = await getCurrentSupabaseUserId();
   if (existingUserId) return existingUserId;
 

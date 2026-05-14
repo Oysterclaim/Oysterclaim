@@ -5,6 +5,7 @@ node_modules/
 
 # Expo
 .expo/
+**/.expo-web-test/
 dist/
 web-build/
 expo-env.d.ts
@@ -50,3 +51,14 @@ apps/mobile/android/app/build/
 apps/mobile/android/build/
 apps/mobile/android/local.properties
 apps/mobile/android/keystore.properties
+# Gradle / NDK outputs (avoid multi‑GB EAS uploads if present locally)
+apps/mobile/android/**/intermediates/
+apps/mobile/android/**/outputs/
+apps/mobile/android/**/generated/
+apps/mobile/android/**/.externalNativeBuild/
+apps/mobile/android/**/*.apk
+apps/mobile/android/**/*.aab
+
+# postinstall / jar-patch scratch (untracked but must not ship to EAS)
+scripts/runtime-jar-patches/.build*/
+.tmp/

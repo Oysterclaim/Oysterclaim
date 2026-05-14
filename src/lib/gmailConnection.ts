@@ -1,4 +1,4 @@
-import { supabase } from "./supabase";
+import { isSupabaseConfigured, supabase } from "./supabase";
 
 const GOOGLE_REVOKE_URL = "https://oauth2.googleapis.com/revoke";
 
@@ -30,6 +30,15 @@ async function revokeGoogleToken(token: string): Promise<{ ok: boolean; warning?
 }
 
 export async function disconnectGmailAsync(userId: string): Promise<DisconnectGmailResult> {
+  if (!isSupabaseConfigured) {
+    return {
+      ok: false,
+      revoked: false,
+      deleted: false,
+      alreadyDisconnected: false,
+      error: "Supabase is not configured.",
+    };
+  }
   const { data, error } = await supabase
     .from("gmail_tokens")
     .select("refresh_token")

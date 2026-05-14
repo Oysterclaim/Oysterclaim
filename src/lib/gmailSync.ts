@@ -1,6 +1,6 @@
-import { supabase } from "./supabase";
+import { isSupabaseConfigured, supabase } from "./supabase";
 
-export type TriggerGmailSyncTrigger = "gmail_connected" | "manual" | "oauth_ready";
+export type TriggerGmailSyncTrigger = "gmail_connected" | "manual";
 
 type TriggerGmailSyncArgs = {
   lookbackHours?: number;
@@ -26,13 +26,27 @@ type TriggerGmailSyncResult =
     };
 
 export async function triggerGmailSync(args: TriggerGmailSyncArgs): Promise<TriggerGmailSyncResult> {
+  if (!isSupabaseConfigured) {
+    return { ok: false, error: "Supabase is not configured." };
+  }
   const lookbackHours = Number.isFinite(Number(args.lookbackHours)) ? Math.max(1, Number(args.lookbackHours)) : 24;
-  const { data, error } = await supabase.functions.invoke("gmail-sync-user", {
-    body: {
-      lookbackHours,
-      trigger: args.trigger,
-    },
-  });
+  let data: unknown;
+  let error: { message?: string } | null;
+  try {
+    const result = await supabase.functions.invoke("gmail-sync-user", {
+      body: {
+        lookbackHours,
+        trigger: args.trigger,
+      },
+    });
+    data = result.data;
+    error = result.error;
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : "gmail sync failed",
+    };
+  }
 
   if (error) {
     return { ok: false, error: error.message || "gmail sync failed" };

@@ -35,10 +35,19 @@ function replaceOnce(source, searchValue, replaceValue, label) {
 }
 
 const packageRoot = process.cwd();
+
+let expoModulesCoreRoot;
+try {
+  expoModulesCoreRoot = path.dirname(
+    require.resolve("expo-modules-core/package.json", { paths: [packageRoot] }),
+  );
+} catch {
+  console.log("expo-modules-core not installed; skipping expo-modules-core Android patch");
+  process.exit(0);
+}
+
 const nativeModulesProxyJavaPath = path.join(
-  packageRoot,
-  'node_modules',
-  'expo-modules-core',
+  expoModulesCoreRoot,
   'android',
   'src',
   'main',
@@ -50,9 +59,7 @@ const nativeModulesProxyJavaPath = path.join(
   'NativeModulesProxy.java',
 );
 const reactExtensionsPath = path.join(
-  packageRoot,
-  'node_modules',
-  'expo-modules-core',
+  expoModulesCoreRoot,
   'android',
   'src',
   'main',
@@ -63,23 +70,17 @@ const reactExtensionsPath = path.join(
   'ReactExtensions.kt',
 );
 const nativeModulesProxyTsPath = path.join(
-  packageRoot,
-  'node_modules',
-  'expo-modules-core',
+  expoModulesCoreRoot,
   'src',
   'NativeModulesProxy.native.ts',
 );
 const nativeViewManagerAdapterPath = path.join(
-  packageRoot,
-  'node_modules',
-  'expo-modules-core',
+  expoModulesCoreRoot,
   'src',
   'NativeViewManagerAdapter.native.tsx',
 );
 const uuidv5Path = path.join(
-  packageRoot,
-  'node_modules',
-  'expo-modules-core',
+  expoModulesCoreRoot,
   'android',
   'src',
   'main',
@@ -228,7 +229,8 @@ const nativeViewManagerUpdated = OBFUSCATE_EXPO_BRIDGE
 })
   : false;
 
-const uuidv5Updated = patchFile(uuidv5Path, (source) => {
+const uuidv5Updated = fs.existsSync(uuidv5Path)
+  ? patchFile(uuidv5Path, (source) => {
   let next = source;
 
   next = replaceOnce(
@@ -239,7 +241,8 @@ const uuidv5Updated = patchFile(uuidv5Path, (source) => {
   );
 
   return next;
-});
+})
+  : false;
 
 if (!javaUpdated && !reactExtensionsUpdated && !tsProxyUpdated && !nativeViewManagerUpdated && !uuidv5Updated) {
   console.log('expo-modules-core Android patch already applied');

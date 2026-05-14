@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "../contexts/AuthContext";
-import { supabase } from "../lib/supabase";
+import { isSupabaseConfigured, supabase } from "../lib/supabase";
 
 export type GmailUpdateEventType =
   | "payout_detected"
@@ -56,6 +56,13 @@ export function useGmailUpdates(limit = 50, pollIntervalMs = 60_000): UseGmailUp
       setError(null);
       return;
     }
+    if (!isSupabaseConfigured) {
+      setEvents([]);
+      setUnreadCount(0);
+      setLoading(false);
+      setError(null);
+      return;
+    }
 
     setLoading(true);
     try {
@@ -92,6 +99,7 @@ export function useGmailUpdates(limit = 50, pollIntervalMs = 60_000): UseGmailUp
     async (eventId: string) => {
       const userId = session?.user?.id;
       if (!userId || !eventId) return;
+      if (!isSupabaseConfigured) return;
       const existing = events.find((event) => event.id === eventId);
       const wasUnread = existing ? !existing.is_read : true;
 
@@ -116,6 +124,7 @@ export function useGmailUpdates(limit = 50, pollIntervalMs = 60_000): UseGmailUp
   const markAllRead = useCallback(async () => {
     const userId = session?.user?.id;
     if (!userId) return;
+    if (!isSupabaseConfigured) return;
 
     const { error: updateError } = await supabase
       .from("gmail_update_events")

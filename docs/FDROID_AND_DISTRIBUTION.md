@@ -50,7 +50,7 @@ References: [Inclusion Policy](https://f-droid.org/en/docs/Inclusion_Policy/), [
 | Policy expectation | This repo |
 |-------------------|-----------|
 | Proprietary tracking, advertising, and common proprietary stacks (e.g. Google Play Services, Firebase, Crashlytics) are **forbidden** in default builds. | **`apps/mobile/package.json`** dependencies: no Firebase, Crashlytics, Segment, Sentry, Adjust, AppsFlyer, etc. **No obvious** bundled proprietary analytics SDK in that manifest. |
-| Third-party **networked** services used for core behavior may still trigger **Anti-Features** even if SDKs are “FLOSS.” | **Gmail OAuth** (`apps/mobile/src/lib/gmailAuth.ts`) uses **`https://www.googleapis.com/auth/gmail.readonly`**. That is **user-authenticated access to Google’s service**, not a hidden tracker, but reviewers may still classify related network use under **`NonFreeNet`** (and possibly other flags depending on UX copy). |
+| Third-party **networked** services used for core behavior may still trigger **Anti-Features** even if SDKs are “FLOSS.” | **Gmail** (when connected): backend sync uses **`https://www.googleapis.com/auth/gmail.readonly`**-class access via stored refresh tokens — disclose if you expose “Connect Gmail” or run sync for users. |
 
 ### 2.3 Binary dependencies and build transparency
 

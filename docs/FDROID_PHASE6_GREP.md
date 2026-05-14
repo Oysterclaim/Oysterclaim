@@ -11,10 +11,10 @@ rg -n "Claimly|claimly\\.com|claimly://" src --glob "*.tsx" --glob "*.ts"
 | Location | Why it stays |
 |----------|----------------|
 | **`src/lib/adminContact.ts`** — `INTERNAL_BLOCKLIST` includes `claimly.com` | Blocklist logic, not displayed copy. |
-| **`src/lib/oauthAppBranding.ts`** — `claimly://` on **Play** only | Legacy OAuth return URL for existing Supabase/Google redirect registrations. **F-Droid** uses `oysterclaim://auth/callback`. |
+| **`src/lib/trustedAuthRedirect.ts`** — `claimly:` / `oysterclaim:` / `https://oysterclaim.com/...` | Allowlist for **optional** Supabase auth deep links (e.g. recovery). No separate OAuth branding module in-app. |
 | **Storage keys** (`claimly_*` in `src/storage/`, etc.) | On-disk keys; changing them would orphan user data (do only with a migration plan). |
 | **`src/hooks/useAndroidNotificationSignals.ts`** — `ClaimlyNotificationListener`, `ClaimlyNotificationEvent` | Must match **Kotlin/Java** native module name until the Android side is renamed in a coordinated change. |
 
-## OAuth / Supabase / Google console
+## Supabase console (optional deep links)
 
-For **fdroid** builds, configure allowed redirect URIs to accept **`oysterclaim://auth/callback`** (and your hosted `https://oysterclaim.com/...` URLs). **Play** can keep **`claimly://`** until you migrate consoles.
+If you point Supabase auth redirects at the app, allow **`claimly://`**, **`oysterclaim://`**, and hosted **`https://oysterclaim.com/...`** URLs as needed. The app no longer ships in-browser Google account or Gmail OAuth from `src/`.

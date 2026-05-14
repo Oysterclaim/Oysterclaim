@@ -30,7 +30,7 @@ import { OptionPickerField } from "../components/OptionPickerField";
 import { formatPostalForCountry, getCountryOptions, getRegionOptions } from "../lib/geo";
 import { triggerEmailDiscoveryScan } from "../lib/emailDiscovery";
 import { emitAppEvent } from "../lib/appEvents";
-import { supabase } from "../lib/supabase";
+import { isSupabaseConfigured, supabase } from "../lib/supabase";
 import { AppBottomNav, APP_BOTTOM_NAV_SPACE } from "../components/AppBottomNav";
 import { requestOnboardingReset } from "../lib/onboardingResetSignal";
 
@@ -382,8 +382,8 @@ export function ProfileScreen({ navigation }: Props) {
           </Text>
           {isFdroidBuild ? (
             <Text style={styles.fdroidOAuthHint}>
-              On this build, Gmail sign-in uses Google OAuth in your browser and is subject to Google terms as well
-              as ours.
+              If Gmail connection is offered later, it would use Google services in the browser and be subject to
+              Google terms as well as ours.
             </Text>
           ) : null}
           {gmailConnected ? (
@@ -483,7 +483,7 @@ export function ProfileScreen({ navigation }: Props) {
                   has_email: Boolean(accountEmail),
                 },
               });
-              if (session?.user?.id) {
+              if (session?.user?.id && isSupabaseConfigured) {
                 void supabase.from("user_account_deletion_requests").insert({
                   user_id: session.user.id,
                   email: accountEmail || (session.user.email ?? null),
@@ -546,7 +546,13 @@ const styles = {
   section: { marginBottom: 24 },
   sectionTitle: { fontSize: 19, fontWeight: "900" as const, color: colors.primary, marginBottom: 4 },
   sectionSubtitle: { fontSize: 13, color: colors.textMuted, marginBottom: 12 },
-  fdroidOAuthHint: { fontSize: 12, color: colors.textMuted, marginBottom: 12, lineHeight: 17, fontStyle: "italic" },
+  fdroidOAuthHint: {
+    fontSize: 12,
+    color: colors.textMuted,
+    marginBottom: 12,
+    lineHeight: 17,
+    fontStyle: "italic" as const,
+  },
   profileSectionSubtitle: { marginBottom: 20 },
   field: { marginBottom: 16 },
   label: { fontSize: 13, fontWeight: "700" as const, color: colors.primary, marginBottom: 6 },

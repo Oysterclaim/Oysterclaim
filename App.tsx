@@ -35,6 +35,7 @@ import { useGmailExtractedSecrets } from "./src/hooks/useGmailExtractedSecrets";
 import { useHibpRateLimitRecovery } from "./src/hooks/useHibpRateLimitRecovery";
 import { useNewSettlementNotificationSetup } from "./src/hooks/useNewSettlementNotificationSetup";
 import { emitAppEvent } from "./src/lib/appEvents";
+import { isSupabaseConfigured } from "./src/lib/supabase";
 import { logWarn } from "./src/lib/runtimeLogger";
 import { restoreLocalMyClaimsSnapshot } from "./src/lib/localMyClaimsSnapshot";
 import { restoreLocalClaimsSnapshot } from "./src/lib/localClaimsSnapshot";
@@ -67,7 +68,7 @@ function LoadingShell({ label = "Loading..." }: { label?: string }) {
   );
 }
 
-// Required so OAuth redirect (claimly:// or oysterclaim://auth/callback) completes the auth session.
+// Completes any in-app browser auth session when returning via a trusted deep link (e.g. Supabase recovery).
 WebBrowser.maybeCompleteAuthSession();
 
 // Set to true to skip all auth (no sign-in screen, no OAuth). Onboarding still runs.
@@ -282,23 +283,38 @@ function AppGate() {
 
   useEffect(() => {
     if (hasTrackedAppOpenRef.current) return;
+    if (!SKIP_AUTH && authLoading) return;
+    if (!isSupabaseConfigured) {
+      hasTrackedAppOpenRef.current = true;
+      return;
+    }
+    // app_events RLS requires an authenticated JWT (incl. anonymous). Do not consume the
+    // one-shot before AuthProvider finishes getSession / signInAnonymously or inserts fail silently.
+    if (!SKIP_AUTH && !session?.user?.id) return;
+
     hasTrackedAppOpenRef.current = true;
     void emitAppEvent("app_open", {
       properties: {
         authenticated: Boolean(session?.user?.id),
       },
     });
-  }, [session?.user?.id]);
+  }, [session?.user?.id, authLoading]);
 
   useEffect(() => {
     if (!onboardingChecked || showMain || onboardingStartedRef.current) return;
+    if (!SKIP_AUTH && authLoading) return;
+    if (!isSupabaseConfigured) {
+      onboardingStartedRef.current = true;
+      return;
+    }
+    if (!SKIP_AUTH && !session?.user?.id) return;
     onboardingStartedRef.current = true;
     void emitAppEvent("onboarding_started", {
       properties: {
         authenticated: Boolean(session?.user?.id),
       },
     });
-  }, [onboardingChecked, session?.user?.id, showMain]);
+  }, [onboardingChecked, session?.user?.id, showMain, authLoading]);
 
   const handleOnboardingComplete = useCallback(() => {
     void (async () => {
@@ -327,7 +343,7 @@ function AppGate() {
     return () => {
       cancelled = true;
     };
-  }, [showMain]);
+  }, [showMain, isFdroidBuild]);
 
   if (authLoading && !SKIP_AUTH) {
     return (

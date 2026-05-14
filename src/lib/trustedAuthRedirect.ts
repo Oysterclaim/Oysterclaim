@@ -39,7 +39,3 @@ export function getTrustedAuthRedirectKind(rawUrl: string | null | undefined): T
 
   return null;
 }
-
-export function isTrustedAuthRedirectUrl(rawUrl: string | null | undefined): boolean {
-  return getTrustedAuthRedirectKind(rawUrl) !== null;
-}

@@ -3,7 +3,9 @@
   "version": "0.0.0",
   "private": true,
   "license": "GPL-3.0-only",
-  "workspaces": ["apps/mobile"],
+  "workspaces": [
+    "apps/mobile"
+  ],
   "scripts": {
     "start": "npm run start -w oysterclaim-mobile",
     "start:tunnel": "npm run start:tunnel -w oysterclaim-mobile",

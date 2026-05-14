@@ -247,8 +247,8 @@ const secureStoreAars = uniquePaths([
   ...findAllFiles(localMavenRoots, "expo.modules.securestore-15.0.8.aar"),
 ]);
 
-const sourceRoot = path.join(packageRoot, "scripts", "runtime-jar-patches", "src");
-const buildRoot = path.join(packageRoot, "scripts", "runtime-jar-patches", ".build-hardcoded-strings");
+const sourceRoot = path.join(__dirname, "runtime-jar-patches", "src");
+const buildRoot = path.join(__dirname, "runtime-jar-patches", ".build-hardcoded-strings");
 const javaToolSourceFiles = [
   path.join(sourceRoot, "tools", "StringLiteralClassPatcher.java"),
 ];
@@ -382,7 +382,10 @@ for (const dexFile of dexFiles) {
 }
 
 if (patchedTargets === 0) {
-  throw new Error("No Android hardcoded-string jar/AAR targets were patched");
+  console.log(
+    "[patch-hardcoded-strings-android-jars] No jar/AAR targets found (typical on clean CI before any Gradle transform cache). Nothing to patch; continuing.",
+  );
+  process.exit(0);
 }
 
 console.log(

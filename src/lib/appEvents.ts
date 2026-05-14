@@ -3,6 +3,7 @@ import * as Crypto from "expo-crypto";
 import Constants from "expo-constants";
 import { Platform } from "react-native";
 import { isSupabaseConfigured, supabase } from "./supabase";
+import { logWarn } from "./runtimeLogger";
 
 const APP_EVENTS_SESSION_KEY = "claimly_app_events_session_v1";
 const MAX_DEPTH = 4;
@@ -104,13 +105,16 @@ export async function emitAppEvent(eventName: string, options?: EventOptions): P
       app_version: appVersion(),
     };
     const sanitizedProperties = toRecord(toJsonValue(baseProperties));
-    await supabase.from("app_events").insert({
+    const { error } = await supabase.from("app_events").insert({
       session_id: sessionId,
       event_name: name,
       path,
       properties: sanitizedProperties,
     });
-  } catch {
-    // Best-effort only.
+    if (error) {
+      logWarn("emitAppEvent insert failed", `${name}: ${error.message}`);
+    }
+  } catch (err) {
+    logWarn("emitAppEvent", err instanceof Error ? err.message : String(err));
   }
 }

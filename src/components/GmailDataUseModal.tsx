@@ -27,8 +27,8 @@ export function GmailDataUseModal({ visible, onClose }: Props) {
             </Text>
             {isFdroidBuild ? (
               <Text style={styles.body}>
-                When you connect Gmail, sign-in uses Google OAuth in your browser. That flow is subject to Google
-                terms and policies in addition to ours.
+                If you connect Gmail in a future update, that flow would use Google sign-in in the browser and be
+                subject to Google terms and policies in addition to ours.
               </Text>
             ) : null}
           </View>

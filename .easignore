@@ -1,3 +1,6 @@
+# EAS merges this with .gitignore. Keep the upload small: faster uploads, fewer ECONNRESET failures.
+# https://docs.expo.dev/build-reference/easignore/
+
 .gradle-user-home-aab-signed
 .gradle-user-home*/
 .gradle-user-home*
@@ -13,3 +16,36 @@ temp/
 g/
 t/
 **/.DS_Store
+
+# Dependencies (EAS runs a fresh install)
+node_modules/
+**/node_modules/
+
+# Expo / local exports
+.expo/
+**/.expo/
+**/.expo-web-test/
+dist/
+**/dist/
+web-build/
+**/web-build/
+
+# postinstall scratch (javac/jar extract trees)
+scripts/runtime-jar-patches/.build*/
+
+# Local export / smoke trees
+.tmp/
+**/.tmp/
+
+# Android build detritus (regenerated on the builder)
+**/android/.gradle/
+**/android/**/build/
+**/android/**/.cxx/
+**/android/**/intermediates/
+**/android/**/outputs/
+**/android/**/generated/
+**/android/**/.externalNativeBuild/
+
+# Logs
+.eas-logs/
+**/*.log

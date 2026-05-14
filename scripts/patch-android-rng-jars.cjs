@@ -153,8 +153,8 @@ const okhttpJars = uniquePaths([
   ...findAllFiles(gradleTransformRoots, "instrumented-okhttp-4.12.0.jar"),
 ]);
 
-const sourceRoot = path.join(packageRoot, "scripts", "runtime-jar-patches", "src");
-const buildRoot = path.join(packageRoot, "scripts", "runtime-jar-patches", ".build-rng");
+const sourceRoot = path.join(__dirname, "runtime-jar-patches", "src");
+const buildRoot = path.join(__dirname, "runtime-jar-patches", ".build-rng");
 const javaToolSourceFiles = [
   path.join(sourceRoot, "tools", "RandomToSecureRandomClassPatcher.java"),
 ];

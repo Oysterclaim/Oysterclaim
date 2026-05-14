@@ -38,10 +38,24 @@ function replaceAll(source, searchValue, replaceValue, label) {
 }
 
 const packageRoot = process.cwd();
+
+let reactNativeRoot;
+try {
+  reactNativeRoot = path.dirname(require.resolve("react-native/package.json", { paths: [packageRoot] }));
+} catch {
+  console.log("react-native not installed; skipping ghost findings patch");
+  process.exit(0);
+}
+
+let expoModulesCoreRoot;
+try {
+  expoModulesCoreRoot = path.dirname(require.resolve("expo-modules-core/package.json", { paths: [packageRoot] }));
+} catch {
+  expoModulesCoreRoot = null;
+}
+
 const debugServerExceptionPath = path.join(
-  packageRoot,
-  "node_modules",
-  "react-native",
+  reactNativeRoot,
   "ReactAndroid",
   "src",
   "main",
@@ -52,18 +66,9 @@ const debugServerExceptionPath = path.join(
   "common",
   "DebugServerException.kt",
 );
-const hmrClientPath = path.join(
-  packageRoot,
-  "node_modules",
-  "react-native",
-  "Libraries",
-  "Utilities",
-  "HMRClient.js",
-);
+const hmrClientPath = path.join(reactNativeRoot, "Libraries", "Utilities", "HMRClient.js");
 const requestBodyUtilPath = path.join(
-  packageRoot,
-  "node_modules",
-  "react-native",
+  reactNativeRoot,
   "ReactAndroid",
   "src",
   "main",
@@ -76,9 +81,7 @@ const requestBodyUtilPath = path.join(
   "RequestBodyUtil.kt",
 );
 const bundleDownloaderPath = path.join(
-  packageRoot,
-  "node_modules",
-  "react-native",
+  reactNativeRoot,
   "ReactAndroid",
   "src",
   "main",
@@ -89,22 +92,29 @@ const bundleDownloaderPath = path.join(
   "devsupport",
   "BundleDownloader.kt",
 );
-const activityResultRegistryPath = path.join(
-  packageRoot,
-  "node_modules",
-  "expo-modules-core",
-  "android",
-  "src",
-  "main",
-  "java",
-  "expo",
-  "modules",
-  "kotlin",
-  "activityresult",
-  "AppContextActivityResultRegistry.kt",
-);
+const activityResultRegistryPath = expoModulesCoreRoot
+  ? path.join(
+      expoModulesCoreRoot,
+      "android",
+      "src",
+      "main",
+      "java",
+      "expo",
+      "modules",
+      "kotlin",
+      "activityresult",
+      "AppContextActivityResultRegistry.kt",
+    )
+  : null;
 
-const debugServerUpdated = patchFile(debugServerExceptionPath, (source) => {
+function patchIfExists(filePath, transform) {
+  if (!filePath || !fs.existsSync(filePath)) {
+    return false;
+  }
+  return patchFile(filePath, transform);
+}
+
+const debugServerUpdated = patchIfExists(debugServerExceptionPath, (source) => {
   return replaceOnce(
     source,
     `        |\\u2022 If your device is on the same Wi-Fi network, set 'Debug server host & port for device' in 'Dev settings' to your machine's IP address and the port of the local dev server - e.g. 10.0.1.1:<PORT>\n`,
@@ -113,7 +123,7 @@ const debugServerUpdated = patchFile(debugServerExceptionPath, (source) => {
   );
 });
 
-const hmrClientUpdated = patchFile(hmrClientPath, (source) => {
+const hmrClientUpdated = patchIfExists(hmrClientPath, (source) => {
   return replaceOnce(
     source,
     `to your machine's IP address and the port of the local dev server - e.g. 10.0.1.1:8081`,
@@ -122,7 +132,7 @@ const hmrClientUpdated = patchFile(hmrClientPath, (source) => {
   );
 });
 
-const requestBodyUtilUpdated = patchFile(requestBodyUtilPath, (source) => {
+const requestBodyUtilUpdated = patchIfExists(requestBodyUtilPath, (source) => {
   let next = source;
 
   next = replaceOnce(
@@ -149,7 +159,7 @@ const requestBodyUtilUpdated = patchFile(requestBodyUtilPath, (source) => {
   return next;
 });
 
-const bundleDownloaderUpdated = patchFile(bundleDownloaderPath, (source) => {
+const bundleDownloaderUpdated = patchIfExists(bundleDownloaderPath, (source) => {
   let next = source;
 
   next = replaceOnce(
@@ -176,7 +186,7 @@ const bundleDownloaderUpdated = patchFile(bundleDownloaderPath, (source) => {
   return next;
 });
 
-const activityResultUpdated = patchFile(activityResultRegistryPath, (source) => {
+const activityResultUpdated = patchIfExists(activityResultRegistryPath, (source) => {
   let next = source;
 
   next = replaceOnce(

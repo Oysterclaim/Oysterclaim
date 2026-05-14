@@ -210,8 +210,8 @@ if (reactRuntimeJars.length === 0 && reactTransformedClassesJars.length === 0 &&
   process.exit(0);
 }
 
-const sourceRoot = path.join(packageRoot, "scripts", "runtime-jar-patches", "src");
-const buildRoot = path.join(packageRoot, "scripts", "runtime-jar-patches", ".build-react-ghost-strings");
+const sourceRoot = path.join(__dirname, "runtime-jar-patches", "src");
+const buildRoot = path.join(__dirname, "runtime-jar-patches", ".build-react-ghost-strings");
 const javaToolSourceFiles = [
   path.join(sourceRoot, "tools", "StringLiteralClassPatcher.java"),
 ];

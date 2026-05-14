@@ -78,4 +78,9 @@ export async function isSupabaseReachable(): Promise<boolean> {
   }
 }
 
+/** Live client when env is valid; otherwise `null`. Prefer `isSupabaseConfigured` before use. */
+export function getSupabaseClient(): SupabaseClient | null {
+  return supabaseClient;
+}
+
 export const supabase = (supabaseClient ?? (null as unknown as SupabaseClient));

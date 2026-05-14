@@ -1,4 +1,4 @@
-import { supabase } from "./supabase";
+import { isSupabaseConfigured, supabase } from "./supabase";
 import { catalogQueryIdsForCanonical, resolveCanonicalClaimId } from "./claimIdAliases";
 import { getCachedClaimCatalog, upsertCachedClaimCatalog } from "./claimCatalog";
 import type { ClaimCard } from "../types";
@@ -80,7 +80,7 @@ export async function hydrateDiscoveryClaimsByIds(claimIds: string[]): Promise<C
 
   const remoteById = new Map<string, ClaimCard>();
 
-  if (missingIds.length > 0) {
+  if (missingIds.length > 0 && isSupabaseConfigured) {
     const queryIds = Array.from(new Set(missingIds.flatMap((id) => catalogQueryIdsForCanonical(id))));
     const { data, error } = await supabase
       .from("claim_catalog")

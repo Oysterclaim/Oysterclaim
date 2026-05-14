@@ -31,8 +31,8 @@ export function FdroidNetworkDisclosureModal({ visible, onAcknowledge }: Props) 
               and related features
             </Text>
             <Text style={styles.bullet}>
-              • Optional Google Gmail API (read-only) only if you connect Gmail; OAuth runs in the browser and is
-              subject to Google terms
+              • Optional Google Gmail API (read-only) only if Gmail connection is available and you use it; that flow
+              would use Google's services and terms
             </Text>
             <Text style={styles.bullet}>• Optional payment / card verification endpoint if EXPO_PUBLIC_CLAIMLY_API_URL (or EXPO_PUBLIC_API_URL) is configured</Text>
             <Text style={styles.note}>
@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
   },
   bullet: {
     fontSize: 14,
-    color: colors.text,
+    color: colors.primary,
     marginBottom: 10,
     lineHeight: 20,
   },

@@ -97,7 +97,7 @@ This is an **execution plan**, not a promise of F-Droid listing. Goal: **one cod
 | 6.3 | **`applicationId` tied to domain you own** — align with **oysterclaim.com** DNS. | Policy guidance. |
 
 **Exit criterion:** F-Droid flavor passes **your** grep for `claimly` / `tryclaimly` in **shipped** resources (allowlist SQL migrations in `supabase/` if not shipped in APK).  
-**What changed:** **`src/lib/oauthAppBranding.ts`** — fdroid uses **`oysterclaim://auth/callback`**, public OAuth query keys **`oyster_*`** (not `claimly_*`), **`trustedAuthRedirect`** accepts **`oysterclaim:`** scheme, **`prepareSecureOAuthRedirect`** appends markers, **admin / secrets fallbacks** use **`support@oysterclaim.com`** on fdroid. **6.2:** **`fdroid`** already uses **`com.oysterclaim.app.fdroid`**; Kotlin **`namespace`** / `MainActivity` package remain **`com.anonymous.claimlynative`** for Play parity until a deliberate native rename.  
+**What changed (historical):** fdroid **admin / secrets fallbacks** use **`support@oysterclaim.com`**; **`trustedAuthRedirect`** accepts **`oysterclaim:`** (and **`claimly:`**) for optional Supabase deep links. In-app Google/Gmail OAuth helpers (**`oauthAppBranding`**, **`secureOAuth`**, **`AuthScreen`**, **`gmailAuth`**) were later **removed** as unused; grep Phase 6 doc updated accordingly. **6.2:** **`fdroid`** already uses **`com.oysterclaim.app.fdroid`**; Kotlin **`namespace`** / `MainActivity` package remain **`com.anonymous.claimlynative`** for Play parity until a deliberate native rename.  
 **Audit cheat sheet:** [`FDROID_PHASE6_GREP.md`](./FDROID_PHASE6_GREP.md).
 
 ---
@@ -144,3 +144,4 @@ Means:
 ## Related doc
 
 - Baseline audit: [`docs/FDROID_AND_DISTRIBUTION.md`](./FDROID_AND_DISTRIBUTION.md)
+- Inclusion Policy → repo checklist: [`docs/FDROID_INCLUSION_POLICY_CHECKLIST.md`](./FDROID_INCLUSION_POLICY_CHECKLIST.md)

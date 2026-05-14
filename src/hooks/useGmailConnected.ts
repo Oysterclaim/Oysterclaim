@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "../contexts/AuthContext";
-import { supabase } from "../lib/supabase";
+import { isSupabaseConfigured, supabase } from "../lib/supabase";
 import {
   getCachedGmailConnectionSnapshot,
   hasCachedGmailConnectionForUser,
@@ -55,6 +55,13 @@ export function useGmailConnected(): {
     inFlightGmailConnectionUserId = userId;
     inFlightGmailConnectionLoad = (async () => {
       try {
+        if (!isSupabaseConfigured) {
+          if (hasCachedGmailConnectionForUser(userId)) {
+            return getCachedGmailConnectionSnapshot().connected;
+          }
+          await writeStoredGmailConnectionSnapshot({ userId, connected: false });
+          return false;
+        }
         const { data, error } = await supabase
           .from("gmail_tokens")
           .select("user_id")

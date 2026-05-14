@@ -27,7 +27,7 @@ Repo: https://github.com/Oysterclaim/oysterclaim
 
 Builds:
   - versionName: 1.0.4
-    versionCode: 31
+    versionCode: 32
     commit: main
     subdir: apps/mobile/android
     submodules: false
