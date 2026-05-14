@@ -159,7 +159,7 @@ async function runCheckForRow(row, todayIso) {
     .split(";")
     .map((v) => v.trim().toLowerCase())
     .filter(Boolean);
-  const allowedRoots = Array.from(new Set(allowedHosts.map(toRootDomain).filter(Boolean)));
+  const allowedRoots = new Set(allowedHosts.map(toRootDomain).filter(Boolean));
 
   let chain = [];
   let finalStatus = 0;
@@ -182,7 +182,7 @@ async function runCheckForRow(row, todayIso) {
         .filter(Boolean)
         .map((h) => toRootDomain(h));
 
-      redirectSafe = seenHosts.every((h) => allowedRoots.includes(h));
+      redirectSafe = seenHosts.every((h) => allowedRoots.has(h));
       http200 = finalStatus >= 200 && finalStatus < 300;
       formAccessible = http200 && finalContentType.toLowerCase().includes("text/html");
     } catch (err) {

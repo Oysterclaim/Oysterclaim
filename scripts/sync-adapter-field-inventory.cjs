@@ -161,8 +161,8 @@ function collectFieldInventory(adapter) {
 
       const rawKey =
         source === "constant"
-          ? String((value && value.key) || (value && value.value) || "").trim()
-          : String((value && value.key) || (value && value.type) || "").trim();
+          ? String(value?.key ?? value?.value ?? "").trim()
+          : String(value?.key ?? value?.type ?? "").trim();
       if (!rawKey) continue;
 
       let key = "";
@@ -181,7 +181,7 @@ function collectFieldInventory(adapter) {
     }
   }
 
-  const requiredSecrets = Array.isArray(adapter.requirements && adapter.requirements.required_secrets)
+  const requiredSecrets = Array.isArray(adapter.requirements?.required_secrets)
     ? adapter.requirements.required_secrets
     : [];
   for (const secret of requiredSecrets) {

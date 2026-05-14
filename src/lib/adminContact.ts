@@ -198,7 +198,7 @@ export async function resolveClaimAdminEmail(claim: ClaimCard | null, adapter?: 
   }
 
   const seeded = CLAIM_ADMIN_EMAILS[claimId] ?? [];
-  const seededPrimary = seeded.map(sanitizeEmail).filter((value): value is string => Boolean(value))[0];
+  const seededPrimary = seeded.map(sanitizeEmail).find((value) => Boolean(value));
   if (seededPrimary) {
     if (claimId) CLAIM_ADMIN_EMAIL_CACHE.set(claimId, seededPrimary);
     return seededPrimary;

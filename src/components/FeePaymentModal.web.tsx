@@ -42,7 +42,7 @@ function centsToEditableString(cents: number): string {
 function parseDollarsToCents(raw: string): number | null {
   const t = raw.trim().replace(/^\$/u, "").replace(/[^0-9.]/g, "");
   if (t === "" || t === ".") return null;
-  const n = parseFloat(t);
+  const n = Number.parseFloat(t);
   if (!Number.isFinite(n) || n < 0) return null;
   return Math.round(n * 100);
 }

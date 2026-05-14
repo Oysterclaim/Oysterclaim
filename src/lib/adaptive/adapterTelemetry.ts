@@ -214,10 +214,10 @@ class AdapterTelemetrySessionImpl implements AdapterTelemetrySession {
   private readonly claimId: string;
   private readonly adapterVersion: string;
   private readonly appVersion: string | null;
-  private marketCountry: string | null;
+  private readonly marketCountry: string | null;
   private readonly platform: string;
   private userId: string | null = null;
-  private initPromise: Promise<void>;
+  private readonly initPromise: Promise<void>;
   private flushTimer: ReturnType<typeof setTimeout> | null = null;
   private buffer: AdapterRuntimeEventRow[] = [];
   private flushing = false;

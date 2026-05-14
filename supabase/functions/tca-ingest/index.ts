@@ -66,14 +66,14 @@ function decodeHtml(value: string): string {
     .replace(/&#8211;|&#8212;|&ndash;|&mdash;/gi, "-")
     .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => {
       try {
-        return String.fromCodePoint(parseInt(hex, 16));
+        return String.fromCodePoint(Number.parseInt(hex, 16));
       } catch {
         return "";
       }
     })
     .replace(/&#([0-9]+);/g, (_, num) => {
       try {
-        return String.fromCodePoint(parseInt(num, 10));
+        return String.fromCodePoint(Number.parseInt(num, 10));
       } catch {
         return "";
       }

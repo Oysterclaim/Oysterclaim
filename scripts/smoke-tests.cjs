@@ -152,12 +152,12 @@ function buildInventoryMap(adapter, claimId, adapterFileName) {
       continue;
     }
 
-    const normalizedKey =
-      source === "profile"
-        ? normalizeProfileKey(rawKey)
-        : source === "secret"
-          ? canonicalizeSecretType(rawKey)
-          : rawKey;
+    let normalizedKey = rawKey;
+    if (source === "profile") {
+      normalizedKey = normalizeProfileKey(rawKey);
+    } else if (source === "secret") {
+      normalizedKey = canonicalizeSecretType(rawKey);
+    }
     if (!normalizedKey) {
       fail(
         `Guided adapter ${adapterFileName} (${claimId}) has unrecognized ${source} field inventory key: ${rawKey}.`,

@@ -53,7 +53,7 @@ export function DonationSuccessModal({ visible, onClose }: Props) {
               const progress = progressRefs.current[index];
               return (
                 <Animated.View
-                  key={index}
+                  key={`confetti-${piece.left}-${piece.size}-${piece.color}-${piece.rotateStart}`}
                   style={[
                     styles.confettiPiece,
                     {

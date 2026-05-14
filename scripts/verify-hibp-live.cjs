@@ -2,6 +2,7 @@
 require("dotenv").config();
 
 const { createClient } = require("@supabase/supabase-js");
+const { randomBytes } = require("node:crypto");
 
 const URL = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const ANON_KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
@@ -25,7 +26,7 @@ function asNumber(value, fallback = 0) {
 
 async function createDisposableUser() {
   const email = `hibp-verify-${Date.now()}@example.com`;
-  const password = "P@ssw0rd!23456";
+  const password = `HibpVfy_${randomBytes(18).toString("base64url")}!a1A`;
   const { data, error } = await service.auth.admin.createUser({
     email,
     password,

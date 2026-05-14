@@ -70,18 +70,19 @@ async function auditUrl(url) {
       },
     });
     const iframeEmbed = classifyIframe(res.headers);
+    let notes = "Could not classify clearly (headers or redirect chain).";
+    if (iframeEmbed === "likely") {
+      notes = "No DENY/SAMEORIGIN XFO; no restrictive frame-ancestors observed on this response.";
+    } else if (iframeEmbed === "unlikely") {
+      notes = "Headers suggest embedding in another origin is blocked; use new tab or native app.";
+    }
     return {
       iframeEmbed,
       queryPrefill: urlHasQueryString ? "unknown" : "none",
       urlHasQueryString,
       auditedUrl: res.url || url,
       httpStatus: res.status,
-      notes:
-        iframeEmbed === "likely"
-          ? "No DENY/SAMEORIGIN XFO; no restrictive frame-ancestors observed on this response."
-          : iframeEmbed === "unlikely"
-            ? "Headers suggest embedding in another origin is blocked; use new tab or native app."
-            : "Could not classify clearly (headers or redirect chain).",
+      notes,
       checkedAt: new Date().toISOString(),
     };
   } catch (err) {

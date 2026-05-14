@@ -20,7 +20,7 @@ if (!TCA_INGEST_SECRET) throw new Error("Missing TCA_INGEST_SECRET in .env.");
 const DEFAULT_UA = "ClaimlyTCAFetchSubmit/0.1 (+https://oysterclaim.com)";
 
 function argValue(name) {
-  const idx = process.argv.findIndex((x) => x === name);
+  const idx = process.argv.indexOf(name);
   if (idx === -1) return null;
   return process.argv[idx + 1] ?? null;
 }
@@ -42,14 +42,14 @@ function decodeHtml(value) {
     .replace(/&#8211;|&#8212;|&ndash;|&mdash;/gi, "-")
     .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => {
       try {
-        return String.fromCodePoint(parseInt(hex, 16));
+        return String.fromCodePoint(Number.parseInt(hex, 16));
       } catch {
         return "";
       }
     })
     .replace(/&#([0-9]+);/g, (_, num) => {
       try {
-        return String.fromCodePoint(parseInt(num, 10));
+        return String.fromCodePoint(Number.parseInt(num, 10));
       } catch {
         return "";
       }

@@ -65,12 +65,7 @@ function mapPreviewBreaches(value: unknown): HibpPreviewBreach[] {
     const title = String(rec.title ?? rec.name ?? "").trim();
     if (!title && !name) continue;
     const domainRaw = rec.domain;
-    const domain =
-      typeof domainRaw === "string" && domainRaw.trim()
-        ? domainRaw.trim()
-        : domainRaw === null
-          ? null
-          : null;
+    const domain = typeof domainRaw === "string" && domainRaw.trim() ? domainRaw.trim() : null;
     const breachDateRaw = rec.breachDate;
     const breachDate =
       typeof breachDateRaw === "string" && breachDateRaw.trim() ? breachDateRaw.trim() : null;

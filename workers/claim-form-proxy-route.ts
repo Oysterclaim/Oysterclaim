@@ -261,7 +261,7 @@ function buildBootstrapScript(upstreamUrl: string, proxyOrigin: string): string 
       var resolvedUrl = new URL(value, base || currentUpstreamUrl);
       if ((resolvedUrl.protocol + "//" + resolvedUrl.host) === window.location.origin && resolvedUrl.pathname === "${PROXY_PATH}") {
         var nested = String(resolvedUrl.searchParams.get("url") || "").trim();
-        if (/^https?:\/\//i.test(nested)) {
+        if (new RegExp("^https?://", "i").test(nested)) {
           resolvedUrl = new URL(nested);
         }
       }
