@@ -320,7 +320,7 @@ function AppGate() {
 
   const handleOnboardingComplete = useCallback(() => {
     (async () => {
-      await emitAppEvent("onboarding_completed");
+      emitAppEvent("onboarding_completed").catch(() => {});
       setInitialRouteName("Claims");
       await prepareMainApp();
       setShowMain(true);
