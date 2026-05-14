@@ -1,5 +1,5 @@
-const fs = require('fs');
-const path = require('path');
+const fs = require("node:fs");
+const path = require("node:path");
 
 // IMPORTANT:
 // The "bridge obfuscation" edits (renaming NativeUnimoduleProxy/keys) break Expo Go because Expo Go's

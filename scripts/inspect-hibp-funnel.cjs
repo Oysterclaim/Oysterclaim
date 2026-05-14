@@ -1,4 +1,4 @@
-const fs = require("fs");
+const fs = require("node:fs");
 
 function loadEnv(filePath) {
   const raw = fs.readFileSync(filePath, "utf8");

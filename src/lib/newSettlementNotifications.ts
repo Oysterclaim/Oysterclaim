@@ -198,7 +198,7 @@ export async function upsertCurrentPushSubscription(): Promise<PushSubscriptionR
  * Safe to call on every completion; skips if already granted or not on Android.
  */
 export async function promptAndroidNotificationPermissionAfterOnboarding(): Promise<void> {
-  return Promise.resolve();
+  await Promise.resolve();
 }
 
 export function subscribeToNewSettlementNotificationOpenEvents(

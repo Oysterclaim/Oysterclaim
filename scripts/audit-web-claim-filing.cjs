@@ -8,8 +8,8 @@
  * Requires network. Writes src/data/webClaimFilingSupport.json
  */
 /* eslint-disable no-console */
-const fs = require("fs");
-const path = require("path");
+const fs = require("node:fs");
+const path = require("node:path");
 
 const ROOT = path.resolve(__dirname, "..");
 const ADAPTERS_DIR = path.join(ROOT, "src", "data", "adapters");
@@ -107,7 +107,7 @@ function listAdapterFiles() {
     if (name.includes("scaffold")) continue;
     out.push(path.join(ADAPTERS_DIR, name));
   }
-  return out.sort();
+  return out.sort((a, b) => a.localeCompare(b));
 }
 
 async function main() {

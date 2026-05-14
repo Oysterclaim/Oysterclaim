@@ -9,7 +9,7 @@ type Props = {
 
 export function FdroidNetworkDisclosureModal({ visible, onAcknowledge }: Props) {
   const openPrivacy = useCallback(() => {
-    void Linking.openURL("https://oysterclaim.com/privacy");
+    Linking.openURL("https://oysterclaim.com/privacy").catch(() => {});
   }, []);
 
   if (!visible) return null;

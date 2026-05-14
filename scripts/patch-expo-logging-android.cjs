@@ -1,5 +1,5 @@
-const fs = require("fs");
-const path = require("path");
+const fs = require("node:fs");
+const path = require("node:path");
 
 function replaceOnce(source, before, after, label) {
   if (source.includes(after) && !source.includes(before)) {

@@ -1,5 +1,5 @@
-const fs = require("fs");
-const path = require("path");
+const fs = require("node:fs");
+const path = require("node:path");
 const { withAndroidManifest, withDangerousMod } = require("@expo/config-plugins");
 const { AndroidConfig } = require("@expo/config-plugins");
 
@@ -43,7 +43,7 @@ module.exports = function withNetworkSecurityConfig(config) {
     },
   ]);
 
-  return withAndroidManifest(config, (mod) => {
+  return withAndroidManifest(config, (mod) => { // NOSONAR — Expo config-plugin contract: return `mod` after mutation.
     const manifest = mod.modResults;
     AndroidConfig.Manifest.ensureToolsAvailable(manifest);
     const application = manifest.manifest.application?.[0];

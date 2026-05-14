@@ -6,9 +6,9 @@
  * are skipped then (with a warning). Run `npm install` locally once with a JDK installed to apply
  * them to node_modules. To require JAR patches on CI, install a JDK on the builder image.
  */
-const fs = require("fs");
-const { spawnSync } = require("child_process");
-const path = require("path");
+const fs = require("node:fs");
+const { spawnSync } = require("node:child_process");
+const path = require("node:path");
 
 const mode = (process.env.OYSTER_POSTINSTALL_MODE ?? "full").trim().toLowerCase();
 if (mode === "fdroid" || mode === "skip-android-patches") {

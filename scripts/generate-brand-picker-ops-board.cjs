@@ -181,7 +181,7 @@ function buildBoardMarkdown(status, records, dateTag) {
   lines.push("| Owner | Total | Pending | Pass | Warn | Fail | Overdue Pending |");
   lines.push("|---|---:|---:|---:|---:|---:|---:|");
   Object.keys(status.byOwner)
-    .sort()
+    .sort((a, b) => a.localeCompare(b))
     .forEach((owner) => {
       const o = status.byOwner[owner];
       lines.push(`| ${owner} | ${o.total} | ${o.pending} | ${o.pass} | ${o.warn} | ${o.fail} | ${o.overdue_pending} |`);

@@ -1,5 +1,5 @@
-const fs = require("fs");
-const path = require("path");
+const fs = require("node:fs");
+const path = require("node:path");
 
 const packageRoot = path.join(__dirname, "..", "node_modules", "react-native-webview", "android", "src", "main", "java", "com", "reactnativecommunity", "webview");
 const managerPath = path.join(packageRoot, "RNCWebViewManagerImpl.kt");

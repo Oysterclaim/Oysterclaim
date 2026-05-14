@@ -1,6 +1,6 @@
-const fs = require("fs");
-const path = require("path");
-const vm = require("vm");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
 
 function readText(rel) {
   return fs.readFileSync(path.join(__dirname, "..", rel), "utf8");

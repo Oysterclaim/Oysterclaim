@@ -12,8 +12,8 @@
  * Docs:
  *   https://apidoc.cufinder.io/apis
  */
-const fs = require("fs");
-const path = require("path");
+const fs = require("node:fs");
+const path = require("node:path");
 
 const PROJECT_ROOT = process.cwd();
 const OUT_PATH = path.join(PROJECT_ROOT, "src", "data", "brandDomainOverrides.json");

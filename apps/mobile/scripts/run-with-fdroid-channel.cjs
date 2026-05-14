@@ -2,7 +2,7 @@
  * Prefix for local fdroid Android builds so autolinking skips expo-updates (react-native.config.js).
  * Usage: node scripts/run-with-fdroid-channel.cjs npx expo run:android --variant fdroidDebug
  */
-const { spawnSync } = require("child_process");
+const { spawnSync } = require("node:child_process");
 
 process.env.EXPO_PUBLIC_BUILD_CHANNEL = "fdroid";
 const [cmd, ...args] = process.argv.slice(2);

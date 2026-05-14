@@ -62,3 +62,8 @@ apps/mobile/android/**/*.aab
 # postinstall / jar-patch scratch (untracked but must not ship to EAS)
 scripts/runtime-jar-patches/.build*/
 .tmp/
+
+# Local HTML/JS captures (Sonar noise; do not commit)
+tmp_*.html
+tmp_*.js
+grubhub_home.html

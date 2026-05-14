@@ -1,7 +1,7 @@
-const fs = require("fs");
+const fs = require("node:fs");
 const os = require("os");
-const path = require("path");
-const cp = require("child_process");
+const path = require("node:path");
+const cp = require("node:child_process");
 
 function uniquePaths(paths) {
   return Array.from(new Set(paths.filter(Boolean)));

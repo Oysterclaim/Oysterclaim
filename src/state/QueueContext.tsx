@@ -40,10 +40,10 @@ function queuePersistSignature(s: {
   return JSON.stringify({
     ids: s.ids,
     status: Object.keys(s.statusById)
-      .sort()
+      .sort((a, b) => a.localeCompare(b))
       .map((k) => [k, s.statusById[k]] as const),
     submitted: Object.keys(s.submittedAtById)
-      .sort()
+      .sort((a, b) => a.localeCompare(b))
       .map((k) => [k, s.submittedAtById[k]] as const),
   });
 }
@@ -75,7 +75,7 @@ export function QueueProvider({ children }: { children: React.ReactNode }) {
       setSubmittedAtById(nextSubmittedAtById);
       setReady(true);
     }
-    void load();
+    load().catch(() => {});
     return () => {
       cancelled = true;
     };
@@ -99,22 +99,22 @@ export function QueueProvider({ children }: { children: React.ReactNode }) {
     async (claimId: string, options?: { source?: string }) => {
       const id = resolveCanonicalClaimId(normalizeId(claimId));
       const source = String(options?.source || "").trim() || "unknown";
-      void emitAppEvent("queue_add_attempted", {
+      emitAppEvent("queue_add_attempted", {
         path: `/claims/${id || "unknown"}`,
         properties: {
           claim_id: id || null,
           source,
         },
-      });
+      }).catch(() => {});
       if (!id) {
-        void emitAppEvent("queue_add_failed", {
+        emitAppEvent("queue_add_failed", {
           path: "/claims/unknown",
           properties: {
             claim_id: null,
             source,
             reason: "invalid_claim_id",
           },
-        });
+        }).catch(() => {});
         return;
       }
       if (!ids.includes(id)) {
@@ -122,16 +122,16 @@ export function QueueProvider({ children }: { children: React.ReactNode }) {
         const nextStatusById: Record<string, QueueStatus | undefined> = { ...statusById, [id]: "queued" };
         try {
           await persist(nextIds, nextStatusById, submittedAtById);
-          void emitAppEvent("queue_add_succeeded", {
+          emitAppEvent("queue_add_succeeded", {
             path: `/claims/${id}`,
             properties: {
               claim_id: id,
               source,
               already_queued: false,
             },
-          });
+          }).catch(() => {});
         } catch (err) {
-          void emitAppEvent("queue_add_failed", {
+          emitAppEvent("queue_add_failed", {
             path: `/claims/${id}`,
             properties: {
               claim_id: id,
@@ -139,20 +139,20 @@ export function QueueProvider({ children }: { children: React.ReactNode }) {
               reason: "persist_failed",
               error_message: err instanceof Error ? err.message : String(err),
             },
-          });
+          }).catch(() => {});
           throw err;
         }
         return;
       }
       // Idempotent add: never downgrade submitted/paid claims back to queued.
-      void emitAppEvent("queue_add_succeeded", {
+      emitAppEvent("queue_add_succeeded", {
         path: `/claims/${id}`,
         properties: {
           claim_id: id,
           source,
           already_queued: true,
         },
-      });
+      }).catch(() => {});
       return;
     },
     [ids, persist, statusById, submittedAtById],

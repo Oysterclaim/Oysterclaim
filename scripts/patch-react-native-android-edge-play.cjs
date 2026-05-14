@@ -7,8 +7,8 @@
  * This postinstall patch gates those call sites on API < 35 so they are not executed on Android 15+.
  * Idempotent: safe to run after every npm install.
  */
-const fs = require("fs");
-const path = require("path");
+const fs = require("node:fs");
+const path = require("node:path");
 
 function patchFile(filePath, transform) {
   const before = fs.readFileSync(filePath, "utf8");

@@ -50,7 +50,7 @@ enableScreens();
 
 const BOOTSTRAP_TIMEOUT_MS = 12000;
 
-function LoadingShell({ label = "Loading..." }: { label?: string }) {
+function LoadingShell({ label = "Loading..." }: Readonly<{ label?: string }>) {
   return (
     <View
       style={{
@@ -77,7 +77,7 @@ const SKIP_AUTH = false;
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const navigationRef = createNavigationContainerRef<RootStackParamList>();
 
-function AppPrivacyCover({ visible }: { visible: boolean }) {
+function AppPrivacyCover({ visible }: Readonly<{ visible: boolean }>) {
   if (!visible) return null;
   return (
     <View
@@ -110,7 +110,7 @@ function getActiveRouteName(): string | null {
   return route?.name ?? null;
 }
 
-function MainStack({ initialRouteName }: { initialRouteName: keyof RootStackParamList }) {
+function MainStack({ initialRouteName }: Readonly<{ initialRouteName: keyof RootStackParamList }>) {
   return (
     <Stack.Navigator
       initialRouteName={initialRouteName}
@@ -143,7 +143,7 @@ function LocalClaimsStoreBridge() {
 
   useEffect(() => {
     if (!queue.ready) return;
-    void refreshLocalClaimsStore({ queueIds: queue.ids, force: true });
+    refreshLocalClaimsStore({ queueIds: queue.ids, force: true }).catch(() => {});
   }, [queue.ready, queue.ids, queueSignature]);
 
   return null;
@@ -175,9 +175,9 @@ function AppGate() {
     if (claim) {
       navigationRef.navigate("ClaimDetails", { claim });
     }
-    void emitAppEvent("new_settlement_notification_claim_open_routed", {
+    emitAppEvent("new_settlement_notification_claim_open_routed", {
       properties: { claim_id: claimId },
-    });
+    }).catch(() => {});
   }, []);
   const handleNavigationReady = useCallback(() => {
     if (!navigationRef.isReady()) return;
@@ -188,9 +188,9 @@ function AppGate() {
     if (claim) {
       navigationRef.navigate("ClaimDetails", { claim });
     }
-    void emitAppEvent("new_settlement_notification_claim_open_routed", {
+    emitAppEvent("new_settlement_notification_claim_open_routed", {
       properties: { claim_id: pendingClaimId, source: "navigation_ready" },
-    });
+    }).catch(() => {});
   }, []);
   useNewSettlementNotificationSetup({
     enabled: showMain && !authLoading && !!session?.user?.id,
@@ -216,7 +216,9 @@ function AppGate() {
 
   useEffect(() => {
     if (!showMain) return;
-    void syncClaimCatalogFromRemote({ applyLive: true }).then(() => refreshLocalClaimsStore({ force: true }));
+    syncClaimCatalogFromRemote({ applyLive: true })
+      .then(() => refreshLocalClaimsStore({ force: true }))
+      .catch(() => {});
   }, [showMain]);
 
   useEffect(() => {
@@ -231,7 +233,7 @@ function AppGate() {
       setShowMain(false);
     }, BOOTSTRAP_TIMEOUT_MS);
 
-    void (async () => {
+    (async () => {
       try {
         const completed = await hasCompletedOnboarding();
         if (cancelled || timedOut) return;
@@ -254,7 +256,7 @@ function AppGate() {
         setOnboardingChecked(true);
         setShowMain(false);
       }
-    })();
+    })().catch(() => {});
 
     return () => {
       cancelled = true;
@@ -271,7 +273,7 @@ function AppGate() {
   }, []);
 
   useEffect(() => {
-    void maybeStartImmediatePlayUpdate();
+    maybeStartImmediatePlayUpdate().catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -293,11 +295,11 @@ function AppGate() {
     if (!SKIP_AUTH && !session?.user?.id) return;
 
     hasTrackedAppOpenRef.current = true;
-    void emitAppEvent("app_open", {
+    emitAppEvent("app_open", {
       properties: {
         authenticated: Boolean(session?.user?.id),
       },
-    });
+    }).catch(() => {});
   }, [session?.user?.id, authLoading]);
 
   useEffect(() => {
@@ -309,37 +311,39 @@ function AppGate() {
     }
     if (!SKIP_AUTH && !session?.user?.id) return;
     onboardingStartedRef.current = true;
-    void emitAppEvent("onboarding_started", {
+    emitAppEvent("onboarding_started", {
       properties: {
         authenticated: Boolean(session?.user?.id),
       },
-    });
+    }).catch(() => {});
   }, [onboardingChecked, session?.user?.id, showMain, authLoading]);
 
   const handleOnboardingComplete = useCallback(() => {
-    void (async () => {
-      void emitAppEvent("onboarding_completed");
+    (async () => {
+      await emitAppEvent("onboarding_completed");
       setInitialRouteName("Claims");
       await prepareMainApp();
       setShowMain(true);
       requestAnimationFrame(() => {
-        void promptAndroidNotificationPermissionAfterOnboarding();
+        promptAndroidNotificationPermissionAfterOnboarding().catch(() => {});
       });
-    })();
+    })().catch(() => {});
   }, [prepareMainApp]);
 
   const handleFdroidDisclosureAck = useCallback(() => {
-    void acknowledgeFdroidNetworkDisclosure().then(() => setFdroidDisclosureVisible(false));
+    acknowledgeFdroidNetworkDisclosure()
+      .then(() => setFdroidDisclosureVisible(false))
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
     if (!showMain || !isFdroidBuild) return;
     let cancelled = false;
-    void (async () => {
+    (async () => {
       const ack = await hasAcknowledgedFdroidNetworkDisclosure();
       if (cancelled || ack) return;
       setFdroidDisclosureVisible(true);
-    })();
+    })().catch(() => {});
     return () => {
       cancelled = true;
     };
@@ -383,20 +387,20 @@ function AppGate() {
           const routeName = getActiveRouteName();
           previousRouteNameRef.current = routeName;
           if (routeName) {
-            void emitAppEvent("screen_view", {
+            emitAppEvent("screen_view", {
               path: routeName,
               properties: { screen: routeName },
-            });
+            }).catch(() => {});
           }
         }}
         onStateChange={() => {
           const routeName = getActiveRouteName();
           if (!routeName || routeName === previousRouteNameRef.current) return;
           previousRouteNameRef.current = routeName;
-          void emitAppEvent("screen_view", {
+          emitAppEvent("screen_view", {
             path: routeName,
             properties: { screen: routeName },
-          });
+          }).catch(() => {});
         }}
       >
         <StatusBar style="dark" />

@@ -1,5 +1,5 @@
 // Load .env so EXPO_PUBLIC_* are available when config is evaluated (Node).
-const path = require("path");
+const path = require("node:path");
 require("dotenv").config({ path: path.join(__dirname, "../../.env"), quiet: true });
 require("dotenv").config({ path: path.join(__dirname, ".env"), quiet: true });
 
