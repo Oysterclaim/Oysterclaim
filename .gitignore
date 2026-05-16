@@ -60,7 +60,9 @@ apps/mobile/android/**/*.apk
 apps/mobile/android/**/*.aab
 
 # postinstall / jar-patch scratch (untracked but must not ship to EAS)
-scripts/runtime-jar-patches/.build*/
+scripts/android/runtime-jar-patches/.build*/
+scripts/android/runtime-jar-patches/.build-*/
+scripts/android/runtime-jar-patches/.tmp-*/
 
 # EAS / Expo local build artifacts (never commit)
 .eas-logs/

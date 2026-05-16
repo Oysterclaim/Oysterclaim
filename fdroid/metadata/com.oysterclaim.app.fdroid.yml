@@ -28,7 +28,8 @@ Repo: https://github.com/Oysterclaim/oysterclaim
 Builds:
   - versionName: 1.0.4
     versionCode: 32
-    commit: REPLACE_WITH_TAG_OR_SHA
+    # Pin to a release tag (v1.0.4) or exact SHA — never floating main for production.
+    commit: v1.0.4
     subdir: apps/mobile/android
     submodules: false
     prebuild: |

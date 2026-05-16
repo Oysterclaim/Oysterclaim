@@ -4,12 +4,15 @@ F-Droid **must** compile this app on their build servers from a **git checkout**
 
 ## Requirements
 
+See **[`ENVIRONMENT.md`](./ENVIRONMENT.md)** for pinned Node / JDK / Android SDK / NDK / Gradle versions and reproducibility rules.
+
 | Tool | Version |
 |------|---------|
-| Node.js | 20+ |
-| npm | 10+ (use `npm ci` at repo root) |
-| JDK | 17 (Temurin recommended) |
-| Android SDK | API levels per `apps/mobile/android/build.gradle` (`ANDROID_HOME` set) |
+| Node.js | **20.x** (see [`.nvmrc`](../.nvmrc)) |
+| npm | **10+** — use **`npm ci`** only (lockfile required) |
+| JDK | **17** (Temurin recommended) |
+| Gradle | **8.14.3** (wrapper) |
+| Android SDK | compile/target **35**, min **29**, NDK **27.1.12297006** |
 
 ## Environment (fdroid flavor)
 
@@ -60,9 +63,20 @@ GitHub Actions runs `assemblePlayDebug` and attempts `assembleFdroidRelease` —
 | `expo prebuild` on F-Droid builders | **No** (native `apps/mobile/android/` is committed) |
 | Play App Signing | **No** (unsigned fdroid release + F-Droid signing) |
 
+## Git release tags
+
+F-Droid must build a **tag**, not `main`. See **[`RELEASE_TAGS.md`](./RELEASE_TAGS.md)**.
+
+```bash
+git tag -a v1.0.4 -m "Release version 1.0.4"
+git push origin v1.0.4
+```
+
+Tag **`v1.0.4`** must match `expo.version` in `apps/mobile/app.config.js`.
+
 ## fdroiddata metadata
 
-Copy [`metadata/com.oysterclaim.app.fdroid.yml`](./metadata/com.oysterclaim.app.fdroid.yml) into [fdroiddata](https://gitlab.com/fdroid/fdroiddata) and **pin `commit`** to a release tag or SHA.
+Copy [`metadata/com.oysterclaim.app.fdroid.yml`](./metadata/com.oysterclaim.app.fdroid.yml) into [fdroiddata](https://gitlab.com/fdroid/fdroiddata) and set **`commit:`** to that tag (e.g. `v1.0.4`) or its SHA.
 
 ## Related docs
 

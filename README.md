@@ -63,6 +63,8 @@ Oyster ships a separate **`fdroid`** Android flavor (`EXPO_PUBLIC_BUILD_CHANNEL=
 
 - **[`ANTI-FEATURES.md`](ANTI-FEATURES.md)** — anti-feature labels and a **table of every network destination**, what data is sent, and whether it is required.
 - **[`fdroid/BUILD.md`](fdroid/BUILD.md)** — **exact** `./gradlew` commands to compile the fdroid release APK from source (no EAS, no prebuilt binaries).
+- **[`fdroid/RELEASE_TAGS.md`](fdroid/RELEASE_TAGS.md)** — git tags (`v1.0.4`) must match app version; F-Droid pins tags, not `main`.
+- **[`fdroid/ENVIRONMENT.md`](fdroid/ENVIRONMENT.md)** — pinned Node 20, JDK 17, SDK/NDK, `npm ci` / lockfile rules for offline reproducible builds.
 - **[`docs/PROPRIETARY_SDK_AUDIT.md`](docs/PROPRIETARY_SDK_AUDIT.md)** — confirmation that Play Services / Firebase Analytics / tracking SDKs are not bundled.
 - **[`docs/NETWORK_DESTINATIONS.md`](docs/NETWORK_DESTINATIONS.md)** — destination classes in prose.
 - **fdroiddata template:** [`fdroid/metadata/com.oysterclaim.app.fdroid.yml`](fdroid/metadata/com.oysterclaim.app.fdroid.yml) (also under `contrib/fdroid/`).

@@ -70,6 +70,19 @@ npm run format
 
 Git hooks (Husky) run ESLint and Prettier on staged files automatically.
 
+## Releases (F-Droid / Play)
+
+1. Bump `expo.version` and `android.versionCode` in `apps/mobile/app.config.js` and matching fields in `apps/mobile/android/app/build.gradle`.
+2. Update `fdroid/metadata/com.oysterclaim.app.fdroid.yml`.
+3. Commit, then tag and push:
+
+   ```bash
+   git tag -a v1.0.4 -m "Release version 1.0.4"
+   git push origin v1.0.4
+   ```
+
+See [`fdroid/RELEASE_TAGS.md`](fdroid/RELEASE_TAGS.md) and [`fdroid/ENVIRONMENT.md`](fdroid/ENVIRONMENT.md).
+
 ## Pull requests
 
 - One logical change per PR when possible
