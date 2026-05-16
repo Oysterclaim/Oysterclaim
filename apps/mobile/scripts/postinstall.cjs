@@ -75,9 +75,9 @@ const patches = [
 ];
 
 const mobileRoot = path.join(__dirname, "..");
-/** Monorepo root — shared Android patch scripts live in `<root>/scripts/`, not under `apps/mobile/scripts/`. */
+/** Monorepo root — Android patch scripts live in `<root>/scripts/android/`, not under `apps/mobile/scripts/`. */
 const repoRoot = path.join(mobileRoot, "..", "..");
-const sharedPatchDir = path.join(repoRoot, "scripts");
+const sharedPatchDir = path.join(repoRoot, "scripts", "android");
 
 for (const name of patches) {
   if (jdkOnlyPatches.has(name) && !canRunJarPatches) {
@@ -88,7 +88,7 @@ for (const name of patches) {
   if (!fs.existsSync(script)) {
     console.error(
       `[postinstall] Missing patch script: ${script}\n` +
-        "Expected monorepo layout: repo/scripts/*.cjs (run npm install from the workspace root).",
+        "Expected monorepo layout: repo/scripts/android/*.cjs (run npm install from the workspace root).",
     );
     process.exit(1);
   }

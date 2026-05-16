@@ -49,3 +49,9 @@ scripts/runtime-jar-patches/.build*/
 # Logs
 .eas-logs/
 **/*.log
+
+# Local recon / scrape scratch (never upload to EAS)
+scraped_data/
+tools/
+tmp_*
+grubhub_home.html

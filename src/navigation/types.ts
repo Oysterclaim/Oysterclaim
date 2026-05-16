@@ -1,3 +1,7 @@
+/**
+ * OysterClaim — navigation types.
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
 import type { ClaimCard } from "../types";
 
 export type RootStackParamList = {

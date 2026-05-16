@@ -1,0 +1,11 @@
+node_modules
+dist
+build
+.expo
+.expo-web-test
+.tmp
+android
+ios
+scraped_data
+package-lock.json
+**/*.md

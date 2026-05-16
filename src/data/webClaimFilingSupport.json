@@ -1,7 +1,7 @@
 {
   "version": 1,
   "description": "Per-claim web filing hints. iframeEmbed is a best-effort from one HTTP response; administrators may vary by path. queryPrefill: real GET prefill must be researched claim-by-claim.",
-  "generatedBy": "scripts/audit-web-claim-filing.cjs",
+  "generatedBy": "tools/ops/audit-web-claim-filing.cjs",
   "claims": {
     "amazon-prime-d31838ae": {
       "iframeEmbed": "unlikely",

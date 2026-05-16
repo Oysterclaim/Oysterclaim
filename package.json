@@ -7,6 +7,7 @@
     "apps/mobile"
   ],
   "scripts": {
+    "prepare": "husky",
     "start": "npm run start -w oysterclaim-mobile",
     "start:tunnel": "npm run start:tunnel -w oysterclaim-mobile",
     "start:lan": "npm run start:lan -w oysterclaim-mobile",
@@ -14,6 +15,28 @@
     "android": "npm run android -w oysterclaim-mobile",
     "android:fdroid": "npm run android:fdroid -w oysterclaim-mobile",
     "ios": "npm run ios -w oysterclaim-mobile",
-    "smoke": "npm run smoke -w oysterclaim-mobile"
+    "smoke": "npm run smoke -w oysterclaim-mobile",
+    "preflight:android": "npm run preflight:android -w oysterclaim-mobile",
+    "lint": "eslint \"src/**/*.{ts,tsx}\" App.tsx index.ts",
+    "lint:fix": "eslint \"src/**/*.{ts,tsx}\" App.tsx index.ts --fix",
+    "format": "prettier --check \"src/**/*.{ts,tsx}\" \"App.tsx\" \"index.ts\"",
+    "format:write": "prettier --write \"src/**/*.{ts,tsx}\" \"App.tsx\" \"index.ts\""
+  },
+  "lint-staged": {
+    "*.{ts,tsx}": [
+      "eslint --fix --max-warnings=999",
+      "prettier --write"
+    ],
+    "*.{json,md,yml,yaml}": [
+      "prettier --write"
+    ]
+  },
+  "devDependencies": {
+    "eslint": "^9.39.1",
+    "eslint-config-expo": "~10.0.0",
+    "eslint-config-prettier": "^10.1.8",
+    "husky": "^9.1.7",
+    "lint-staged": "^15.5.2",
+    "prettier": "^3.6.2"
   }
 }

@@ -1,3 +1,9 @@
+/**
+ * OysterClaim — open-source class action settlement app.
+ * Copyright (C) Oysterclaim contributors
+ * SPDX-License-Identifier: GPL-3.0-only
+ * @see LICENSE
+ */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { NavigationContainer, createNavigationContainerRef } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";

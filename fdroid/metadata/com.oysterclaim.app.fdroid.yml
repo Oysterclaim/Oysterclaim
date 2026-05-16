@@ -1,0 +1,39 @@
+# Copy to fdroiddata/metadata/com.oysterclaim.app.fdroid.yml
+# Build recipe: fdroid/BUILD.md in upstream repo
+
+Categories:
+  - Money
+License: GPL-3.0-only
+AntiFeatures:
+  - NonFreeNet
+
+AutoName: OysterClaim
+
+Summary: |
+  Discover class action settlements, track claims, and file on official sites.
+
+Description: |
+  OysterClaim helps you browse settlement opportunities, track claims, and open
+  official claim forms in the system browser. Network use and anti-features are
+  documented upstream in ANTI-FEATURES.md and docs/NETWORK_DESTINATIONS.md.
+  There is no bundled proprietary analytics SDK in package.json.
+
+WebSite: https://oysterclaim.com
+SourceCode: https://github.com/Oysterclaim/oysterclaim
+IssueTracker: https://github.com/Oysterclaim/oysterclaim/issues
+
+RepoType: git
+Repo: https://github.com/Oysterclaim/oysterclaim
+
+Builds:
+  - versionName: 1.0.4
+    versionCode: 32
+    commit: REPLACE_WITH_TAG_OR_SHA
+    subdir: apps/mobile/android
+    submodules: false
+    prebuild: |
+      export EXPO_PUBLIC_BUILD_CHANNEL=fdroid
+      export OYSTER_POSTINSTALL_MODE=fdroid
+      cd ../.. && npm ci
+      cd apps/mobile/android
+    build: ./gradlew :app:assembleFdroidRelease -PclaimlyUnsignedRelease=true --no-daemon

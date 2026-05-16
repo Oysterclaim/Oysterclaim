@@ -61,9 +61,14 @@ apps/mobile/android/**/*.aab
 
 # postinstall / jar-patch scratch (untracked but must not ship to EAS)
 scripts/runtime-jar-patches/.build*/
+
+# EAS / Expo local build artifacts (never commit)
+.eas-logs/
+.expo-web-test/
 .tmp/
 
-# Local HTML/JS captures (Sonar noise; do not commit)
-tmp_*.html
-tmp_*.js
+# Scraped HTML/JS recon captures (local scratch; keep out of GitHub language stats)
+scraped_data/*
+!scraped_data/README.md
+tmp_*
 grubhub_home.html

@@ -40,10 +40,13 @@ npx expo start
 Android dev install (defaults to **Play** flavor / store id): `npm run android` → `expo run:android --variant playDebug`. F-Droid flavor locally (sets `EXPO_PUBLIC_BUILD_CHANNEL` for autolinking): `npm run android:fdroid` from `apps/mobile` (or `npm run android:fdroid -w oysterclaim-mobile` from repo root). Raw `./gradlew :app:assembleFdroidRelease` needs `EXPO_PUBLIC_BUILD_CHANNEL=fdroid` in the environment so `expo-updates` is not autolinked on Android.
 
 ## Layout
-- **`apps/mobile`** — Expo / React Native application
+- **`src/`**, **`App.tsx`** — React Native / Expo app source
+- **`apps/mobile`** — mobile workspace (Android flavors, EAS, postinstall)
+- **`scripts/android/`** — Android build patch scripts (postinstall)
+- **`tools/`** — scrapers, audits, and ops automation (not shipped in the app)
 - **`apps/workflows/ci`** — reusable CI steps (GitHub entry file is `.github/workflows/ci.yml`)
 - **`supabase/`** — database migrations and edge functions
-- **`tmp/export-android`** — local Android export output (was `.tmp/export-android`)
+- **`scraped_data/`** — local recon captures (gitignored)
 
 ## Configuration
 Copy `.env.example` to the repository root as `.env` (or create `apps/mobile/.env` for local overrides) and fill in `EXPO_PUBLIC_*` values as needed (Supabase, OAuth, etc.). Restart the dev server after changes.
@@ -58,9 +61,11 @@ Copy `.env.example` to the repository root as `.env` (or create `apps/mobile/.en
 
 Oyster ships a separate **`fdroid`** Android flavor (`EXPO_PUBLIC_BUILD_CHANNEL=fdroid`) with **no Expo OTA** and stricter disclosure. For F-Droid metadata and reviewers:
 
-- **Expected anti-feature:** **`NonFreeNetwork`** — the app may contact settlement administrator HTTPS sites (user-initiated), **`oysterclaim.com`** (legal/support), and **optionally** your **Supabase** project, **Google** (Gmail OAuth if enabled), and a **payment API** host if those are configured at build time. There is no bundled proprietary analytics SDK in the mobile `package.json` dependency list.
-- **Single reference doc:** [`docs/NETWORK_DESTINATIONS.md`](docs/NETWORK_DESTINATIONS.md) lists destination *classes* and when they apply.
-- **Build from source (F-Droid / CI):** [`docs/FDROID_BUILD_RECIPE.md`](docs/FDROID_BUILD_RECIPE.md) and upstream metadata template [`contrib/fdroid/com.oysterclaim.app.fdroid.yml`](contrib/fdroid/com.oysterclaim.app.fdroid.yml).
+- **[`ANTI-FEATURES.md`](ANTI-FEATURES.md)** — anti-feature labels and a **table of every network destination**, what data is sent, and whether it is required.
+- **[`fdroid/BUILD.md`](fdroid/BUILD.md)** — **exact** `./gradlew` commands to compile the fdroid release APK from source (no EAS, no prebuilt binaries).
+- **[`docs/PROPRIETARY_SDK_AUDIT.md`](docs/PROPRIETARY_SDK_AUDIT.md)** — confirmation that Play Services / Firebase Analytics / tracking SDKs are not bundled.
+- **[`docs/NETWORK_DESTINATIONS.md`](docs/NETWORK_DESTINATIONS.md)** — destination classes in prose.
+- **fdroiddata template:** [`fdroid/metadata/com.oysterclaim.app.fdroid.yml`](fdroid/metadata/com.oysterclaim.app.fdroid.yml) (also under `contrib/fdroid/`).
 - **In-app (fdroid builds):** first-launch **network disclosure** modal (`FdroidNetworkDisclosureModal`) plus extra Gmail / OAuth copy on Profile and in the Gmail data-use modal.
 - **Phase 6 (fdroid branding):** F-Droid builds use **`support@oysterclaim.com`** for admin/secrets fallbacks (Play keeps **`support@claimly.com`** unless overridden). **`trustedAuthRedirect`** still allows **`oysterclaim:`** / **`claimly:`** and **`https://oysterclaim.com/...`** for optional Supabase auth deep links. In-app Google sign-in / Gmail browser OAuth modules were removed as unused. See [`docs/FDROID_PHASE6_GREP.md`](docs/FDROID_PHASE6_GREP.md) for a grep checklist and intentional exceptions.
 
