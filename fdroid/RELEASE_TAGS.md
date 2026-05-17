@@ -12,7 +12,7 @@ Keep these aligned before every store / F-Droid release:
 | `apps/mobile/android/app/build.gradle` | `versionName`, `versionCode` |
 | `fdroid/metadata/com.oysterclaim.app.fdroid.yml` | `versionName`, `versionCode`, `commit` |
 
-Current release line: **1.0.4** (`versionCode` **32**).
+Current F-Droid release line: **1.0.5** (`versionCode` **33**). Tag **`v1.0.4`** is obsolete for F-Droid (predates committed native Android tree).
 
 ## Tag workflow
 
@@ -20,8 +20,8 @@ After bumping versions and merging to `main`:
 
 ```bash
 # From repository root — tag must match expo.version (prefix v)
-git tag -a v1.0.4 -m "Release version 1.0.4"
-git push origin v1.0.4
+git tag -a v1.0.5 -m "Release version 1.0.5 (F-Droid ready)"
+git push origin v1.0.5
 ```
 
 Rules:
@@ -35,13 +35,13 @@ Rules:
 In `fdroid/metadata/com.oysterclaim.app.fdroid.yml`:
 
 ```yaml
-commit: v1.0.4
+commit: v1.0.5
 ```
 
 Or pin the exact SHA:
 
 ```bash
-git rev-list -n 1 v1.0.4
+git rev-list -n 1 v1.0.5
 ```
 
 Never ship fdroiddata with `commit: main` for production releases.

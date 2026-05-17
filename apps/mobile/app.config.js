@@ -56,9 +56,9 @@ module.exports = {
     name: "Oyster",
     slug: "oysterclaim",
     owner: process.env.EXPO_OWNER ?? "oysterclaim",
-    version: "1.0.4",
-    // Play: keep runtime stable for EAS Update. F-Droid: same string is harmless (updates disabled).
-    runtimeVersion: "1.0.3",
+    version: "1.0.5",
+    // Matches expo.version for reviewer clarity (fdroid builds disable OTA regardless).
+    runtimeVersion: "1.0.5",
     orientation: "default",
     // Use dedicated app icons to avoid launcher caching stale/corrupt assets.
     icon: ASSET("oyster-app-icon.png"),
@@ -74,7 +74,7 @@ module.exports = {
       bundleIdentifier: iosBundleIdentifier,
     },
     android: {
-      versionCode: 32,
+      versionCode: 33,
       adaptiveIcon: {
         foregroundImage: ASSET("oyster-adaptive-icon.png"),
         backgroundColor: "#ffffff",

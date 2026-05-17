@@ -2,7 +2,7 @@
 
 F-Droid and third-party builders should use **pinned toolchains**. Two machines following this doc and building the **same git tag** should produce the same APK bytes (goal: [reproducible builds](https://f-droid.org/en/docs/Reproducible_Builds/); full byte-identical verification is follow-up work).
 
-## Pinned toolchain (OysterClaim 1.0.4 / Expo SDK 54)
+## Pinned toolchain (OysterClaim 1.0.5 / Expo SDK 54)
 
 | Component | Version | Where defined |
 |-----------|---------|---------------|
@@ -60,7 +60,7 @@ Changing this changes APK hashes — keep stable across F-Droid and local releas
 ## Verify locally at a tag
 
 ```bash
-git checkout v1.0.4
+git checkout v1.0.5
 export EXPO_PUBLIC_BUILD_CHANNEL=fdroid
 export OYSTER_POSTINSTALL_MODE=fdroid
 npm ci

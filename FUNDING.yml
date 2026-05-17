@@ -1,0 +1,4 @@
+# Donation links must match URLs opened in-app (see src/lib/donations.ts).
+# F-Droid Inclusion Policy: verifiable funding on the same forge or official site.
+custom:
+  - https://oysterclaim.com/support

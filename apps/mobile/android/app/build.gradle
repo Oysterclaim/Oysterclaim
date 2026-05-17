@@ -1,4 +1,4 @@
-apply plugin: "com.android.application"
+﻿apply plugin: "com.android.application"
 apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
 
@@ -115,8 +115,8 @@ android {
     defaultConfig {
         minSdkVersion 29
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 32
-        versionName "1.0.4"
+        versionCode 33
+        versionName "1.0.5"
 
         // Prefer `play` when a Gradle task does not name a flavor (matches Play / existing store id).
         missingDimensionStrategy "distribution", "play"

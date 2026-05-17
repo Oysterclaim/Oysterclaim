@@ -7,7 +7,7 @@ OysterClaim is **GPL-3.0-only** free software. This document is for **F-Droid ma
 | Anti-feature | Applies? | Why |
 |--------------|----------|-----|
 | **NonFreeNet** | **Yes** | The app opens **user-chosen HTTPS** settlement administrator sites and may contact **optional** configured backends (Supabase, payment API, HIBP). |
-| **Tracking** | **No** (by design) | No Firebase Analytics, no ad SDK, no crash/telemetry SDK in `apps/mobile/package.json`. |
+| **Tracking** | **No** (default fdroid recipe) | No Firebase Analytics, no ad SDK, no crash/telemetry SDK in `apps/mobile/package.json`. Supabase `app_events` (`emitAppEvent`) runs **only when** `EXPO_PUBLIC_SUPABASE_*` is set at build time; the stock F-Droid recipe leaves those unset. Add **Tracking** in fdroiddata only if you ship a build with Supabase configured. |
 | **NonFreeDep** | **No** (runtime) | App dependencies are open-source npm packages; native build uses React Native / Expo FOSS stack. Settlement **websites** are third-party. |
 | **NonFreeAssets** | **Only if** you ship NC-licensed art | See [`docs/ASSETS.md`](docs/ASSETS.md). Default brand assets are project-owned or permissively licensed. |
 

@@ -79,15 +79,15 @@ If `./gradlew :app:assembleFdroidRelease` fails with **“Filename longer than 2
 F-Droid must build a **tag**, not `main`. See **[`RELEASE_TAGS.md`](./RELEASE_TAGS.md)**.
 
 ```bash
-git tag -a v1.0.4 -m "Release version 1.0.4"
-git push origin v1.0.4
+git tag -a v1.0.5 -m "Release version 1.0.5"
+git push origin v1.0.5
 ```
 
-Tag **`v1.0.4`** must match `expo.version` in `apps/mobile/app.config.js`.
+Tag **`v1.0.5`** must match `expo.version` in `apps/mobile/app.config.js`. See [`SUBMISSION_READY.md`](./SUBMISSION_READY.md) before opening fdroiddata.
 
 ## fdroiddata metadata
 
-Copy [`metadata/com.oysterclaim.app.fdroid.yml`](./metadata/com.oysterclaim.app.fdroid.yml) into [fdroiddata](https://gitlab.com/fdroid/fdroiddata) and set **`commit:`** to that tag (e.g. `v1.0.4`) or its SHA.
+Copy [`metadata/com.oysterclaim.app.fdroid.yml`](./metadata/com.oysterclaim.app.fdroid.yml) into [fdroiddata](https://gitlab.com/fdroid/fdroiddata) and set **`commit:`** to that tag (e.g. `v1.0.5`) or its SHA.
 
 ## Related docs
 

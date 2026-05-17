@@ -77,8 +77,8 @@ Git hooks (Husky) run ESLint and Prettier on staged files automatically.
 3. Commit, then tag and push:
 
    ```bash
-   git tag -a v1.0.4 -m "Release version 1.0.4"
-   git push origin v1.0.4
+   git tag -a v1.0.5 -m "Release version 1.0.5"
+   git push origin v1.0.5
    ```
 
 See [`fdroid/RELEASE_TAGS.md`](fdroid/RELEASE_TAGS.md) and [`fdroid/ENVIRONMENT.md`](fdroid/ENVIRONMENT.md).
