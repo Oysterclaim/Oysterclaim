@@ -26,7 +26,9 @@
     "format": "prettier --check \"src/**/*.{ts,tsx}\" \"App.tsx\" \"index.ts\"",
     "format:write": "prettier --write \"src/**/*.{ts,tsx}\" \"App.tsx\" \"index.ts\"",
     "fdroid:lint": "node scripts/fdroid-lint.mjs",
-    "fdroid:preflight": "node scripts/fdroid-preflight.mjs"
+    "fdroid:preflight": "node scripts/fdroid-preflight.mjs",
+    "fdroid:screenshots": "python scripts/download-play-screenshots.py",
+    "fdroid:prepare-mr": "python scripts/prepare-fdroiddata-mr.py"
   },
   "lint-staged": {
     "*.{ts,tsx}": [

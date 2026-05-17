@@ -1,0 +1,44 @@
+# Copy to fdroiddata/metadata/com.oysterclaim.app.yml
+# Build recipe: fdroid/BUILD.md in upstream repo
+# Local lint: npm run fdroid:lint (from repo root)
+# Submission checklist: fdroid/SUBMISSION_READY.md (do not open MR until ready)
+
+Categories:
+  - Money
+License: GPL-3.0-only
+AntiFeatures:
+  - NonFreeNet
+
+AutoName: OysterClaim
+
+Summary: Discover class action settlements, track claims, and file on official sites
+
+Description: |
+  OysterClaim helps you browse class action settlements, track claim status, and open
+  official filing pages in the system browser.
+
+  Default F-Droid builds ship without proprietary analytics SDKs and without Expo OTA.
+  Network use (settlement HTTPS sites, oysterclaim.com policy pages, and optional
+  packager-configured Supabase) is documented upstream in ANTI-FEATURES.md and
+  docs/NETWORK_DESTINATIONS.md. Usage analytics (Supabase app_events) only apply when
+  EXPO_PUBLIC_SUPABASE_* is set at build time; the stock recipe leaves those unset.
+
+WebSite: https://oysterclaim.com
+SourceCode: https://github.com/Oysterclaim/oysterclaim
+IssueTracker: https://github.com/Oysterclaim/oysterclaim/issues
+
+RepoType: git
+Repo: https://github.com/Oysterclaim/oysterclaim
+
+Builds:
+  - versionName: 1.0.5
+    versionCode: 33
+    commit: v1.0.5
+    subdir: apps/mobile/android
+    submodules: false
+    prebuild: |
+      export EXPO_PUBLIC_BUILD_CHANNEL=fdroid
+      export OYSTER_POSTINSTALL_MODE=fdroid
+      cd ../.. && npm ci
+      cd apps/mobile/android
+    build: ./gradlew :app:assembleFdroidRelease -PclaimlyUnsignedRelease=true --no-daemon
