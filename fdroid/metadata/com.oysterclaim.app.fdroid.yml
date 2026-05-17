@@ -1,13 +1,11 @@
-# Copy to fdroiddata/metadata/com.oysterclaim.app.yml
-# Build recipe: fdroid/BUILD.md in upstream repo
-# Local lint: npm run fdroid:lint (from repo root)
-# Submission checklist: fdroid/SUBMISSION_READY.md (do not open MR until ready)
-
 Categories:
   - Money
 License: GPL-3.0-only
-AntiFeatures:
-  - NonFreeNet
+AuthorName: Oysterclaim
+WebSite: https://oysterclaim.com
+SourceCode: https://github.com/Oysterclaim/oysterclaim
+IssueTracker: https://github.com/Oysterclaim/oysterclaim/issues
+Changelog: https://github.com/Oysterclaim/oysterclaim/releases
 
 AutoName: OysterClaim
 
@@ -18,17 +16,14 @@ Description: |
   official filing pages in the system browser.
 
   Default F-Droid builds ship without proprietary analytics SDKs and without Expo OTA.
-  Network use (settlement HTTPS sites, oysterclaim.com policy pages, and optional
-  packager-configured Supabase) is documented upstream in ANTI-FEATURES.md and
-  docs/NETWORK_DESTINATIONS.md. Usage analytics (Supabase app_events) only apply when
-  EXPO_PUBLIC_SUPABASE_* is set at build time; the stock recipe leaves those unset.
-
-WebSite: https://oysterclaim.com
-SourceCode: https://github.com/Oysterclaim/oysterclaim
-IssueTracker: https://github.com/Oysterclaim/oysterclaim/issues
+  Network use is documented upstream in ANTI-FEATURES.md and docs/NETWORK_DESTINATIONS.md.
+  The stock build recipe leaves EXPO_PUBLIC_SUPABASE_* unset (no app_events telemetry).
 
 RepoType: git
 Repo: https://github.com/Oysterclaim/oysterclaim
+
+AntiFeatures:
+  - NonFreeNet
 
 Builds:
   - versionName: 1.0.5
@@ -42,3 +37,13 @@ Builds:
       cd ../.. && npm ci
       cd apps/mobile/android
     build: ./gradlew :app:assembleFdroidRelease -PclaimlyUnsignedRelease=true --no-daemon
+
+MaintainerNotes: |-
+  React Native / Expo (SDK 54). Committed apps/mobile/android/ tree; no expo prebuild on
+  F-Droid builders. F-Droid flavor applicationId com.oysterclaim.app.fdroid; Play uses
+  com.anonymous.claimlynative. Unsigned fdroid release: -PclaimlyUnsignedRelease=true.
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags git https://github.com/Oysterclaim/oysterclaim
+CurrentVersion: 1.0.5
+CurrentVersionCode: 33
