@@ -74,3 +74,8 @@ scraped_data/*
 !scraped_data/README.md
 tmp_*
 grubhub_home.html
+
+# F-Droid local lint scratch (use fdroid/lint-harness + npm run fdroid:lint)
+.fdroid-lint-check/
+fdroid/lint-harness/metadata/
+fdroid/lint-harness/tmp/

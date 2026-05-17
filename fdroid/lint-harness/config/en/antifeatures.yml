@@ -1,0 +1,23 @@
+NonFreeNet:
+  name:
+    en-US: NonFreeNet
+  description:
+    en-US: This application promotes or depends entirely on a non-free network service.
+
+Tracking:
+  name:
+    en-US: Tracking
+  description:
+    en-US: This app tracks and reports your activity.
+
+NonFreeDep:
+  name:
+    en-US: NonFreeDep
+  description:
+    en-US: This application depends on non-free libraries.
+
+Ads:
+  name:
+    en-US: Ads
+  description:
+    en-US: This app contains advertising.

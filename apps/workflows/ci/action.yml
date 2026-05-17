@@ -1,0 +1,17 @@
+name: Oysterclaim CI
+description: Install deps, lint TypeScript, and validate F-Droid metadata
+
+runs:
+  using: composite
+  steps:
+    - name: Install dependencies
+      shell: bash
+      run: npm ci
+
+    - name: ESLint
+      shell: bash
+      run: npm run lint
+
+    - name: F-Droid metadata lint
+      shell: bash
+      run: node scripts/fdroid-lint.mjs

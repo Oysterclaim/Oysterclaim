@@ -159,11 +159,7 @@ android {
             signingConfig signingConfigs.debug
         }
         release {
-            if (!claimlyUnsignedRelease) {
-                if (!hasCompleteReleaseSigningConfig) {
-                    throw new GradleException("Missing release signing config. Provide android/keystore.properties or CLAIMLY_RELEASE_* environment variables.")
-                }
-
+            if (!claimlyUnsignedRelease && hasCompleteReleaseSigningConfig) {
                 signingConfig signingConfigs.release
             }
             def enableShrinkResources = findProperty('android.enableShrinkResourcesInReleaseBuilds') ?: 'true'
@@ -182,6 +178,21 @@ android {
     }
     androidResources {
         ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:!CVS:!thumbs.db:!picasa.ini:!*~'
+    }
+}
+
+
+gradle.taskGraph.whenReady { graph ->
+    if (claimlyUnsignedRelease) {
+        return
+    }
+    def needsPlayReleaseSigning = graph.allTasks.any { task ->
+        task.name == "assemblePlayRelease" || task.name == "bundlePlayRelease"
+    }
+    if (needsPlayReleaseSigning && !hasCompleteReleaseSigningConfig) {
+        throw new GradleException(
+            "Missing release signing config. Provide android/keystore.properties or CLAIMLY_RELEASE_* environment variables, or pass -PclaimlyUnsignedRelease=true for unsigned fdroid builds."
+        )
     }
 }
 

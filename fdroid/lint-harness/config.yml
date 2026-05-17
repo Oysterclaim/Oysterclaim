@@ -1,0 +1,6 @@
+# Minimal F-Droid server config for local `fdroid lint` (see scripts/fdroid-lint.mjs).
+repo_url: https://f-droid.org/repo
+repo_name: F-Droid
+char_limits:
+  summary: 80
+  description: 4000

@@ -52,7 +52,18 @@ cd apps/mobile/android
 ./gradlew :app:assembleFdroidDebug --no-daemon
 ```
 
-GitHub Actions runs `assemblePlayDebug` and attempts `assembleFdroidRelease` — see `.github/workflows/ci.yml`.
+GitHub Actions runs `assemblePlayDebug` and `assembleFdroidRelease` — see `.github/workflows/ci.yml`.
+
+Validate F-Droid metadata locally:
+
+```bash
+pip install fdroidserver
+npm run fdroid:lint
+```
+
+## Windows note (local preflight)
+
+If `./gradlew :app:assembleFdroidRelease` fails with **“Filename longer than 260 characters”**, that is a Windows path-length limit under deep folders like `Downloads\claimly-native\...`. F-Droid builders use Linux and are not affected. For a local APK on Windows, clone to a short path (e.g. `C:\oyster\`), use WSL2, or enable Windows long paths, then rerun the commands above.
 
 ## What we do **not** use for F-Droid
 

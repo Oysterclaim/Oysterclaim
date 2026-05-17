@@ -1,5 +1,6 @@
-# Copy to fdroiddata/metadata/com.oysterclaim.app.fdroid.yml
+# Copy to fdroiddata/metadata/com.oysterclaim.app.yml
 # Build recipe: fdroid/BUILD.md in upstream repo
+# Local lint: npm run fdroid:lint (from repo root)
 
 Categories:
   - Money
@@ -9,8 +10,7 @@ AntiFeatures:
 
 AutoName: OysterClaim
 
-Summary: |
-  Discover class action settlements, track claims, and file on official sites.
+Summary: Discover class action settlements, track claims, and file on official sites
 
 Description: |
   OysterClaim helps you browse settlement opportunities, track claims, and open
@@ -28,7 +28,6 @@ Repo: https://github.com/Oysterclaim/oysterclaim
 Builds:
   - versionName: 1.0.4
     versionCode: 32
-    # Pin to a release tag (v1.0.4) or exact SHA — never floating main for production.
     commit: v1.0.4
     subdir: apps/mobile/android
     submodules: false
