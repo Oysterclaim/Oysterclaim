@@ -43,5 +43,5 @@ gradle.taskGraph.whenReady { graph ->
 """
 marker = "// Ensure Metro / app.config.js see EXPO_PUBLIC_BUILD_CHANNEL"
 text = text.replace(marker, insert + marker)
-out.write_text(text, encoding="utf-8", newline="\n")
+out.write_bytes(text.encode("utf-8").replace(b"\r\n", b"\n"))
 print(f"Wrote {out} ({out.stat().st_size} bytes)")
