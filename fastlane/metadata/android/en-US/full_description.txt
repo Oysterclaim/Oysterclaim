@@ -1,0 +1,3 @@
+OysterClaim helps you browse class action settlements, track claim status, and open official filing pages in the system browser.
+
+This F-Droid build ships without proprietary analytics SDKs and without Expo OTA updates. Network use (settlement sites, oysterclaim.com, optional packager-configured Supabase) is documented in the upstream ANTI-FEATURES.md file. The default build recipe leaves Supabase unset so usage analytics are disabled.

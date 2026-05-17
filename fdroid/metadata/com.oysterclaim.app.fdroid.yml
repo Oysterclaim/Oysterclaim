@@ -7,17 +7,7 @@ SourceCode: https://github.com/Oysterclaim/oysterclaim
 IssueTracker: https://github.com/Oysterclaim/oysterclaim/issues
 Changelog: https://github.com/Oysterclaim/oysterclaim/releases
 
-AutoName: OysterClaim
-
-Summary: Discover class action settlements, track claims, and file on official sites
-
-Description: |
-  OysterClaim helps you browse class action settlements, track claim status, and open
-  official filing pages in the system browser.
-
-  Default F-Droid builds ship without proprietary analytics SDKs and without Expo OTA.
-  Network use is documented upstream in ANTI-FEATURES.md and docs/NETWORK_DESTINATIONS.md.
-  The stock build recipe leaves EXPO_PUBLIC_SUPABASE_* unset (no app_events telemetry).
+AutoName: OysterClaim F-Droid
 
 RepoType: git
 Repo: https://github.com/Oysterclaim/oysterclaim
@@ -39,9 +29,8 @@ Builds:
     build: ./gradlew :app:assembleFdroidRelease -PclaimlyUnsignedRelease=true --no-daemon
 
 MaintainerNotes: |-
-  React Native / Expo (SDK 54). Committed apps/mobile/android/ tree; no expo prebuild on
-  F-Droid builders. F-Droid flavor applicationId com.oysterclaim.app.fdroid; Play uses
-  com.anonymous.claimlynative. Unsigned fdroid release: -PclaimlyUnsignedRelease=true.
+  React Native / Expo. Store text and screenshots: fastlane/metadata/android/en-US/.
+  Committed android/ tree; fdroid flavor id com.oysterclaim.app.fdroid.
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags git https://github.com/Oysterclaim/oysterclaim
