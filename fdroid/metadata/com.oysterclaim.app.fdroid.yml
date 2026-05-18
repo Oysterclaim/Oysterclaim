@@ -1,4 +1,4 @@
-﻿AntiFeatures:
+AntiFeatures:
   - NonFreeNet
 Categories:
   - Money
@@ -41,10 +41,10 @@ Builds:
       - cd apps/mobile/android
     scanignore:
       - node_modules/react-native/sdks/hermesc/linux64-bin/hermesc
-      - .tmp/export-android
+      - .tmp
+      - .expo-web-test
     scandelete:
       - node_modules
-      - .tmp
     build:
       - export EXPO_PUBLIC_BUILD_CHANNEL=fdroid
       - ./gradlew :app:assembleFdroidRelease -PclaimlyUnsignedRelease=true --no-daemon
