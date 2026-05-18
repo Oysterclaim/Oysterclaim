@@ -145,14 +145,35 @@ console.log("\n=== check-jsonschema (fdroiddata CI) ===");
 const cjs = pyScripts ? join(pyScripts, "check-jsonschema.exe") : "check-jsonschema";
 if (run(cjs, ["--schemafile", schemaFile, metadataFile]) !== 0) failed = true;
 
+console.log("\n=== fdroid rewritemeta (fdroiddata CI) ===");
+const fdroidExe = pyScripts ? join(pyScripts, "fdroid.exe") : "fdroid";
+const rewritemeta = spawnSync(fdroidExe, ["rewritemeta", "com.oysterclaim.app"], {
+  cwd: fdroiddata,
+  encoding: "utf8",
+});
+if (rewritemeta.status !== 0) {
+  console.error(rewritemeta.stderr || rewritemeta.stdout);
+  failed = true;
+} else {
+  const diff = spawnSync("git", ["diff", "--quiet", "metadata/com.oysterclaim.app.yml"], {
+    cwd: fdroiddata,
+    encoding: "utf8",
+  });
+  if (diff.status !== 0) {
+    console.error("rewritemeta would change metadata — run: fdroid rewritemeta com.oysterclaim.app");
+    failed = true;
+  } else {
+    console.log("ok — canonical formatting");
+  }
+}
+
 console.log("\n=== fdroid lint ===");
 const harness = join(root, "fdroid", "lint-harness");
 const metadataDest = join(harness, "metadata", "com.oysterclaim.app.yml");
 mkdirSync(dirname(metadataDest), { recursive: true });
 copyFileSync(templateFile, metadataDest);
-const fdroid = pyScripts ? join(pyScripts, "fdroid.exe") : "fdroid";
 if (
-  run(fdroid, ["lint", "com.oysterclaim.app"], {
+  run(fdroidExe, ["lint", "com.oysterclaim.app"], {
     cwd: harness,
     env: { ...process.env, FDROID_DATA: harness },
   }) !== 0
