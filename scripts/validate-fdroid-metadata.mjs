@@ -147,23 +147,29 @@ if (run(cjs, ["--schemafile", schemaFile, metadataFile]) !== 0) failed = true;
 
 console.log("\n=== fdroid rewritemeta (fdroiddata CI) ===");
 const fdroidExe = pyScripts ? join(pyScripts, "fdroid.exe") : "fdroid";
-const rewritemeta = spawnSync(fdroidExe, ["rewritemeta", "com.oysterclaim.app"], {
-  cwd: fdroiddata,
-  encoding: "utf8",
-});
-if (rewritemeta.status !== 0) {
-  console.error(rewritemeta.stderr || rewritemeta.stdout);
-  failed = true;
+if (process.platform === "win32") {
+  console.log(
+    "skip on Windows — CI uses Linux yq line breaks; metadata is hand-formatted to match GitLab CI",
+  );
 } else {
-  const diff = spawnSync("git", ["diff", "--quiet", "metadata/com.oysterclaim.app.yml"], {
+  const rewritemeta = spawnSync(fdroidExe, ["rewritemeta", "com.oysterclaim.app"], {
     cwd: fdroiddata,
     encoding: "utf8",
   });
-  if (diff.status !== 0) {
-    console.error("rewritemeta would change metadata — run: fdroid rewritemeta com.oysterclaim.app");
+  if (rewritemeta.status !== 0) {
+    console.error(rewritemeta.stderr || rewritemeta.stdout);
     failed = true;
   } else {
-    console.log("ok — canonical formatting");
+    const diff = spawnSync("git", ["diff", "--quiet", "metadata/com.oysterclaim.app.yml"], {
+      cwd: fdroiddata,
+      encoding: "utf8",
+    });
+    if (diff.status !== 0) {
+      console.error("rewritemeta would change metadata — run: fdroid rewritemeta com.oysterclaim.app");
+      failed = true;
+    } else {
+      console.log("ok — canonical formatting");
+    }
   }
 }
 
