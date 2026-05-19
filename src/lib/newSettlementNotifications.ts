@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import * as Crypto from "expo-crypto";
+import { randomUUID } from "./cryptoUuid";
 import { readOnboardingBrandSelections } from "../storage/onboarding";
 import { emitAppEvent } from "./appEvents";
 import { isSupabaseConfigured, supabase } from "./supabase";
@@ -36,10 +36,7 @@ type PushSubscriptionResult =
   | {
       ok: false;
       skipped: true;
-      reason:
-        | "supabase_unconfigured"
-        | "missing_user"
-        | "notifications_disabled";
+      reason: "supabase_unconfigured" | "missing_user" | "notifications_disabled";
       error?: string;
     }
   | {
@@ -51,7 +48,11 @@ type PushSubscriptionResult =
 
 function isRelationMissingError(message: string): boolean {
   const normalized = message.toLowerCase();
-  return normalized.includes("does not exist") || normalized.includes("relation") || normalized.includes("42p01");
+  return (
+    normalized.includes("does not exist") ||
+    normalized.includes("relation") ||
+    normalized.includes("42p01")
+  );
 }
 
 function normalizeBrandKey(raw: string): string {
@@ -82,7 +83,7 @@ async function getAuthenticatedUserId(): Promise<string> {
 async function getOrCreatePushDeviceId(): Promise<string> {
   const existing = String((await AsyncStorage.getItem(DEVICE_ID_STORAGE_KEY)) ?? "").trim();
   if (existing) return existing;
-  const created = Crypto.randomUUID();
+  const created = randomUUID();
   await AsyncStorage.setItem(DEVICE_ID_STORAGE_KEY, created);
   return created;
 }
@@ -102,7 +103,9 @@ export async function syncOnboardingBrandPreferences(args?: {
 
   const source = String(args?.source || BRAND_PREF_SOURCE).trim() || BRAND_PREF_SOURCE;
   const selectedFromArgs = Array.isArray(args?.selectedBrands) ? args.selectedBrands : null;
-  const selectedBrands = normalizeBrandKeyList(selectedFromArgs ?? (await readOnboardingBrandSelections()));
+  const selectedBrands = normalizeBrandKeyList(
+    selectedFromArgs ?? (await readOnboardingBrandSelections()),
+  );
 
   const { data: existingRows, error: readError } = await supabase
     .from("user_brand_preferences")

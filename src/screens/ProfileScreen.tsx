@@ -1,5 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Alert, Linking, Pressable, ScrollView, Text, TextInput, View, useWindowDimensions } from "react-native";
+import {
+  Alert,
+  Linking,
+  Pressable,
+  ScrollView,
+  Text,
+  TextInput,
+  View,
+  useWindowDimensions,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/types";
@@ -25,14 +34,12 @@ import {
   type ProfileData,
 } from "../storage/profile";
 import { deleteSecret, listVaultItems, type SecretType, type VaultItem } from "../storage/vault";
-import { resetLocalAppExperience } from "../storage/appReset";
 import { OptionPickerField } from "../components/OptionPickerField";
 import { formatPostalForCountry, getCountryOptions, getRegionOptions } from "../lib/geo";
 import { triggerEmailDiscoveryScan } from "../lib/emailDiscovery";
 import { emitAppEvent } from "../lib/appEvents";
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
 import { AppBottomNav, APP_BOTTOM_NAV_SPACE } from "../components/AppBottomNav";
-import { requestOnboardingReset } from "../lib/onboardingResetSignal";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Profile">;
 
@@ -69,30 +76,39 @@ const DEFAULT_PROFILE: ProfileData = {
 };
 
 export function ProfileScreen({ navigation }: Props) {
-  const { session, signOut } = useAuth();
+  const { session } = useAuth();
   const { width } = useWindowDimensions();
   const compact = width < 360;
   const roomy = width > 430;
   const horizontalPad = compact ? 14 : roomy ? 24 : 18;
-  const [profile, setProfile] = useState<ProfileData>({ ...DEFAULT_PROFILE, ...getCachedProfile() });
+  const [profile, setProfile] = useState<ProfileData>({
+    ...DEFAULT_PROFILE,
+    ...getCachedProfile(),
+  });
   const [vaultItems, setVaultItems] = useState<VaultItem[]>([]);
   const [loading, setLoading] = useState(!hasCachedProfile());
   const [saving, setSaving] = useState(false);
   const [showConnectModal, setShowConnectModal] = useState(false);
   const [showDataUseModal, setShowDataUseModal] = useState(false);
   const [disconnectingGmail, setDisconnectingGmail] = useState(false);
-  const [resettingApp, setResettingApp] = useState(false);
-  const [feeModal, setFeeModal] = useState<{ claimId?: string | null; amountCents: number } | null>(null);
+  const [feeModal, setFeeModal] = useState<{ claimId?: string | null; amountCents: number } | null>(
+    null,
+  );
   const [successVisible, setSuccessVisible] = useState(false);
   const lastSavedEmailRef = useRef("");
-  const { connected: gmailConnected, loading: gmailLoading, refetch: refetchGmailConnection } = useGmailConnected();
+  const {
+    connected: gmailConnected,
+    loading: gmailLoading,
+    refetch: refetchGmailConnection,
+  } = useGmailConnected();
 
   const countryOptions = useMemo(
     () => getCountryOptions().map((item) => ({ value: item.code, label: item.label })),
     [],
   );
   const regionOptions = useMemo(
-    () => getRegionOptions(profile.country).map((item) => ({ value: item.code, label: item.label })),
+    () =>
+      getRegionOptions(profile.country).map((item) => ({ value: item.code, label: item.label })),
     [profile.country],
   );
 
@@ -103,7 +119,9 @@ export function ProfileScreen({ navigation }: Props) {
         const [p, v] = await Promise.all([readProfile(), listVaultItems()]);
         if (!active) return;
         setProfile({ ...DEFAULT_PROFILE, ...p });
-        lastSavedEmailRef.current = String(p.email ?? "").trim().toLowerCase();
+        lastSavedEmailRef.current = String(p.email ?? "")
+          .trim()
+          .toLowerCase();
         setVaultItems(v);
       } finally {
         if (active) setLoading(false);
@@ -126,7 +144,9 @@ export function ProfileScreen({ navigation }: Props) {
     try {
       await writeProfile(profile);
       invalidateProfileDerivedScreenCaches();
-      const nextEmail = String(profile.email ?? "").trim().toLowerCase();
+      const nextEmail = String(profile.email ?? "")
+        .trim()
+        .toLowerCase();
       const prevEmail = lastSavedEmailRef.current;
       if (nextEmail && nextEmail !== prevEmail) {
         void triggerEmailDiscoveryScan({ email: nextEmail, trigger: "profile_email_change" });
@@ -150,22 +170,26 @@ export function ProfileScreen({ navigation }: Props) {
 
   const handleDeleteSecret = useCallback(async (item: VaultItem) => {
     const scopeSuffix = item.claimId ? ` for ${item.claimId}` : "";
-    Alert.alert("Delete secret?", `Remove stored ${formatSecretType(item.secretType)}${scopeSuffix}.`, [
-      { text: "Cancel", style: "cancel" },
-      {
-        text: "Delete",
-        style: "destructive",
-        onPress: async () => {
-          try {
-            await deleteSecret(item.secretType, { claimId: item.claimId });
-            const updated = await listVaultItems();
-            setVaultItems(updated);
-          } catch (err) {
-            Alert.alert("Error", err instanceof Error ? err.message : "Could not delete secret.");
-          }
+    Alert.alert(
+      "Delete secret?",
+      `Remove stored ${formatSecretType(item.secretType)}${scopeSuffix}.`,
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Delete",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              await deleteSecret(item.secretType, { claimId: item.claimId });
+              const updated = await listVaultItems();
+              setVaultItems(updated);
+            } catch (err) {
+              Alert.alert("Error", err instanceof Error ? err.message : "Could not delete secret.");
+            }
+          },
         },
-      },
-    ]);
+      ],
+    );
   }, []);
 
   const handleDisconnectGmail = useCallback(() => {
@@ -188,7 +212,10 @@ export function ProfileScreen({ navigation }: Props) {
               }
               await refetchGmailConnection({ force: true });
               if (result.alreadyDisconnected) {
-                Alert.alert("Already disconnected", "No Gmail connection was found for this account.");
+                Alert.alert(
+                  "Already disconnected",
+                  "No Gmail connection was found for this account.",
+                );
                 return;
               }
               Alert.alert("Disconnected", "Gmail access removed.");
@@ -201,40 +228,22 @@ export function ProfileScreen({ navigation }: Props) {
     );
   }, [disconnectingGmail, refetchGmailConnection, session?.user?.id]);
 
-  const handleRestartOnboarding = useCallback(() => {
-    if (resettingApp) return;
-    Alert.alert(
-      "Restart onboarding?",
-      "This will erase your local app history on this device (profile, queued claims, saved IDs, and progress) and restart the app like a new user.",
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Restart",
-          style: "destructive",
-          onPress: async () => {
-            setResettingApp(true);
-            try {
-              await signOut();
-              await resetLocalAppExperience();
-              requestOnboardingReset();
-            } finally {
-              setResettingApp(false);
-            }
-          },
-        },
-      ],
-    );
-  }, [resettingApp, signOut]);
-
   return (
     <SafeAreaView style={styles.safe}>
       <AppScreenHeader horizontalPad={horizontalPad} />
 
-      <ScrollView contentContainerStyle={[styles.container, { paddingHorizontal: horizontalPad, paddingBottom: APP_BOTTOM_NAV_SPACE }]}>
+      <ScrollView
+        contentContainerStyle={[
+          styles.container,
+          { paddingHorizontal: horizontalPad, paddingBottom: APP_BOTTOM_NAV_SPACE },
+        ]}
+      >
         {loading ? <View style={styles.loadingSpacer} /> : null}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Profile</Text>
-          <Text style={[styles.sectionSubtitle, styles.profileSectionSubtitle]}>Details used to auto-fill your claims</Text>
+          <Text style={[styles.sectionSubtitle, styles.profileSectionSubtitle]}>
+            Details used to auto-fill your claims
+          </Text>
 
           <View style={styles.field}>
             <Text style={styles.label}>First Name</Text>
@@ -353,7 +362,9 @@ export function ProfileScreen({ navigation }: Props) {
 
           {vaultItems.length === 0 ? (
             <View style={styles.emptyVault}>
-              <Text style={styles.emptyVaultSubtext}>Saved from claim forms when needed. Stored only on this device.</Text>
+              <Text style={styles.emptyVaultSubtext}>
+                Saved from claim forms when needed. Stored only on this device.
+              </Text>
             </View>
           ) : (
             vaultItems.map((item) => (
@@ -363,7 +374,10 @@ export function ProfileScreen({ navigation }: Props) {
                   <Text style={styles.vaultItemHint}>{item.displayHint}</Text>
                   <Text style={styles.vaultItemMeta}>{formatSecretScope(item.claimId)}</Text>
                 </View>
-                <Pressable onPress={() => void handleDeleteSecret(item)} style={styles.deleteButton}>
+                <Pressable
+                  onPress={() => void handleDeleteSecret(item)}
+                  style={styles.deleteButton}
+                >
                   <Text style={styles.deleteButtonText}>Delete</Text>
                 </Pressable>
               </View>
@@ -382,8 +396,8 @@ export function ProfileScreen({ navigation }: Props) {
           </Text>
           {isFdroidBuild ? (
             <Text style={styles.fdroidOAuthHint}>
-              If Gmail connection is offered later, it would use Google services in the browser and be subject to
-              Google terms as well as ours.
+              If Gmail connection is offered later, it would use Google services in the browser and
+              be subject to Google terms as well as ours.
             </Text>
           ) : null}
           {gmailConnected ? (
@@ -420,7 +434,10 @@ export function ProfileScreen({ navigation }: Props) {
               >
                 <Text style={styles.accountSubtleButtonText}>Connect Gmail</Text>
               </Pressable>
-              <Pressable onPress={() => setShowDataUseModal(true)} style={styles.accountSubtleButton}>
+              <Pressable
+                onPress={() => setShowDataUseModal(true)}
+                style={styles.accountSubtleButton}
+              >
                 <Text style={styles.accountSubtleButtonText}>How data is used</Text>
               </Pressable>
             </>
@@ -436,7 +453,10 @@ export function ProfileScreen({ navigation }: Props) {
             <Text style={styles.legalLinkText}>Privacy Policy</Text>
             <Text style={styles.legalLinkArrow}>{">"}</Text>
           </Pressable>
-          <Pressable onPress={() => Linking.openURL("https://oysterclaim.com/terms")} style={styles.legalLink}>
+          <Pressable
+            onPress={() => Linking.openURL("https://oysterclaim.com/terms")}
+            style={styles.legalLink}
+          >
             <Text style={styles.legalLinkText}>Terms of Service</Text>
             <Text style={styles.legalLinkArrow}>{">"}</Text>
           </Pressable>
@@ -499,18 +519,6 @@ export function ProfileScreen({ navigation }: Props) {
             <Text style={styles.accountSubtleButtonText}>Request Delete Account</Text>
           </Pressable>
         </View>
-
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Reset</Text>
-          <Text style={styles.sectionSubtitle}>Start over on this device</Text>
-          <Pressable
-            onPress={handleRestartOnboarding}
-            style={[styles.accountSubtleButton, resettingApp && styles.buttonDisabled]}
-            disabled={resettingApp}
-          >
-            <Text style={styles.accountSubtleButtonText}>{resettingApp ? "Restarting..." : "Restart onboarding"}</Text>
-          </Pressable>
-        </View>
       </ScrollView>
       <ConnectGmailModal
         visible={showConnectModal}
@@ -544,7 +552,12 @@ const styles = {
   container: { paddingTop: 16, paddingBottom: 36 },
   loadingSpacer: { minHeight: 8 },
   section: { marginBottom: 24 },
-  sectionTitle: { fontSize: 19, fontWeight: "900" as const, color: colors.primary, marginBottom: 4 },
+  sectionTitle: {
+    fontSize: 19,
+    fontWeight: "900" as const,
+    color: colors.primary,
+    marginBottom: 4,
+  },
   sectionSubtitle: { fontSize: 13, color: colors.textMuted, marginBottom: 12 },
   fdroidOAuthHint: {
     fontSize: 12,
@@ -602,8 +615,18 @@ const styles = {
     justifyContent: "space-between" as const,
   },
   vaultItemContent: { flex: 1 },
-  vaultItemType: { fontSize: 15, fontWeight: "800" as const, color: colors.primary, marginBottom: 4 },
-  vaultItemHint: { fontSize: 14, color: colors.textMuted, marginBottom: 4, fontFamily: "monospace" },
+  vaultItemType: {
+    fontSize: 15,
+    fontWeight: "800" as const,
+    color: colors.primary,
+    marginBottom: 4,
+  },
+  vaultItemHint: {
+    fontSize: 14,
+    color: colors.textMuted,
+    marginBottom: 4,
+    fontFamily: "monospace",
+  },
   vaultItemMeta: { fontSize: 12, color: colors.textMuted },
   deleteButton: {
     paddingHorizontal: 12,
@@ -640,5 +663,4 @@ const styles = {
   accountSubtleButtonSpacing: {
     marginBottom: 10,
   },
-  buttonDisabled: { opacity: 0.6 },
 };

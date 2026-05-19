@@ -1,10 +1,14 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import * as Crypto from "expo-crypto";
+import { randomUUID } from "./cryptoUuid";
 import { logWarn } from "./runtimeLogger";
 import { isSupabaseConfigured, supabase } from "./supabase";
 
 export type SubmissionSource = "webview_overlay" | "run_screen" | "auto_detection";
-export type EvidenceTier = "T0_attested" | "T1_notice_secret" | "T2_gmail_receipt" | "T3_gmail_notice_plus_receipt";
+export type EvidenceTier =
+  | "T0_attested"
+  | "T1_notice_secret"
+  | "T2_gmail_receipt"
+  | "T3_gmail_notice_plus_receipt";
 
 type RecordSubmissionOptions = {
   claimId: string;
@@ -32,7 +36,7 @@ async function getOrCreateTrackingSessionId(): Promise<string> {
   const existing = await AsyncStorage.getItem(SUBMISSION_TRACKING_SESSION_KEY);
   const current = String(existing || "").trim();
   if (current) return current;
-  const created = Crypto.randomUUID();
+  const created = randomUUID();
   await AsyncStorage.setItem(SUBMISSION_TRACKING_SESSION_KEY, created);
   return created;
 }
@@ -112,7 +116,9 @@ async function emitSubmissionEvent(
   }
 }
 
-export async function recordClaimSubmittedAttestation(options: RecordSubmissionOptions): Promise<void> {
+export async function recordClaimSubmittedAttestation(
+  options: RecordSubmissionOptions,
+): Promise<void> {
   const claimId = String(options.claimId || "").trim();
   if (!claimId) return;
   if (!isSupabaseConfigured) return;

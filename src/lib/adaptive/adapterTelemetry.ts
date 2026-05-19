@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Constants from "expo-constants";
-import * as Crypto from "expo-crypto";
+import { randomUUID } from "../cryptoUuid";
 import { Platform } from "react-native";
 import { logWarn } from "../runtimeLogger";
 import { isSupabaseConfigured, supabase } from "../supabase";
@@ -70,7 +70,8 @@ const MAX_PAYLOAD_DEPTH = 4;
 const MAX_OBJECT_KEYS = 48;
 const MAX_STRING_LENGTH = 280;
 
-const BLOCKED_PAYLOAD_KEY_PATTERN = /(passcode|password|pin|ssn|account|email_body|full_html|raw_html|full_body|token|secret)/i;
+const BLOCKED_PAYLOAD_KEY_PATTERN =
+  /(passcode|password|pin|ssn|account|email_body|full_html|raw_html|full_body|token|secret)/i;
 
 const PREFILL_DEBUG_EVENT_MAP: Record<string, CanonicalAdapterEventName> = {
   query_pick: "prefill_target_found",
@@ -98,8 +99,11 @@ function toUpperCountry(value: string | null | undefined): string | null {
 }
 
 function generateSessionId(claimId: string): string {
-  const safeClaimId = String(claimId || "").trim().replace(/[^a-zA-Z0-9_-]+/g, "_").slice(0, 48);
-  const rand = Crypto.randomUUID().replace(/-/g, "").slice(0, 12);
+  const safeClaimId = String(claimId || "")
+    .trim()
+    .replace(/[^a-zA-Z0-9_-]+/g, "_")
+    .slice(0, 48);
+  const rand = randomUUID().replace(/-/g, "").slice(0, 12);
   return `${safeClaimId || "claim"}_${Date.now()}_${rand}`;
 }
 
@@ -108,7 +112,10 @@ function truncateString(value: string): string {
   return value.slice(0, MAX_STRING_LENGTH);
 }
 
-function sanitizeUrl(rawUrl: string | null | undefined): { url: string | null; host: string | null } {
+function sanitizeUrl(rawUrl: string | null | undefined): {
+  url: string | null;
+  host: string | null;
+} {
   const value = String(rawUrl || "").trim();
   if (!value) return { url: null, host: null };
   try {
@@ -174,7 +181,14 @@ async function readPersistedRows(): Promise<AdapterRuntimeEventRow[]> {
     for (const item of parsed) {
       if (!item || typeof item !== "object") continue;
       const row = item as Partial<AdapterRuntimeEventRow>;
-      if (!row.session_id || !row.claim_id || !row.adapter_version || !row.event_name || !row.user_id) continue;
+      if (
+        !row.session_id ||
+        !row.claim_id ||
+        !row.adapter_version ||
+        !row.event_name ||
+        !row.user_id
+      )
+        continue;
       out.push({
         user_id: row.user_id,
         session_id: row.session_id,
@@ -229,7 +243,9 @@ class AdapterTelemetrySessionImpl implements AdapterTelemetrySession {
     this.marketCountry = toUpperCountry(ctx.marketCountry);
     this.platform = Platform.OS;
     this.appVersion =
-      ((Constants.expoConfig as { version?: string } | undefined)?.version ?? process.env.EXPO_PUBLIC_APP_VERSION ?? null);
+      (Constants.expoConfig as { version?: string } | undefined)?.version ??
+      process.env.EXPO_PUBLIC_APP_VERSION ??
+      null;
     this.sessionId = generateSessionId(this.claimId);
     this.initPromise = this.init();
   }
@@ -237,12 +253,17 @@ class AdapterTelemetrySessionImpl implements AdapterTelemetrySession {
   private async init(): Promise<void> {
     if (!isSupabaseConfigured) return;
     try {
-      const [{ data: authData }, persisted] = await Promise.all([supabase.auth.getUser(), readPersistedRows()]);
+      const [{ data: authData }, persisted] = await Promise.all([
+        supabase.auth.getUser(),
+        readPersistedRows(),
+      ]);
       this.userId = authData.user?.id ?? null;
       if (this.userId && persisted.length > 0) {
         // Recover rows belonging to this user + pending rows captured before auth lookup completed.
         this.buffer.push(
-          ...persisted.filter((row) => row.user_id === this.userId || row.user_id === PENDING_USER_ID),
+          ...persisted.filter(
+            (row) => row.user_id === this.userId || row.user_id === PENDING_USER_ID,
+          ),
         );
       }
       if (this.buffer.length > MAX_BUFFER_EVENTS) {

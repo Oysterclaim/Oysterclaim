@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import * as Crypto from "expo-crypto";
+import { randomUUID } from "./cryptoUuid";
 import Constants from "expo-constants";
 import { Platform } from "react-native";
 import { isSupabaseConfigured, supabase } from "./supabase";
@@ -9,7 +9,8 @@ const APP_EVENTS_SESSION_KEY = "claimly_app_events_session_v1";
 const MAX_DEPTH = 4;
 const MAX_KEYS = 48;
 const MAX_STRING_LENGTH = 280;
-const BLOCKED_KEY_PATTERN = /(passcode|password|pin|ssn|account|email_body|full_html|raw_html|full_body|token|secret)/i;
+const BLOCKED_KEY_PATTERN =
+  /(passcode|password|pin|ssn|account|email_body|full_html|raw_html|full_body|token|secret)/i;
 
 type JsonPrimitive = string | number | boolean | null;
 type JsonValue = JsonPrimitive | JsonValue[] | { [key: string]: JsonValue };
@@ -77,7 +78,9 @@ function sanitizePath(path: string | null | undefined): string | null {
 function appVersion(): string | null {
   const fromExpo = String(Constants.expoConfig?.version || "").trim();
   if (fromExpo) return fromExpo;
-  const fromManifest = String((Constants.manifest2 as { version?: string } | null)?.version || "").trim();
+  const fromManifest = String(
+    (Constants.manifest2 as { version?: string } | null)?.version || "",
+  ).trim();
   return fromManifest || null;
 }
 
@@ -85,7 +88,7 @@ async function getOrCreateSessionId(): Promise<string> {
   const existing = await AsyncStorage.getItem(APP_EVENTS_SESSION_KEY);
   const current = String(existing || "").trim();
   if (current) return current;
-  const created = Crypto.randomUUID();
+  const created = randomUUID();
   await AsyncStorage.setItem(APP_EVENTS_SESSION_KEY, created);
   return created;
 }

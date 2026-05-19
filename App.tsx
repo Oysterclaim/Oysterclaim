@@ -34,7 +34,11 @@ import { maybeStartImmediatePlayUpdate } from "./src/lib/playInAppUpdates";
 import { promptAndroidNotificationPermissionAfterOnboarding } from "./src/lib/newSettlementNotifications";
 import { prewarmBrowseScreenData } from "./src/lib/browseScreenData";
 import { prewarmClaimsScreenData } from "./src/lib/claimsScreenData";
-import { getCachedClaimCatalog, restoreClaimCatalogFromStorage, syncClaimCatalogFromRemote } from "./src/lib/claimCatalog";
+import {
+  getCachedClaimCatalog,
+  restoreClaimCatalogFromStorage,
+  syncClaimCatalogFromRemote,
+} from "./src/lib/claimCatalog";
 import { refreshLocalClaimsStore, restoreLocalClaimsStore } from "./src/lib/localClaimsStore";
 import { useAndroidNotificationSignals } from "./src/hooks/useAndroidNotificationSignals";
 import { useGmailExtractedSecrets } from "./src/hooks/useGmailExtractedSecrets";
@@ -102,7 +106,7 @@ function AppPrivacyCover({ visible }: Readonly<{ visible: boolean }>) {
       importantForAccessibility="no-hide-descendants"
     >
       <Image
-        source={require("./brand-logo.png")}
+        source={require("./assets/oyster-app-icon.png")}
         resizeMode="contain"
         style={{ width: 128, height: 128, opacity: 0.95 }}
       />
@@ -129,9 +133,13 @@ function MainStack({ initialRouteName }: Readonly<{ initialRouteName: keyof Root
     >
       <Stack.Screen name="Claims" component={ClaimsScreen} />
       <Stack.Screen name="BrowseClaims" component={BrowseClaimsScreen} />
-        <Stack.Screen name="DataBreachCheck" component={DataBreachCheckScreen} />
+      <Stack.Screen name="DataBreachCheck" component={DataBreachCheckScreen} />
       <Stack.Screen name="WatchedClaims" component={WatchedClaimsScreen} />
-      <Stack.Screen name="ClaimDetails" component={ClaimDetailsScreen} options={{ presentation: "modal" }} />
+      <Stack.Screen
+        name="ClaimDetails"
+        component={ClaimDetailsScreen}
+        options={{ presentation: "modal" }}
+      />
       <Stack.Screen name="MyClaims" component={MyClaimsScreen} />
       <Stack.Screen name="Profile" component={ProfileScreen} />
       <Stack.Screen name="Feedback" component={FeedbackScreen} />
@@ -167,7 +175,10 @@ function AppGate() {
   const hasTrackedAppOpenRef = useRef(false);
   const previousRouteNameRef = useRef<string | null>(null);
   const onboardingStartedRef = useRef(false);
-  useAndroidNotificationSignals({ enabled: showMain && !authLoading && !!session?.user?.id, userId: session?.user?.id ?? null });
+  useAndroidNotificationSignals({
+    enabled: showMain && !authLoading && !!session?.user?.id,
+    userId: session?.user?.id ?? null,
+  });
   useGmailExtractedSecrets({ enabled: showMain && !authLoading });
   useHibpRateLimitRecovery({ enabled: showMain && !authLoading && !!session?.user?.id });
   const handleNewSettlementNotificationOpen = useCallback((claimId: string) => {
@@ -412,7 +423,10 @@ function AppGate() {
         <StatusBar style="dark" />
         <MainStack initialRouteName={initialRouteName} />
       </NavigationContainer>
-      <FdroidNetworkDisclosureModal visible={fdroidDisclosureVisible} onAcknowledge={handleFdroidDisclosureAck} />
+      <FdroidNetworkDisclosureModal
+        visible={fdroidDisclosureVisible}
+        onAcknowledge={handleFdroidDisclosureAck}
+      />
       <AppPrivacyCover visible={privacyCoverVisible} />
     </QueueProvider>
   );

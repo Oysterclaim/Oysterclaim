@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import * as Crypto from "expo-crypto";
+import { randomUUID } from "../cryptoUuid";
 import { isSupabaseConfigured, supabase } from "../supabase";
 
 const STORAGE_KEY = "claimly_adapter_form_snapshots_v1";
@@ -84,7 +84,10 @@ export type PersistAdapterSnapshotResult = {
 };
 
 function clip(value: unknown, maxLen: number = MAX_TEXT): string {
-  return String(value == null ? "" : value).replace(/\s+/g, " ").trim().slice(0, maxLen);
+  return String(value == null ? "" : value)
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, maxLen);
 }
 
 function toRecord(value: unknown): JsonRecord {
@@ -101,7 +104,11 @@ function toNumber(value: unknown, fallback: number = 0): number {
   return Math.max(0, Math.floor(value));
 }
 
-function sanitizeUrl(rawUrl: string | null | undefined): { url: string | null; host: string | null; path: string | null } {
+function sanitizeUrl(rawUrl: string | null | undefined): {
+  url: string | null;
+  host: string | null;
+  path: string | null;
+} {
   const value = clip(rawUrl, 900);
   if (!value) return { url: null, host: null, path: null };
   try {
@@ -160,7 +167,11 @@ function sanitizeActionCandidate(raw: unknown): SanitizedActionCandidate {
   };
 }
 
-function ensureSummary(rawSummary: unknown, fallbackFields: number, fallbackActions: number): SnapshotSummary {
+function ensureSummary(
+  rawSummary: unknown,
+  fallbackFields: number,
+  fallbackActions: number,
+): SnapshotSummary {
   const rec = toRecord(rawSummary);
   return {
     forms: toNumber(rec.forms, 0),
@@ -177,7 +188,9 @@ function buildSanitizedSnapshot(input: PersistAdapterSnapshotInput): StoredAdapt
   );
 
   const rawFields = Array.isArray(payloadRec.field_candidates) ? payloadRec.field_candidates : [];
-  const rawActions = Array.isArray(payloadRec.action_candidates) ? payloadRec.action_candidates : [];
+  const rawActions = Array.isArray(payloadRec.action_candidates)
+    ? payloadRec.action_candidates
+    : [];
 
   const fieldCandidates: SanitizedFieldCandidate[] = [];
   for (const item of rawFields.slice(0, MAX_FIELDS)) {
@@ -191,7 +204,11 @@ function buildSanitizedSnapshot(input: PersistAdapterSnapshotInput): StoredAdapt
 
   if (fieldCandidates.length === 0 && actionCandidates.length === 0) return null;
 
-  const summary = ensureSummary(payloadRec.summary, fieldCandidates.length, actionCandidates.length);
+  const summary = ensureSummary(
+    payloadRec.summary,
+    fieldCandidates.length,
+    actionCandidates.length,
+  );
   const signature = clip(input.signature, 720);
   if (!signature) return null;
 
@@ -202,7 +219,7 @@ function buildSanitizedSnapshot(input: PersistAdapterSnapshotInput): StoredAdapt
 
   const createdAt = new Date().toISOString();
   return {
-    id: `${input.sessionId}:${Date.now()}:${Crypto.randomUUID()}`,
+    id: `${input.sessionId}:${Date.now()}:${randomUUID()}`,
     created_at: createdAt,
     user_id: null,
     session_id: sessionId,
