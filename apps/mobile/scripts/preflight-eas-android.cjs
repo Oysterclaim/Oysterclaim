@@ -37,6 +37,13 @@ if (fs.existsSync(easPath)) {
   } else {
     ok("eas.json production uses bundlePlayRelease");
   }
+  if (!/CLAIMLY_USE_ASYNC_STORAGE_SHIM/.test(easRaw)) {
+    fail(
+      "apps/mobile/eas.json must set CLAIMLY_USE_ASYNC_STORAGE_SHIM=1 — release builds disable native AsyncStorage autolinking",
+    );
+  } else {
+    ok("eas.json sets CLAIMLY_USE_ASYNC_STORAGE_SHIM for EAS bundles");
+  }
 }
 
 // 3) Startup crash guard — Play build 84 crashed on missing ExpoCrypto native module

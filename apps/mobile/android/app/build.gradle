@@ -115,7 +115,7 @@ android {
     defaultConfig {
         minSdkVersion 29
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 33
+        versionCode 90
         versionName "1.0.5"
 
         // Prefer `play` when a Gradle task does not name a flavor (matches Play / existing store id).
@@ -129,12 +129,12 @@ android {
         play {
             dimension "distribution"
             // Must match Play Store installs / existing com.anonymous.claimlynative id (see docs/FDROID_FOSS_ROADMAP.md).
-            applicationId "com.anonymous.claimlynative"
+            applicationId 'com.anonymous.claimlynative'
             buildConfigField "String", "EXPO_PUBLIC_BUILD_CHANNEL", "\"play\""
         }
         fdroid {
             dimension "distribution"
-            applicationId "com.oysterclaim.app.fdroid"
+            applicationId 'com.anonymous.claimlynative'
             buildConfigField "String", "EXPO_PUBLIC_BUILD_CHANNEL", "\"fdroid\""
         }
     }

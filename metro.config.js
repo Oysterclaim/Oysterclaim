@@ -16,7 +16,9 @@ config.resolver.unstable_conditionNames = ["require", "default", "browser"];
 //
 // Enable it when needed (e.g. EAS builds) by setting:
 //   CLAIMLY_USE_ASYNC_STORAGE_SHIM=1
-const shouldUseAsyncStorageShim = String(process.env.CLAIMLY_USE_ASYNC_STORAGE_SHIM ?? "").trim() === "1";
+const shouldUseAsyncStorageShim =
+  String(process.env.CLAIMLY_USE_ASYNC_STORAGE_SHIM ?? "").trim() === "1" ||
+  String(process.env.EAS_BUILD ?? "").trim() === "true";
 if (shouldUseAsyncStorageShim) {
   // We route ALL imports (including subpaths) to a JS+MMKV shim. `extraNodeModules` alone is not
   // reliable for release bundles on EAS — `resolveRequest` is.

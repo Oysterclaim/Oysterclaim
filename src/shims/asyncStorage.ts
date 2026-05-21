@@ -14,8 +14,10 @@ function maybeCreateMmkv(): MMKVLike | null {
   if (Platform.OS === "web") return null;
   try {
     // Expo Go doesn't include native NitroModules/MMKV, so importing it crashes.
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const { createMMKV } = require("react-native-mmkv") as { createMMKV?: (opts: { id: string }) => MMKVLike };
+
+    const { createMMKV } = require("react-native-mmkv") as {
+      createMMKV?: (opts: { id: string }) => MMKVLike;
+    };
     if (typeof createMMKV !== "function") return null;
     // Keep the same MMKV id as `scripts/patch-async-storage-to-mmkv.cjs` so existing installs keep their data.
     return createMMKV({ id: "claimly-mmkv" });
@@ -37,19 +39,40 @@ type AsyncStorageFallbackLike = {
   getAllKeys: () => Promise<string[]>;
 };
 
-let asyncStorageFallbackRef: AsyncStorageFallbackLike | null = null;
+const memoryFallback = new Map<string, string>();
 
-function getAsyncStorageFallback(): AsyncStorageFallbackLike {
-  if (asyncStorageFallbackRef) return asyncStorageFallbackRef;
-  // IMPORTANT: Metro is configured to redirect ALL package imports of
-  // `@react-native-async-storage/async-storage` to this shim. To avoid an import loop, we
-  // require the package by file path.
-  // eslint-disable-next-line @typescript-eslint/no-var-requires
-  const mod = require("../../node_modules/@react-native-async-storage/async-storage/lib/commonjs/index.js") as {
-    default?: AsyncStorageFallbackLike;
+function memoryFallbackStorage(): AsyncStorageFallbackLike {
+  return {
+    getItem: async (key) => memoryFallback.get(String(key ?? "")) ?? null,
+    setItem: async (key, value) => {
+      memoryFallback.set(String(key ?? ""), String(value ?? ""));
+    },
+    removeItem: async (key) => {
+      memoryFallback.delete(String(key ?? ""));
+    },
+    multiGet: async (keys) => {
+      const out: KeyValuePair[] = [];
+      for (const key of Array.isArray(keys) ? keys : []) {
+        const k = String(key ?? "");
+        out.push([k, memoryFallback.get(k) ?? null] as const);
+      }
+      return out;
+    },
+    multiSet: async (pairs) => {
+      for (const pair of Array.isArray(pairs) ? pairs : []) {
+        memoryFallback.set(String(pair?.[0] ?? ""), String(pair?.[1] ?? ""));
+      }
+    },
+    multiRemove: async (keys) => {
+      for (const key of Array.isArray(keys) ? keys : []) {
+        memoryFallback.delete(String(key ?? ""));
+      }
+    },
+    clear: async () => {
+      memoryFallback.clear();
+    },
+    getAllKeys: async () => [...memoryFallback.keys()],
   };
-  asyncStorageFallbackRef = mod.default ?? (mod as unknown as AsyncStorageFallbackLike);
-  return asyncStorageFallbackRef;
 }
 
 function canUseLocalStorage(): boolean {
@@ -70,7 +93,7 @@ async function getItem(key: string): Promise<string | null> {
   if (!k) return null;
   const ls = getLocalStorage();
   if (ls) return ls.getItem(k);
-  if (!mmkv) return await getAsyncStorageFallback().getItem(k);
+  if (!mmkv) return await memoryFallbackStorage().getItem(k);
   const value = mmkv.getString(k);
   return value == null ? null : value;
 }
@@ -85,7 +108,7 @@ async function setItem(key: string, value: string): Promise<void> {
     return;
   }
   if (!mmkv) {
-    await getAsyncStorageFallback().setItem(k, v);
+    await memoryFallbackStorage().setItem(k, v);
     return;
   }
   mmkv.set(k, v);
@@ -100,7 +123,7 @@ async function removeItem(key: string): Promise<void> {
     return;
   }
   if (!mmkv) {
-    await getAsyncStorageFallback().removeItem(k);
+    await memoryFallbackStorage().removeItem(k);
     return;
   }
   mmkv.remove(k);
@@ -135,7 +158,7 @@ async function clear(): Promise<void> {
     return;
   }
   if (!mmkv) {
-    await getAsyncStorageFallback().clear();
+    await memoryFallbackStorage().clear();
     return;
   }
   mmkv.clearAll();
@@ -144,7 +167,7 @@ async function clear(): Promise<void> {
 async function getAllKeys(): Promise<string[]> {
   const ls = getLocalStorage();
   if (ls) return Object.keys(ls);
-  if (!mmkv) return await getAsyncStorageFallback().getAllKeys();
+  if (!mmkv) return await memoryFallbackStorage().getAllKeys();
   return mmkv.getAllKeys();
 }
 
@@ -160,4 +183,3 @@ const AsyncStorage = {
 };
 
 export default AsyncStorage;
-

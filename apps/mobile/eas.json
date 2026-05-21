@@ -10,6 +10,7 @@
       "channel": "development",
       "env": {
         "EXPO_PUBLIC_BUILD_CHANNEL": "play",
+        "CLAIMLY_USE_ASYNC_STORAGE_SHIM": "1",
         "EAS_SKIP_ANDROID_POSTINSTALL": "1"
       },
       "android": {
@@ -21,6 +22,7 @@
       "channel": "preview",
       "env": {
         "EXPO_PUBLIC_BUILD_CHANNEL": "play",
+        "CLAIMLY_USE_ASYNC_STORAGE_SHIM": "1",
         "EAS_SKIP_ANDROID_POSTINSTALL": "1"
       },
       "android": {
@@ -33,6 +35,7 @@
       "channel": "production",
       "env": {
         "EXPO_PUBLIC_BUILD_CHANNEL": "play",
+        "CLAIMLY_USE_ASYNC_STORAGE_SHIM": "1",
         "EAS_SKIP_ANDROID_POSTINSTALL": "1"
       },
       "android": {
