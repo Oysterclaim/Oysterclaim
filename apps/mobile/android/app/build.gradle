@@ -115,7 +115,7 @@ android {
     defaultConfig {
         minSdkVersion 29
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 90
+        versionCode 93
         versionName "1.0.5"
 
         // Prefer `play` when a Gradle task does not name a flavor (matches Play / existing store id).
