@@ -2188,10 +2188,14 @@ export function WebViewRunnerScreen({ navigation, route }: Props) {
         await telemetryRef.current?.end(options.endTelemetryReason);
       }
       if (options?.navigateBack) {
-        navigation.goBack();
+        navigation.replace("ClaimSubmitted", {
+          claimId,
+          brand: claim?.brand,
+          title: claim?.title,
+        });
       }
     },
-    [claimId, currentUrl, navigation, queue],
+    [claim, claimId, currentUrl, navigation, queue],
   );
 
   const handleSubmit = () => {
@@ -2662,7 +2666,8 @@ export function WebViewRunnerScreen({ navigation, route }: Props) {
       });
       void markClaimSubmitted("auto_detection", {
         currentUrl: url,
-        showAutoAlert: true,
+        navigateBack: true,
+        endTelemetryReason: "auto_detection",
       }).catch((err) => {
         autoSubmissionMarkedRef.current = false;
         if (__DEV__) {

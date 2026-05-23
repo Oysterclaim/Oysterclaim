@@ -13,7 +13,6 @@ export type RootStackParamList = {
   Queue: undefined;
   MyClaims:
     | {
-        requestPlayStoreReview?: boolean;
         requestPostSubmitDonation?: boolean;
       }
     | undefined;

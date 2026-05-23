@@ -13,7 +13,11 @@ const androidPackage =
   (isFdroidChannel ? "com.oysterclaim.app.fdroid" : "com.anonymous.claimlynative");
 const iosBundleIdentifier =
   process.env.APP_IOS_BUNDLE_ID ?? "com.anonymous.oysterclaim";
-const easProjectId = process.env.EAS_PROJECT_ID ?? "";
+// Play Store EAS project (hellohellogoodsir / claimly-native). Override via .env if needed.
+const playEasProjectId = "2ae1fd34-f0d9-47e6-a94f-64559432a82d";
+const easProjectId = process.env.EAS_PROJECT_ID ?? (isFdroidChannel ? "" : playEasProjectId);
+const expoOwner = process.env.EXPO_OWNER ?? "hellohellogoodsir";
+const expoSlug = process.env.EXPO_SLUG ?? "claimly-native";
 const pkgJson = require("./package.json");
 const androidAutolinkingExcludeBase = pkgJson.expo?.autolinking?.android?.exclude ?? [];
 const androidAutolinkingExclude = isFdroidChannel
@@ -54,8 +58,8 @@ const ASSET = (name) => `../../assets/${name}`;
 module.exports = {
   expo: {
     name: "Oyster",
-    slug: "oysterclaim",
-    owner: process.env.EXPO_OWNER ?? "oysterclaim",
+    slug: expoSlug,
+    owner: expoOwner,
     version: "1.0.5",
     // Matches expo.version for reviewer clarity (fdroid builds disable OTA regardless).
     runtimeVersion: "1.0.5",
@@ -75,6 +79,7 @@ module.exports = {
     },
     android: {
       versionCode: 33,
+      playStoreUrl: `https://play.google.com/store/apps/details?id=${androidPackage}`,
       adaptiveIcon: {
         foregroundImage: ASSET("oyster-adaptive-icon.png"),
         backgroundColor: "#ffffff",
@@ -123,6 +128,9 @@ module.exports = {
       googleGmailClientId: process.env.EXPO_PUBLIC_GOOGLE_GMAIL_CLIENT_ID ?? "",
       apiUrl: process.env.EXPO_PUBLIC_API_URL ?? process.env.EXPO_PUBLIC_CLAIMLY_API_URL ?? "",
       oysterDonationUrl: process.env.EXPO_PUBLIC_OYSTER_DONATION_URL ?? "https://oysterclaim.com/support",
+      // Play-store builds only (set in oysterclaim-private `.env`, not F-Droid).
+      posthogApiKey: process.env.EXPO_PUBLIC_POSTHOG_API_KEY ?? "",
+      posthogHost: process.env.EXPO_PUBLIC_POSTHOG_HOST ?? "https://us.i.posthog.com",
     },
   },
 };

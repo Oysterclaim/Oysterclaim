@@ -10,6 +10,7 @@ import {
   countLifetimeSubmissions,
   resolvePostClaimSubmitPromptAction,
 } from "../lib/postClaimSubmitPrompt";
+import { maybeRequestPlayStoreReviewAfterClaimSubmit } from "../lib/playStoreReview";
 import type { RootStackParamList } from "../navigation/types";
 import { useQueue } from "../state/QueueContext";
 import { colors } from "../theme";
@@ -63,8 +64,8 @@ export function ClaimSubmittedScreen({ navigation, route }: Props) {
       const prompt = await resolvePostClaimSubmitPromptAction(lifetimeSubmitIndex);
       // Pop back to the existing My Claims screen (avoids stack reset that can clear image caches).
       if (prompt === "play_review") {
-        navigation.navigate("MyClaims", { requestPlayStoreReview: true });
-        return;
+        // Native Play in-app review sheet (after celebration, before leaving this screen).
+        await maybeRequestPlayStoreReviewAfterClaimSubmit();
       }
       if (prompt === "donation") {
         navigation.navigate("MyClaims", { requestPostSubmitDonation: true });

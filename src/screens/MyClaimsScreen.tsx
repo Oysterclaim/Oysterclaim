@@ -32,7 +32,6 @@ import { emitAppEvent } from "../lib/appEvents";
 import { formatClaimTitleForDisplay, formatClaimUpTo, hasRunnableClaimForm } from "../lib/claims";
 import { openClaimFiling } from "../lib/openClaimFiling";
 import { markPostSubmitDonationPrompted } from "../lib/postClaimSubmitPrompt";
-import { maybeRequestPlayStoreReviewAfterClaimSubmit } from "../lib/playStoreReview";
 import { recordDiscoveryFeedback } from "../lib/discoveryFeedback";
 import { refreshLocalClaimsStore, useLocalClaimsStore } from "../lib/localClaimsStore";
 import {
@@ -105,29 +104,17 @@ export function MyClaimsScreen({ navigation, route }: Props) {
     item: ClaimLifecycleItem;
     payoutCents: number;
   } | null>(null);
-  const pendingPlayStoreReviewRef = useRef(false);
   const pendingPostSubmitDonationRef = useRef(false);
-  if (route.params?.requestPlayStoreReview) {
-    pendingPlayStoreReviewRef.current = true;
-  }
   if (route.params?.requestPostSubmitDonation) {
     pendingPostSubmitDonationRef.current = true;
   }
 
   useFocusEffect(
     useCallback(() => {
-      const wantsReview = pendingPlayStoreReviewRef.current;
-      const wantsDonation = pendingPostSubmitDonationRef.current;
-      if (!wantsReview && !wantsDonation) return;
-      pendingPlayStoreReviewRef.current = false;
+      if (!pendingPostSubmitDonationRef.current) return;
       pendingPostSubmitDonationRef.current = false;
-      if (wantsReview) navigation.setParams({ requestPlayStoreReview: undefined });
-      if (wantsDonation) navigation.setParams({ requestPostSubmitDonation: undefined });
+      navigation.setParams({ requestPostSubmitDonation: undefined });
       const task = InteractionManager.runAfterInteractions(() => {
-        if (wantsReview) {
-          void maybeRequestPlayStoreReviewAfterClaimSubmit();
-          return;
-        }
         void markPostSubmitDonationPrompted();
         navigation.navigate("Support", { title: "Support Oyster" });
       });

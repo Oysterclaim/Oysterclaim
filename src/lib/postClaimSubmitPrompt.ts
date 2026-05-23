@@ -2,7 +2,6 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Platform } from "react-native";
 import { isDonationEnabled } from "./donations";
 import { isFdroidBuild } from "./buildChannel";
-import { canRequestPlayStoreReview } from "./playStoreReview";
 import type { QueueStatus } from "../types";
 
 /** Play review only on the first N lifetime claim filings. */
@@ -57,8 +56,7 @@ export async function resolvePostClaimSubmitPromptAction(
   if (isFdroidBuild || Platform.OS !== "android") return "none";
 
   if (lifetimeSubmitIndex <= POST_SUBMIT_REVIEW_MAX_INDEX) {
-    if (await canRequestPlayStoreReview()) return "play_review";
-    return "none";
+    return "play_review";
   }
 
   if (lifetimeSubmitIndex < POST_SUBMIT_DONATION_MIN_INDEX) return "none";
