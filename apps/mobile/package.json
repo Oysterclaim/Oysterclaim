@@ -28,7 +28,8 @@
     "enrich:brand-domains": "node ../../tools/ops/enrich-brand-domains-from-cufinder.cjs",
     "adapters:sync-field-inventory": "node ../../tools/ops/sync-adapter-field-inventory.cjs",
     "audit:web-claims": "node ../../tools/ops/audit-web-claim-filing.cjs",
-    "preflight:android": "node scripts/preflight-eas-android.cjs"
+    "preflight:android": "node scripts/preflight-eas-android.cjs",
+    "eas:build:production": "eas build -p android --profile production"
   },
   "expo": {
     "autolinking": {
@@ -54,6 +55,7 @@
     "expo-secure-store": "~15.0.8",
     "expo-standard-web-crypto": "^3.0.8",
     "expo-status-bar": "~3.0.9",
+    "expo-store-review": "~9.0.9",
     "expo-updates": "~29.0.17",
     "pdf-lib": "^1.17.1",
     "react": "19.1.0",

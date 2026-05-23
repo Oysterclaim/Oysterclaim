@@ -22,6 +22,9 @@ import { WatchedClaimsScreen } from "./src/screens/WatchedClaimsScreen";
 import { ProfileScreen } from "./src/screens/ProfileScreen";
 import { FeedbackScreen } from "./src/screens/FeedbackScreen";
 import { ClaimPdfViewerScreen } from "./src/screens/ClaimPdfViewerScreen";
+import { ClaimSubmittedScreen } from "./src/screens/ClaimSubmittedScreen";
+import { SupportScreen } from "./src/screens/SupportScreen";
+import { WebViewRunnerScreen } from "./src/screens/WebViewRunnerScreen";
 import { OnboardingFlow } from "./src/screens/OnboardingFlow";
 import { DataBreachCheckScreen } from "./src/screens/DataBreachCheckScreen";
 import { prewarmGmailConnectionState } from "./src/storage/gmailConnection";
@@ -141,9 +144,16 @@ function MainStack({ initialRouteName }: Readonly<{ initialRouteName: keyof Root
         options={{ presentation: "modal" }}
       />
       <Stack.Screen name="MyClaims" component={MyClaimsScreen} />
+      <Stack.Screen name="WebViewRunner" component={WebViewRunnerScreen} />
+      <Stack.Screen
+        name="ClaimSubmitted"
+        component={ClaimSubmittedScreen}
+        options={{ animation: "fade", animationDuration: 280 }}
+      />
       <Stack.Screen name="Profile" component={ProfileScreen} />
       <Stack.Screen name="Feedback" component={FeedbackScreen} />
       <Stack.Screen name="ClaimPdfViewer" component={ClaimPdfViewerScreen} />
+      <Stack.Screen name="Support" component={SupportScreen} />
     </Stack.Navigator>
   );
 }
@@ -169,7 +179,7 @@ function AppGate() {
   const [showMain, setShowMain] = useState(false);
   const [preparingMain, setPreparingMain] = useState(false);
   const [privacyCoverVisible, setPrivacyCoverVisible] = useState(false);
-  const [initialRouteName, setInitialRouteName] = useState<keyof RootStackParamList>("Claims");
+  const [initialRouteName, setInitialRouteName] = useState<keyof RootStackParamList>("MyClaims");
   const [fdroidDisclosureVisible, setFdroidDisclosureVisible] = useState(false);
   const pendingNotificationClaimRef = useRef<string | null>(null);
   const hasTrackedAppOpenRef = useRef(false);
@@ -190,7 +200,7 @@ function AppGate() {
     pendingNotificationClaimRef.current = null;
     const claim = getCachedClaimCatalog().find((item) => item.claim_id === claimId) ?? null;
     if (claim) {
-      navigationRef.navigate("ClaimDetails", { claim });
+      navigationRef.navigate("WebViewRunner", { claimId: claim.claim_id, claim });
     }
     emitAppEvent("new_settlement_notification_claim_open_routed", {
       properties: { claim_id: claimId },
@@ -203,7 +213,7 @@ function AppGate() {
     pendingNotificationClaimRef.current = null;
     const claim = getCachedClaimCatalog().find((item) => item.claim_id === pendingClaimId) ?? null;
     if (claim) {
-      navigationRef.navigate("ClaimDetails", { claim });
+      navigationRef.navigate("WebViewRunner", { claimId: claim.claim_id, claim });
     }
     emitAppEvent("new_settlement_notification_claim_open_routed", {
       properties: { claim_id: pendingClaimId, source: "navigation_ready" },
@@ -283,7 +293,7 @@ function AppGate() {
 
   useEffect(() => {
     return subscribeOnboardingReset(() => {
-      setInitialRouteName("Claims");
+      setInitialRouteName("MyClaims");
       setOnboardingChecked(true);
       setShowMain(false);
     });
@@ -338,7 +348,7 @@ function AppGate() {
   const handleOnboardingComplete = useCallback(() => {
     (async () => {
       emitAppEvent("onboarding_completed").catch(() => {});
-      setInitialRouteName("Claims");
+      setInitialRouteName("MyClaims");
       await prepareMainApp();
       setShowMain(true);
       requestAnimationFrame(() => {

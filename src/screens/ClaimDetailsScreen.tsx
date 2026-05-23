@@ -1,5 +1,14 @@
 import { useEffect, useState } from "react";
-import { Alert, Linking, Platform, Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
+import {
+  Alert,
+  Linking,
+  Platform,
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+  useWindowDimensions,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { AppScreenHeader } from "../components/AppScreenHeader";
@@ -18,6 +27,7 @@ import {
   isClaimClosed,
 } from "../lib/claims";
 import { emitAppEvent } from "../lib/appEvents";
+import { openClaimFiling } from "../lib/openClaimFiling";
 import { isClaimInlineFilingSupportedOnWeb } from "../lib/webClaimFilingSupport";
 import { getCachedProfile, hasCachedProfile, readProfile } from "../storage/profile";
 
@@ -36,7 +46,12 @@ export function ClaimDetailsScreen({ navigation, route }: Props) {
   const horizontalPad = compact ? 14 : roomy ? 24 : 18;
   const { claim } = route.params;
   const [profileCountry, setProfileCountry] = useState(() =>
-    hasCachedProfile() && String(getCachedProfile().country || "US").trim().toUpperCase() === "CA" ? "CA" : "US",
+    hasCachedProfile() &&
+    String(getCachedProfile().country || "US")
+      .trim()
+      .toUpperCase() === "CA"
+      ? "CA"
+      : "US",
   );
   const queue = useQueue();
 
@@ -60,7 +75,7 @@ export function ClaimDetailsScreen({ navigation, route }: Props) {
     if (closed || inClaims || submittedOrLater) return;
     try {
       await queue.add(claim.claim_id, { source: "claim_details" });
-      navigation.navigate("Claims");
+      navigation.navigate("MyClaims");
     } catch (err) {
       Alert.alert("Can't add", err instanceof Error ? err.message : String(err));
     }
@@ -78,7 +93,13 @@ export function ClaimDetailsScreen({ navigation, route }: Props) {
     void readProfile()
       .then((profile) => {
         if (!active) return;
-        setProfileCountry(String(profile.country || "US").trim().toUpperCase() === "CA" ? "CA" : "US");
+        setProfileCountry(
+          String(profile.country || "US")
+            .trim()
+            .toUpperCase() === "CA"
+            ? "CA"
+            : "US",
+        );
       })
       .catch(() => {
         if (!active) return;
@@ -101,7 +122,12 @@ export function ClaimDetailsScreen({ navigation, route }: Props) {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <AppScreenHeader title="Claim details" showBack onBackPress={() => navigation.goBack()} horizontalPad={horizontalPad} />
+      <AppScreenHeader
+        title="Claim details"
+        showBack
+        onBackPress={() => navigation.goBack()}
+        horizontalPad={horizontalPad}
+      />
       <ScrollView contentContainerStyle={[styles.container, { paddingHorizontal: horizontalPad }]}>
         <BrandLogo brand={claim.brand} size={64} borderRadius={14} imageStyle={styles.logo} />
         <Text style={styles.title}>{formatClaimTitleForDisplay(claim, profileCountry)}</Text>
@@ -117,8 +143,8 @@ export function ClaimDetailsScreen({ navigation, route }: Props) {
           <View style={styles.block}>
             <Text style={styles.blockTitle}>Web filing</Text>
             <Text style={styles.blockBody}>
-              This claim is hidden from the web filing flow because the official site does not reliably stay embedded
-              inside the browser app yet.
+              This claim is hidden from the web filing flow because the official site does not
+              reliably stay embedded inside the browser app yet.
             </Text>
           </View>
         ) : null}
@@ -142,19 +168,16 @@ export function ClaimDetailsScreen({ navigation, route }: Props) {
 
         {trackQueued && hasRunnableClaimForm(claim) && !filingBlockedOnWeb ? (
           <Pressable
-            onPress={() => {
-              const url = String(claim.official_claim_url || claim.official_info_url || "").trim();
-              if (!url) return;
-              void Linking.openURL(url).catch(() => {
-                Alert.alert("Can't open link", "Try opening the settlement site in your browser.");
-              });
-            }}
+            onPress={() => openClaimFiling(navigation, claim, "claim_details")}
             style={({ pressed }) => [styles.primaryButton, { opacity: pressed ? 0.85 : 1 }]}
           >
             <Text style={styles.primaryButtonText}>Open form</Text>
           </Pressable>
         ) : trackQueued && claimNoticeUrl ? (
-          <Pressable onPress={openClaimNotice} style={({ pressed }) => [styles.primaryButton, { opacity: pressed ? 0.85 : 1 }]}>
+          <Pressable
+            onPress={openClaimNotice}
+            style={({ pressed }) => [styles.primaryButton, { opacity: pressed ? 0.85 : 1 }]}
+          >
             <Text style={styles.primaryButtonText}>Claim notice</Text>
           </Pressable>
         ) : (
@@ -163,7 +186,14 @@ export function ClaimDetailsScreen({ navigation, route }: Props) {
             onPress={() => void add()}
             style={({ pressed }) => [
               styles.primaryButton,
-              { opacity: closed || inClaims || submittedOrLater || filingBlockedOnWeb ? 0.45 : pressed ? 0.85 : 1 },
+              {
+                opacity:
+                  closed || inClaims || submittedOrLater || filingBlockedOnWeb
+                    ? 0.45
+                    : pressed
+                      ? 0.85
+                      : 1,
+              },
             ]}
           >
             <Text style={styles.primaryButtonText}>
@@ -171,18 +201,18 @@ export function ClaimDetailsScreen({ navigation, route }: Props) {
                 ? "Closed"
                 : filingBlockedOnWeb
                   ? "Web filing unavailable"
-                : submittedOrLater
-                  ? "In your claims"
-                  : queued
-                    ? "Ready"
-                    : inClaims
-                      ? "In claims"
-                      : "Add to claims"}
+                  : submittedOrLater
+                    ? "In your claims"
+                    : queued
+                      ? "Ready"
+                      : inClaims
+                        ? "In claims"
+                        : "Add to claims"}
             </Text>
           </Pressable>
         )}
 
-        <Pressable onPress={() => navigation.navigate("Claims")} style={styles.linkButton}>
+        <Pressable onPress={() => navigation.navigate("MyClaims")} style={styles.linkButton}>
           <Text style={styles.linkButtonText}>Open claims</Text>
         </Pressable>
       </ScrollView>
@@ -197,7 +227,14 @@ const styles = {
   title: { marginTop: 6, fontSize: 22, fontWeight: "900" as const, color: colors.primary },
   payoutUpTo: { marginTop: 8, fontSize: 16, fontWeight: "800" as const, color: colors.secondary },
   deadlineLine: { marginTop: 4, fontSize: 13, fontWeight: "700" as const, color: colors.textMuted },
-  block: { marginTop: 12, backgroundColor: "#fff", borderWidth: 1, borderColor: colors.border, borderRadius: 18, padding: 14 },
+  block: {
+    marginTop: 12,
+    backgroundColor: "#fff",
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 18,
+    padding: 14,
+  },
   blockTitle: { fontSize: 13, fontWeight: "800" as const, color: colors.primary },
   blockBody: { marginTop: 6, fontSize: 14, lineHeight: 20, color: colors.textMuted },
   metaRow: { flexDirection: "row" as const, gap: 10, marginTop: 12 },
@@ -210,8 +247,19 @@ const styles = {
     paddingHorizontal: 12,
     paddingVertical: 12,
   },
-  metaPillLabel: { fontSize: 11, fontWeight: "800" as const, color: colors.textMuted, textTransform: "uppercase" as const },
-  metaPillText: { marginTop: 5, fontSize: 13, lineHeight: 18, color: colors.primary, fontWeight: "700" as const },
+  metaPillLabel: {
+    fontSize: 11,
+    fontWeight: "800" as const,
+    color: colors.textMuted,
+    textTransform: "uppercase" as const,
+  },
+  metaPillText: {
+    marginTop: 5,
+    fontSize: 13,
+    lineHeight: 18,
+    color: colors.primary,
+    fontWeight: "700" as const,
+  },
   centerButtonWrap: { alignItems: "center" as const },
   formButton: {
     minWidth: 220,
@@ -224,8 +272,18 @@ const styles = {
     alignItems: "center" as const,
   },
   formButtonText: { fontSize: 14, fontWeight: "900" as const, color: colors.primary },
-  primaryButton: { backgroundColor: colors.primary, borderRadius: 16, paddingVertical: 14, alignItems: "center" as const },
+  primaryButton: {
+    backgroundColor: colors.primary,
+    borderRadius: 16,
+    paddingVertical: 14,
+    alignItems: "center" as const,
+  },
   primaryButtonText: { fontSize: 15, fontWeight: "900" as const, color: "#fff" },
   linkButton: { marginTop: 10, paddingVertical: 10, alignItems: "center" as const },
-  linkButtonText: { fontSize: 14, fontWeight: "800" as const, color: colors.primary, textDecorationLine: "underline" as const },
+  linkButtonText: {
+    fontSize: 14,
+    fontWeight: "800" as const,
+    color: colors.primary,
+    textDecorationLine: "underline" as const,
+  },
 };

@@ -1,5 +1,14 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { Alert, Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useFocusEffect } from "@react-navigation/native";
+import {
+  Alert,
+  InteractionManager,
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+  useWindowDimensions,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { AppIcon } from "../components/AppIcon";
@@ -19,22 +28,35 @@ import {
   type ClaimLifecycleItem,
 } from "../hooks/useClaimLifecycle";
 import { resolveCanonicalClaimId } from "../lib/claimIdAliases";
-import { getCachedLocalMyClaimsSnapshot, updateLocalMyClaimsSnapshot } from "../lib/localMyClaimsSnapshot";
+import { emitAppEvent } from "../lib/appEvents";
+import { formatClaimTitleForDisplay, formatClaimUpTo, hasRunnableClaimForm } from "../lib/claims";
+import { openClaimFiling } from "../lib/openClaimFiling";
+import { markPostSubmitDonationPrompted } from "../lib/postClaimSubmitPrompt";
+import { maybeRequestPlayStoreReviewAfterClaimSubmit } from "../lib/playStoreReview";
+import { recordDiscoveryFeedback } from "../lib/discoveryFeedback";
+import { refreshLocalClaimsStore, useLocalClaimsStore } from "../lib/localClaimsStore";
+import {
+  getCachedLocalMyClaimsSnapshot,
+  updateLocalMyClaimsSnapshot,
+} from "../lib/localMyClaimsSnapshot";
 import { dismissClaimFromMyClaims } from "../storage/myClaimsDismissed";
+import { hideYourClaimId } from "../storage/claimsUi";
+import { setUserClaimCandidateHiddenInYourClaims } from "../storage/userClaimCandidates";
 import { deleteManualPayoutReport, setManualPayoutReport } from "../storage/outcomeManualPayout";
 import type { RootStackParamList } from "../navigation/types";
 import { useQueue } from "../state/QueueContext";
 import { colors } from "../theme";
+import type { ClaimCard, UserClaimCandidate } from "../types";
 
 type Props = NativeStackScreenProps<RootStackParamList, "MyClaims">;
 
-const CLAIM_LOGO_WRAP_SIZE = 52;
-const CLAIM_LOGO_SIZE = 38;
-const CLAIM_CARD_RADIUS = 22;
-const CLAIM_CARD_PADDING = 16;
-const CLAIM_CARD_MIN_HEIGHT = 124;
-const CLAIM_HEADER_GAP = 10;
-const CLAIM_FOOTER_MIN_HEIGHT = 42;
+const CLAIM_LOGO_WRAP_SIZE = 60;
+const CLAIM_LOGO_SIZE = 46;
+const CLAIM_CARD_RADIUS = 16;
+const CLAIM_CARD_PADDING = 18;
+const CLAIM_CARD_MIN_HEIGHT = 158;
+const CLAIM_HEADER_GAP = 12;
+const CLAIM_FOOTER_MIN_HEIGHT = 44;
 
 /** "Filed Jan 2, 2025" when we have a date; plain "Filed" when submittedAt was never recorded. */
 function formatFiledLine(submittedAt: string | null): string {
@@ -51,18 +73,68 @@ function resolveActiveStatus(item: ClaimLifecycleItem): string {
   return "";
 }
 
-export function MyClaimsScreen({ navigation }: Props) {
+export function MyClaimsScreen({ navigation, route }: Props) {
   const { width } = useWindowDimensions();
   const compact = width < 360;
   const roomy = width > 430;
   const horizontalPad = compact ? 14 : roomy ? 24 : 18;
+  const claimsStore = useLocalClaimsStore();
   const queue = useQueue();
-  const { activeClaims, paidClaims, totalRecoveredCents, outcomeFeeSkippedIds, localStateLoaded, refreshOutcomeLocalState } =
-    useClaimLifecycle();
+  const [removingClaimId, setRemovingClaimId] = useState<string | null>(null);
+  const candidateById = useMemo(() => {
+    const out = new Map<string, UserClaimCandidate>();
+    for (const candidate of claimsStore.candidateRecords) out.set(candidate.claim_id, candidate);
+    return out;
+  }, [claimsStore.candidateRecords]);
+  const profileCountry = claimsStore.profileCountry;
+  const displayYourClaims = claimsStore.yourClaims;
+  const displayTrackedClaims = claimsStore.trackedClaims;
+  const {
+    activeClaims,
+    paidClaims,
+    totalRecoveredCents,
+    outcomeFeeSkippedIds,
+    localStateLoaded,
+    refreshOutcomeLocalState,
+  } = useClaimLifecycle();
   const cachedSnapshot = getCachedLocalMyClaimsSnapshot();
-  const [payoutAmountModalItem, setPayoutAmountModalItem] = useState<ClaimLifecycleItem | null>(null);
-  const [outcomeFeeModal, setOutcomeFeeModal] = useState<{ item: ClaimLifecycleItem; payoutCents: number } | null>(
+  const [payoutAmountModalItem, setPayoutAmountModalItem] = useState<ClaimLifecycleItem | null>(
     null,
+  );
+  const [outcomeFeeModal, setOutcomeFeeModal] = useState<{
+    item: ClaimLifecycleItem;
+    payoutCents: number;
+  } | null>(null);
+  const pendingPlayStoreReviewRef = useRef(false);
+  const pendingPostSubmitDonationRef = useRef(false);
+  if (route.params?.requestPlayStoreReview) {
+    pendingPlayStoreReviewRef.current = true;
+  }
+  if (route.params?.requestPostSubmitDonation) {
+    pendingPostSubmitDonationRef.current = true;
+  }
+
+  useFocusEffect(
+    useCallback(() => {
+      const wantsReview = pendingPlayStoreReviewRef.current;
+      const wantsDonation = pendingPostSubmitDonationRef.current;
+      if (!wantsReview && !wantsDonation) return;
+      pendingPlayStoreReviewRef.current = false;
+      pendingPostSubmitDonationRef.current = false;
+      if (wantsReview) navigation.setParams({ requestPlayStoreReview: undefined });
+      if (wantsDonation) navigation.setParams({ requestPostSubmitDonation: undefined });
+      const task = InteractionManager.runAfterInteractions(() => {
+        if (wantsReview) {
+          void maybeRequestPlayStoreReviewAfterClaimSubmit();
+          return;
+        }
+        void markPostSubmitDonationPrompted();
+        navigation.navigate("Support", { title: "Support Oyster" });
+      });
+      return () => task.cancel();
+      // Intentionally omit route.params: clearing flags via setParams must not
+      // recreate this callback and cancel the scheduled post-submit prompt.
+    }, [navigation]),
   );
 
   const displayActiveClaims = useMemo(
@@ -73,7 +145,21 @@ export function MyClaimsScreen({ navigation }: Props) {
     () => (localStateLoaded ? paidClaims : cachedSnapshot.paidClaims),
     [cachedSnapshot.paidClaims, localStateLoaded, paidClaims],
   );
-  const displayRecoveredCents = localStateLoaded ? totalRecoveredCents : cachedSnapshot.totalRecoveredCents;
+  const displayRecoveredCents = localStateLoaded
+    ? totalRecoveredCents
+    : cachedSnapshot.totalRecoveredCents;
+  const pendingRecoveryCents = useMemo(() => {
+    let cents = 0;
+    for (const claim of [...displayYourClaims, ...displayTrackedClaims]) {
+      const upTo = claim.payout_up_to;
+      if (upTo != null && upTo > 0) cents += Math.round(upTo * 100);
+    }
+    for (const item of displayActiveClaims) {
+      if (item.payoutUpTo != null && item.payoutUpTo > 0)
+        cents += Math.round(item.payoutUpTo * 100);
+    }
+    return cents;
+  }, [displayActiveClaims, displayTrackedClaims, displayYourClaims]);
 
   useEffect(() => {
     if (!localStateLoaded) return;
@@ -86,28 +172,172 @@ export function MyClaimsScreen({ navigation }: Props) {
 
   const removeClaim = useCallback(
     (item: ClaimLifecycleItem) => {
-      Alert.alert(
-        "Remove this claim?",
-        "This only removes it from your list in Oyster.",
-        [
-          { text: "Cancel", style: "cancel" },
-          {
-            text: "Remove",
-            style: "destructive",
-            onPress: () => {
-              void (async () => {
-                const id = resolveCanonicalClaimId(item.claimId);
-                await queue.remove(id);
-                await deleteManualPayoutReport(id);
-                await dismissClaimFromMyClaims(id);
-                await refreshOutcomeLocalState();
-              })();
-            },
+      Alert.alert("Remove this claim?", "This only removes it from your list in Oyster.", [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Remove",
+          style: "destructive",
+          onPress: () => {
+            void (async () => {
+              const id = resolveCanonicalClaimId(item.claimId);
+              await queue.remove(id);
+              await deleteManualPayoutReport(id);
+              await dismissClaimFromMyClaims(id);
+              await refreshOutcomeLocalState();
+            })();
           },
-        ],
-      );
+        },
+      ]);
     },
     [queue, refreshOutcomeLocalState],
+  );
+
+  const openClaimNow = useCallback(
+    (claim: ClaimCard) => {
+      void emitAppEvent("claim_cta_opened", {
+        properties: {
+          claim_id: claim.claim_id,
+          source: "my_claims_screen",
+          mode_default: claim.mode_default,
+        },
+      });
+      openClaimFiling(navigation, claim, "my_claims_screen");
+    },
+    [navigation],
+  );
+
+  const hideClaimFromQueue = useCallback(
+    async (
+      claim: ClaimCard,
+      actionType: "removed_from_your_claims" | "marked_not_relevant" | "marked_already_filed",
+    ) => {
+      const claimId = String(claim.claim_id || "").trim();
+      if (!claimId || removingClaimId) return;
+      setRemovingClaimId(claimId);
+      const candidate = candidateById.get(claim.claim_id);
+      try {
+        await Promise.all([
+          hideYourClaimId(claim.claim_id),
+          setUserClaimCandidateHiddenInYourClaims(claim.claim_id, true),
+        ]);
+        void recordDiscoveryFeedback({
+          claimId: claim.claim_id,
+          actionType,
+          candidateSourceType: candidate?.source_type,
+          candidateReasonCode: candidate?.reason_code,
+          actionContext: {
+            surface: "your_claims",
+            confidenceTier: candidate?.confidence_tier ?? null,
+            evidenceTier: candidate?.evidence_tier ?? null,
+          },
+        });
+        void emitAppEvent("claim_removed_from_queue", {
+          properties: {
+            claim_id: claim.claim_id,
+            action_type: actionType,
+            source: "your_claims",
+          },
+        });
+        await queue.remove(claim.claim_id);
+        await refreshLocalClaimsStore({ force: true });
+      } finally {
+        setRemovingClaimId((current) => (current === claimId ? null : current));
+      }
+    },
+    [candidateById, queue, removingClaimId],
+  );
+
+  const removeFromQueue = useCallback(
+    (claim: ClaimCard) => {
+      const candidate = candidateById.get(claim.claim_id);
+      const isDiscoveryCandidate =
+        candidate?.source_type === "hibp_mapped" ||
+        candidate?.source_type === "courtlistener_inferred" ||
+        candidate?.source_type === "gmail_notice";
+
+      if (!isDiscoveryCandidate) {
+        void hideClaimFromQueue(claim, "removed_from_your_claims");
+        return;
+      }
+
+      Alert.alert("Remove this claim?", "Tell Oyster why so discovery gets smarter for you.", [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Hide for now",
+          onPress: () => {
+            void hideClaimFromQueue(claim, "removed_from_your_claims");
+          },
+        },
+        {
+          text: "Not relevant",
+          onPress: () => {
+            void hideClaimFromQueue(claim, "marked_not_relevant");
+          },
+        },
+        {
+          text: "Already filed",
+          onPress: () => {
+            void hideClaimFromQueue(claim, "marked_already_filed");
+          },
+        },
+      ]);
+    },
+    [candidateById, hideClaimFromQueue],
+  );
+
+  const renderQueueClaimCard = useCallback(
+    (claim: ClaimCard, variant: "to_file" | "tracked" = "to_file") => {
+      const primaryLabel =
+        variant === "tracked" ||
+        (claim.mode_default === "track_only" && !hasRunnableClaimForm(claim))
+          ? "Track updates"
+          : "Open form";
+      return (
+        <View
+          key={`queue:${variant}:${claim.claim_id}`}
+          style={[styles.claimCard, styles.queueClaimCard]}
+        >
+          <View style={[styles.claimHeader, styles.queueClaimHeader]}>
+            <View style={styles.claimLogoWrap}>
+              <BrandLogo
+                brand={claim.brand}
+                size={CLAIM_LOGO_SIZE}
+                borderRadius={10}
+                imageStyle={styles.claimLogo}
+              />
+            </View>
+            <View style={styles.claimMain}>
+              <Text style={styles.claimTitle} numberOfLines={3}>
+                {formatClaimTitleForDisplay(claim, profileCountry)}
+              </Text>
+              <Text style={styles.claimAmount}>{formatClaimUpTo(claim.payout_up_to)}</Text>
+            </View>
+            <Pressable
+              style={[
+                styles.deleteButton,
+                removingClaimId === claim.claim_id ? { opacity: 0.65 } : null,
+              ]}
+              onPress={() => removeFromQueue(claim)}
+              disabled={Boolean(removingClaimId)}
+            >
+              <AppIcon name="trash-2" size={14} color={colors.textMuted} />
+            </Pressable>
+          </View>
+          <View style={styles.queueActionsRow}>
+            <Pressable
+              style={styles.detailsButton}
+              onPress={() => navigation.navigate("ClaimDetails", { claim })}
+            >
+              <Text style={styles.detailsButtonText}>Details</Text>
+            </Pressable>
+            <Pressable style={styles.openNowButton} onPress={() => openClaimNow(claim)}>
+              <Text style={styles.openNowButtonText}>{primaryLabel}</Text>
+            </Pressable>
+          </View>
+        </View>
+      );
+    },
+    [navigation, openClaimNow, profileCountry, removeFromQueue, removingClaimId],
   );
 
   const renderActiveCard = (item: ClaimLifecycleItem) => {
@@ -118,10 +348,15 @@ export function MyClaimsScreen({ navigation }: Props) {
         : "Amount varies";
 
     return (
-      <View key={`active:${item.claimId}`} style={styles.claimCard}>
-        <View style={styles.claimHeader}>
+      <View key={`active:${item.claimId}`} style={[styles.claimCard, styles.queueClaimCard]}>
+        <View style={[styles.claimHeader, styles.queueClaimHeader]}>
           <View style={styles.claimLogoWrap}>
-            <BrandLogo brand={item.brand} size={CLAIM_LOGO_SIZE} borderRadius={10} imageStyle={styles.claimLogo} />
+            <BrandLogo
+              brand={item.brand}
+              size={CLAIM_LOGO_SIZE}
+              borderRadius={10}
+              imageStyle={styles.claimLogo}
+            />
           </View>
           <View style={styles.claimMain}>
             <Text style={styles.claimTitle}>{item.title}</Text>
@@ -147,13 +382,22 @@ export function MyClaimsScreen({ navigation }: Props) {
         </View>
         {isWithinManualPayoutPromptWindow(item) ? (
           <View style={styles.payoutPromptBox}>
-            <Text style={styles.payoutPromptQuestion}>{OUTCOME_FEE_COPY.manualPayoutClaimQuestion}</Text>
+            <Text style={styles.payoutPromptQuestion}>
+              {OUTCOME_FEE_COPY.manualPayoutClaimQuestion}
+            </Text>
             <View style={styles.payoutPromptRow}>
-              <Pressable style={styles.payoutPromptYes} onPress={() => setPayoutAmountModalItem(item)}>
-                <Text style={styles.payoutPromptYesText}>{OUTCOME_FEE_COPY.manualPayoutYesNoYes}</Text>
+              <Pressable
+                style={styles.payoutPromptYes}
+                onPress={() => setPayoutAmountModalItem(item)}
+              >
+                <Text style={styles.payoutPromptYesText}>
+                  {OUTCOME_FEE_COPY.manualPayoutYesNoYes}
+                </Text>
               </Pressable>
               <Pressable style={styles.payoutPromptLater} onPress={() => {}}>
-                <Text style={styles.payoutPromptLaterText}>{OUTCOME_FEE_COPY.manualPayoutYesNoNo}</Text>
+                <Text style={styles.payoutPromptLaterText}>
+                  {OUTCOME_FEE_COPY.manualPayoutYesNoNo}
+                </Text>
               </Pressable>
             </View>
           </View>
@@ -179,7 +423,12 @@ export function MyClaimsScreen({ navigation }: Props) {
       <View key={`paid:${item.claimId}`} style={styles.claimCard}>
         <View style={styles.claimHeader}>
           <View style={styles.claimLogoWrap}>
-            <BrandLogo brand={item.brand} size={CLAIM_LOGO_SIZE} borderRadius={10} imageStyle={styles.claimLogo} />
+            <BrandLogo
+              brand={item.brand}
+              size={CLAIM_LOGO_SIZE}
+              borderRadius={10}
+              imageStyle={styles.claimLogo}
+            />
           </View>
           <View style={styles.claimMain}>
             <Text style={styles.claimTitle}>{item.title}</Text>
@@ -198,8 +447,15 @@ export function MyClaimsScreen({ navigation }: Props) {
           <View style={styles.claimMetaPill}>
             <Text style={styles.claimMeta}>{formatFiledLine(item.submittedAt)}</Text>
           </View>
-          <View style={[styles.statusPill, item.status === "fee_paid" ? styles.statusPillGood : null]}>
-            <Text style={[styles.statusPillText, item.status === "fee_paid" ? styles.statusPillGoodText : null]}>
+          <View
+            style={[styles.statusPill, item.status === "fee_paid" ? styles.statusPillGood : null]}
+          >
+            <Text
+              style={[
+                styles.statusPillText,
+                item.status === "fee_paid" ? styles.statusPillGoodText : null,
+              ]}
+            >
               {item.status === "fee_paid" ? "Fee paid" : "Paid"}
             </Text>
           </View>
@@ -221,11 +477,48 @@ export function MyClaimsScreen({ navigation }: Props) {
     <SafeAreaView style={styles.safe}>
       <AppScreenHeader horizontalPad={horizontalPad} />
 
-      <ScrollView contentContainerStyle={[styles.container, { paddingHorizontal: horizontalPad, paddingBottom: APP_BOTTOM_NAV_SPACE }]}>
+      <ScrollView
+        contentContainerStyle={[
+          styles.container,
+          { paddingHorizontal: horizontalPad, paddingBottom: APP_BOTTOM_NAV_SPACE },
+        ]}
+      >
         <View style={styles.summaryCard}>
           <Text style={styles.summaryLabel}>Recovered</Text>
           <Text style={styles.moneyValue}>{formatDollars(displayRecoveredCents)}</Text>
+          {pendingRecoveryCents > 0 ? (
+            <Text style={styles.summaryPending}>{formatDollars(pendingRecoveryCents)} pending</Text>
+          ) : null}
         </View>
+
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>To file</Text>
+          <View
+            style={displayYourClaims.length === 0 ? styles.sectionBodyEmpty : styles.sectionBody}
+          >
+            {displayYourClaims.length === 0 ? (
+              <View style={styles.emptyCard}>
+                <Pressable
+                  style={styles.emptyCtaButton}
+                  onPress={() => navigation.navigate("BrowseClaims")}
+                >
+                  <Text style={styles.emptyCtaButtonText}>Browse claims</Text>
+                </Pressable>
+              </View>
+            ) : (
+              displayYourClaims.map((claim) => renderQueueClaimCard(claim, "to_file"))
+            )}
+          </View>
+        </View>
+
+        {displayTrackedClaims.length > 0 ? (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Tracked</Text>
+            <View style={styles.sectionBody}>
+              {displayTrackedClaims.map((claim) => renderQueueClaimCard(claim, "tracked"))}
+            </View>
+          </View>
+        ) : null}
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Active</Text>
@@ -252,14 +545,6 @@ export function MyClaimsScreen({ navigation }: Props) {
             )}
           </View>
         </View>
-
-        <Pressable
-          style={styles.browseLink}
-          onPress={() => navigation.navigate("WatchedClaims")}
-        >
-          <Text style={styles.browseLinkText}>See future settlements</Text>
-          <AppIcon name="arrow-up-right" size={16} color={colors.primary} />
-        </Pressable>
       </ScrollView>
 
       <ManualPayoutAmountModal
@@ -311,47 +596,51 @@ export function MyClaimsScreen({ navigation }: Props) {
         />
       ) : null}
 
-      <AppBottomNav activeRoute="MyClaims" navigation={navigation} />
+      <AppBottomNav activeTab="MyClaims" navigation={navigation} />
     </SafeAreaView>
   );
 }
 
 const styles = {
   safe: { flex: 1, backgroundColor: colors.bg },
-  container: { paddingTop: 16, paddingBottom: 32 },
+  container: { paddingTop: 16 },
   summaryCard: {
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "rgba(21,63,51,0.14)",
-    borderRadius: 24,
-    padding: 18,
-    minHeight: 146,
-    marginBottom: 14,
-    position: "relative" as const,
-    justifyContent: "center" as const,
-    alignItems: "center" as const,
+    backgroundColor: colors.primary,
+    borderRadius: 20,
+    paddingHorizontal: 22,
+    paddingVertical: 22,
+    minHeight: 196,
+    aspectRatio: 1.586,
+    maxHeight: 220,
+    width: "100%" as const,
+    marginBottom: 18,
+    justifyContent: "flex-end" as const,
     shadowColor: "#0C1C16",
-    shadowOpacity: 0.07,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 2,
+    shadowOpacity: 0.2,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 10 },
+    elevation: 6,
+    overflow: "hidden" as const,
   },
   summaryLabel: {
-    position: "absolute" as const,
-    top: 18,
-    left: 18,
     fontSize: 12,
     fontWeight: "800" as const,
-    color: colors.textMuted,
+    color: "rgba(255,255,255,0.72)",
     textTransform: "uppercase" as const,
-    letterSpacing: 0.7,
+    letterSpacing: 0.8,
+    marginBottom: 8,
   },
   moneyValue: {
-    fontSize: 38,
-    lineHeight: 42,
+    fontSize: 44,
+    lineHeight: 48,
     fontWeight: "900" as const,
-    color: colors.primary,
-    textAlign: "center" as const,
+    color: "#FFFFFF",
+  },
+  summaryPending: {
+    marginTop: 10,
+    fontSize: 13,
+    fontWeight: "700" as const,
+    color: "rgba(255,255,255,0.72)",
   },
   section: { marginBottom: 14 },
   sectionTitle: {
@@ -361,7 +650,10 @@ const styles = {
     marginBottom: 10,
   },
   sectionBody: {
-    minHeight: 110,
+    minHeight: 0,
+  },
+  sectionBodyEmpty: {
+    minHeight: 0,
   },
   claimCard: {
     backgroundColor: "#fff",
@@ -369,6 +661,12 @@ const styles = {
     padding: CLAIM_CARD_PADDING,
     minHeight: CLAIM_CARD_MIN_HEIGHT,
     marginBottom: 10,
+  },
+  queueClaimCard: {
+    minHeight: 0,
+  },
+  queueClaimHeader: {
+    alignItems: "flex-start" as const,
   },
   claimHeader: {
     flexDirection: "row" as const,
@@ -399,8 +697,8 @@ const styles = {
     gap: 8,
   },
   claimTitle: {
-    fontSize: 16,
-    lineHeight: 22,
+    fontSize: 17,
+    lineHeight: 24,
     fontWeight: "800" as const,
     color: colors.primary,
   },
@@ -462,7 +760,12 @@ const styles = {
     borderTopWidth: 1,
     borderTopColor: "rgba(21,63,51,0.10)",
   },
-  payoutPromptQuestion: { fontSize: 15, fontWeight: "800" as const, color: colors.primary, lineHeight: 22 },
+  payoutPromptQuestion: {
+    fontSize: 15,
+    fontWeight: "800" as const,
+    color: colors.primary,
+    lineHeight: 22,
+  },
   payoutPromptRow: { marginTop: 12, flexDirection: "row" as const, gap: 10 },
   payoutPromptYes: {
     flex: 1,
@@ -491,6 +794,50 @@ const styles = {
   },
   collectButtonText: {
     fontSize: 14,
+    fontWeight: "900" as const,
+    color: "#fff",
+  },
+  queueActionsRow: {
+    marginTop: 12,
+    flexDirection: "row" as const,
+    alignItems: "stretch" as const,
+    gap: 8,
+    width: "100%" as const,
+  },
+  detailsButton: {
+    flex: 1,
+    borderRadius: 12,
+    paddingVertical: 11,
+    alignItems: "center" as const,
+    backgroundColor: "#F2F5F1",
+  },
+  detailsButtonText: {
+    fontSize: 13,
+    fontWeight: "800" as const,
+    color: colors.primary,
+  },
+  openNowButton: {
+    flex: 1.25,
+    borderRadius: 12,
+    backgroundColor: colors.primary,
+    paddingVertical: 11,
+    alignItems: "center" as const,
+  },
+  openNowButtonText: {
+    fontSize: 14,
+    fontWeight: "900" as const,
+    color: "#fff",
+  },
+  emptyCtaButton: {
+    marginTop: 12,
+    alignSelf: "flex-start" as const,
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    backgroundColor: colors.primary,
+  },
+  emptyCtaButtonText: {
+    fontSize: 13,
     fontWeight: "900" as const,
     color: "#fff",
   },
