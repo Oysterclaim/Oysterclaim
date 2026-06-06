@@ -60,9 +60,9 @@ module.exports = {
     name: "Oyster",
     slug: expoSlug,
     owner: expoOwner,
-    version: "1.0.5",
+    version: "1.0.7",
     // Matches expo.version for reviewer clarity (fdroid builds disable OTA regardless).
-    runtimeVersion: "1.0.5",
+    runtimeVersion: "1.0.7",
     orientation: "default",
     // Use dedicated app icons to avoid launcher caching stale/corrupt assets.
     icon: ASSET("oyster-app-icon.png"),
@@ -78,8 +78,8 @@ module.exports = {
       bundleIdentifier: iosBundleIdentifier,
     },
     android: {
-      versionCode: 33,
-      playStoreUrl: `https://play.google.com/store/apps/details?id=${androidPackage}`,
+      versionCode: 96,
+      playStoreUrl: "https://play.google.com/store/apps/details?id=com.anonymous.claimlynative",
       adaptiveIcon: {
         foregroundImage: ASSET("oyster-adaptive-icon.png"),
         backgroundColor: "#ffffff",
@@ -88,6 +88,31 @@ module.exports = {
       predictiveBackGestureEnabled: false,
       package: androidPackage,
       blockedPermissions: blockedAndroidPermissions,
+      intentFilters: [
+        {
+          action: "VIEW",
+          autoVerify: true,
+          category: ["BROWSABLE", "DEFAULT"],
+          data: [
+            {
+              scheme: "https",
+              host: "oysterclaim.com",
+              pathPrefix: "/auth/gmail",
+            },
+          ],
+        },
+        {
+          action: "VIEW",
+          category: ["BROWSABLE", "DEFAULT"],
+          data: [
+            {
+              scheme: "oysterclaim",
+              host: "auth",
+              pathPrefix: "/gmail",
+            },
+          ],
+        },
+      ],
     },
     web: {
       favicon: ASSET("oyster-favicon.png"),
@@ -106,6 +131,7 @@ module.exports = {
         }
       : {}),
     plugins: [
+      "expo-dev-client",
       "../../plugins/withRemovedAndroidReceivers",
       "../../plugins/withNetworkSecurityConfig",
       [
@@ -122,6 +148,8 @@ module.exports = {
     extra: {
       buildChannel: rawBuildChannel,
       eas: isFdroidChannel ? {} : { projectId: easProjectId },
+      // Haymaker (Gmail routes) feature flag.
+      haymakerRoutesV1: "1",
       supabaseUrl: process.env.EXPO_PUBLIC_SUPABASE_URL ?? "",
       supabaseAnonKey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? "",
       gmailRedirectUri: process.env.EXPO_PUBLIC_GMAIL_REDIRECT_URI ?? "",

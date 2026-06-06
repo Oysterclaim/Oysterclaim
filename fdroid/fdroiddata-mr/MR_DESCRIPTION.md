@@ -12,15 +12,15 @@
 
 * [x] The upstream app source code repo contains the app metadata in a [Fastlane](https://gitlab.com/snippets/1895688) folder structure
 
-  `fastlane/metadata/android/en-US/` on tag `v1.0.5` (and `main`).
+  `fastlane/metadata/android/en-US/` on tag `v1.0.7`.
 * [x] Releases are tagged and auto update is enabled
 
 ## Suggested
 
 * [ ] External repos are added as git submodules instead of srclibs
-* [ ] Enable [Reproducible Builds](https://f-droid.org/docs/Reproducible_Builds)
+* [x] Enable [Reproducible Builds](https://f-droid.org/docs/Reproducible_Builds)
 
-  No, I don't want this.
+  Yes — pinned Node 20.19.4, `npm ci`, pinned ABIs, `dependenciesInfo` disabled in Gradle, `org.gradle.caching=false`, committed native tree.
 * [ ] Multiple apks for native code
 
 ---

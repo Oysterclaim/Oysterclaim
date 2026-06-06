@@ -1,27 +1,25 @@
-# F-Droid submission readiness (do not open MR until you intend to)
+# F-Droid submission readiness
 
-This repo is prepared for a smooth **fdroiddata** merge request. **Do not submit** until you deliberately choose to.
+Upstream: https://github.com/Oysterclaim/oysterclaim
 
-## Release line for F-Droid
+## Release line (pin everything to this)
 
 | Item | Value |
 |------|--------|
-| App version | **1.0.5** |
-| `versionCode` | **33** |
-| Git tag | **`v1.0.5`** (must include full `apps/mobile/android/` tree) |
-| Package id (fdroid flavor) | `com.oysterclaim.app.fdroid` |
-| fdroiddata app id | `com.oysterclaim.app` |
+| App version | **1.0.7** |
+| `versionCode` | **96** |
+| Git tag | **`v1.0.7`** (must include full `apps/mobile/android/` tree) |
+| fdroiddata ApplicationId | `com.oysterclaim.app` |
+| Play package (separate) | `com.anonymous.claimlynative` |
 
-**Do not use tag `v1.0.4` for F-Droid** — it predates the committed native Android project.
-
-## Preflight (run locally before any MR)
+## One-pass preflight (run before tag + MR)
 
 ```bash
 npm ci
 npm run fdroid:preflight
 ```
 
-On Linux (or CI), also confirm the release APK:
+Linux / WSL (confirms the APK recipe):
 
 ```bash
 export EXPO_PUBLIC_BUILD_CHANNEL=fdroid OYSTER_POSTINSTALL_MODE=fdroid
@@ -30,41 +28,45 @@ cd apps/mobile/android
 ./gradlew :app:assembleFdroidRelease -PclaimlyUnsignedRelease=true --no-daemon
 ```
 
-Windows: use WSL2 or a short path (`C:\oyster\`) — see [`BUILD.md`](./BUILD.md).
+Windows: use WSL2 or clone to a short path — see [`BUILD.md`](./BUILD.md).
 
 ## CI must be green
 
-- `validate` — `npm ci`, ESLint, `fdroid lint`
-- `compile-android-flavors` — `assemblePlayDebug` + `assembleFdroidRelease` (unsigned)
+- `validate` — ESLint + `fdroid:lint`
+- `compile-android-flavors` — `assembleFdroidRelease` (unsigned)
 
-## When you are ready to submit (later)
+## Tag + push (required before MR)
 
-1. Push tag **`v1.0.5`** to GitHub.
-2. Copy [`metadata/com.oysterclaim.app.fdroid.yml`](./metadata/com.oysterclaim.app.fdroid.yml) → fdroiddata `metadata/com.oysterclaim.app.yml`.
-3. Set **`commit: v1.0.5`** (or exact SHA from `git rev-list -n 1 v1.0.5`).
-4. Add **screenshots** under fdroiddata `metadata/com.oysterclaim.app/en-US/images/` (phone + feature graphic if required).
-5. Open GitLab MR on [fdroiddata](https://gitlab.com/fdroid/fdroiddata) with links to:
-   - [`ANTI-FEATURES.md`](../ANTI-FEATURES.md)
-   - [`docs/NETWORK_DESTINATIONS.md`](../docs/NETWORK_DESTINATIONS.md)
-   - [`docs/FDROID_INCLUSION_POLICY_CHECKLIST.md`](../docs/FDROID_INCLUSION_POLICY_CHECKLIST.md)
-6. Answer reviewer questions (Kotlin namespace `com.anonymous.claimlynative` vs fdroid id, optional Supabase at build time, no default `Tracking` anti-feature when Supabase unset).
+```bash
+git tag -a v1.0.7 -m "Release 1.0.7 (F-Droid)"
+git push origin v1.0.7
+```
+
+## Open fdroiddata MR
+
+1. `pip install fdroidserver` (for local lint)
+2. `python scripts/download-play-screenshots.py` (optional refresh)
+3. `python scripts/prepare-fdroiddata-mr.py` → copies `fdroid/metadata/com.oysterclaim.app.fdroid.yml` + screenshots
+4. Push branch `add-com.oysterclaim.app` to your GitLab fork — see [`fdroiddata-mr/PUSH_AND_OPEN_MR.md`](./fdroiddata-mr/PUSH_AND_OPEN_MR.md)
+5. Paste [`fdroiddata-mr/MR_DESCRIPTION.md`](./fdroiddata-mr/MR_DESCRIPTION.md)
 
 ## Anti-features (stock recipe)
 
 | Label | Why |
 |-------|-----|
-| **NonFreeNet** | User-opened settlement HTTPS sites; optional packager-configured Supabase / oysterclaim.com links. |
-| **Tracking** | **Not** declared — default fdroid build leaves `EXPO_PUBLIC_SUPABASE_*` unset; `emitAppEvent` is a no-op. Add **Tracking** only if you ship a build with Supabase configured. |
+| **NonFreeNet** | User-opened settlement HTTPS; optional oysterclaim.com links |
+| **Tracking** | **Not** declared — no analytics SDKs or cloud telemetry in the stock fdroid recipe |
 
-## Donations
+## Reproducible builds
 
-[`FUNDING.yml`](../FUNDING.yml) matches in-app donation URL (`https://oysterclaim.com/support`).
+- `npm ci` only (committed lockfile)
+- Pinned Node **20.19.4** in metadata `sudo:` block
+- Pinned ABIs: `armeabi-v7a,arm64-v8a`
+- `dependenciesInfo { includeInApk = false }` in `apps/mobile/android/app/build.gradle`
+- `org.gradle.caching=false` in metadata `gradleprops`
 
-## Store assets (capture before MR)
+## Reviewer packet
 
-Place PNGs in fdroiddata (not required in this upstream repo):
-
-- `phoneScreenshots/` — 2+ screenshots of browse / claims / filing flow
-- `featureGraphic.png` — 1024×500 (if requested by reviewers)
-
-Capture from a **fdroidRelease** build or dev client with `EXPO_PUBLIC_BUILD_CHANNEL=fdroid`.
+- [`ANTI-FEATURES.md`](../ANTI-FEATURES.md)
+- [`docs/NETWORK_DESTINATIONS.md`](../docs/NETWORK_DESTINATIONS.md)
+- [`docs/FDROID_INCLUSION_POLICY_CHECKLIST.md`](../docs/FDROID_INCLUSION_POLICY_CHECKLIST.md)

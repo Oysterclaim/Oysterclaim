@@ -2,7 +2,7 @@
 
 F-Droid and third-party builders should use **pinned toolchains**. Two machines following this doc and building the **same git tag** should produce the same APK bytes (goal: [reproducible builds](https://f-droid.org/en/docs/Reproducible_Builds/); full byte-identical verification is follow-up work).
 
-## Pinned toolchain (OysterClaim 1.0.5 / Expo SDK 54)
+## Pinned toolchain (OysterClaim 1.0.7 / Expo SDK 54)
 
 | Component | Version | Where defined |
 |-----------|---------|---------------|
@@ -42,6 +42,7 @@ F-Droid **`prebuild:`** should run `npm ci` from the repository root, not `npm i
 | **Gradle wrapper** | Fixed URL in `gradle-wrapper.properties` (Gradle 8.14.3 zip). F-Droid infrastructure caches wrapper dists. |
 | **Maven dependencies** | Resolved from `google()` / `mavenCentral()` with versions from React Native + Expo catalogs (lock via lockfile + committed native project). |
 | **Postinstall (fdroid)** | Set **`OYSTER_POSTINSTALL_MODE=fdroid`** so Play-only **bytecode patch scripts** do not run during `npm ci` (no extra jar compile step). |
+| **Gradle dependency metadata** | **`dependenciesInfo { includeInApk = false }`** in `apps/mobile/android/app/build.gradle` (F-Droid reproducible builds). |
 | **No `expo prebuild` in recipe** | Native tree is **committed** under `apps/mobile/android/`. |
 | **App runtime** | Must not fetch settlement HTML during **compile**; user network is runtime-only. |
 

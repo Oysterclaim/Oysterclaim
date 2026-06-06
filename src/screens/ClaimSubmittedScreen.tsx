@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Animated, Easing, Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Circle, Path } from "react-native-svg";
@@ -10,7 +10,12 @@ import {
   countLifetimeSubmissions,
   resolvePostClaimSubmitPromptAction,
 } from "../lib/postClaimSubmitPrompt";
-import { maybeRequestPlayStoreReviewAfterClaimSubmit } from "../lib/playStoreReview";
+import { EnjoyingOysterPromptModal } from "../components/EnjoyingOysterPromptModal";
+import {
+  runEnjoyingOysterPositivePath,
+  trackEnjoyingOysterPromptNo,
+  trackEnjoyingOysterPromptShown,
+} from "../lib/enjoyingOysterPrompt";
 import type { RootStackParamList } from "../navigation/types";
 import { useQueue } from "../state/QueueContext";
 import { colors } from "../theme";
@@ -51,6 +56,23 @@ export function ClaimSubmittedScreen({ navigation, route }: Props) {
   );
   const confettiProgress = useRef(confettiPieces.map(() => new Animated.Value(0))).current;
   const navigatedRef = useRef(false);
+  const [enjoyingPromptVisible, setEnjoyingPromptVisible] = useState(false);
+  const enjoyingChoiceRef = useRef<((choice: "yes" | "no" | "dismiss") => void) | null>(null);
+
+  const waitForEnjoyingPromptChoice = useCallback((): Promise<"yes" | "no" | "dismiss"> => {
+    return new Promise((resolve) => {
+      enjoyingChoiceRef.current = resolve;
+      trackEnjoyingOysterPromptShown("post_claim_submit");
+      setEnjoyingPromptVisible(true);
+    });
+  }, []);
+
+  const finishEnjoyingPrompt = useCallback((choice: "yes" | "no" | "dismiss") => {
+    setEnjoyingPromptVisible(false);
+    const resolve = enjoyingChoiceRef.current;
+    enjoyingChoiceRef.current = null;
+    resolve?.(choice);
+  }, []);
 
   const exitAfterCelebration = useCallback(() => {
     if (navigatedRef.current) return;
@@ -62,18 +84,38 @@ export function ClaimSubmittedScreen({ navigation, route }: Props) {
     void (async () => {
       const lifetimeSubmitIndex = countLifetimeSubmissions(queue.statusById);
       const prompt = await resolvePostClaimSubmitPromptAction(lifetimeSubmitIndex);
-      // Pop back to the existing My Claims screen (avoids stack reset that can clear image caches).
+      // Native Play sheet must run while this screen is still visible (foreground Activity).
+      let navigateToFeedback = false;
       if (prompt === "play_review") {
-        // Native Play in-app review sheet (after celebration, before leaving this screen).
-        await maybeRequestPlayStoreReviewAfterClaimSubmit();
+        const choice = await waitForEnjoyingPromptChoice();
+        if (choice === "yes") {
+          await runEnjoyingOysterPositivePath("post_claim_submit");
+          // Keep this screen foreground briefly so Play can attach the review sheet.
+          await new Promise((resolve) => setTimeout(resolve, 900));
+        } else if (choice === "no") {
+          trackEnjoyingOysterPromptNo("post_claim_submit");
+          navigateToFeedback = true;
+        }
       }
-      if (prompt === "donation") {
-        navigation.navigate("MyClaims", { requestPostSubmitDonation: true });
-        return;
-      }
-      navigation.navigate("MyClaims");
+      Animated.timing(screenOpacity, {
+        toValue: 0,
+        duration: FADE_OUT_MS,
+        easing: Easing.in(Easing.cubic),
+        useNativeDriver: true,
+      }).start(({ finished }) => {
+        if (!finished) return;
+        if (navigateToFeedback) {
+          navigation.navigate("Feedback", { source: "enjoying_prompt_post_claim" });
+          return;
+        }
+        if (prompt === "donation") {
+          navigation.navigate("MyClaims", { requestPostSubmitDonation: true });
+          return;
+        }
+        navigation.navigate("MyClaims");
+      });
     })();
-  }, [navigation, queue.statusById]);
+  }, [navigation, queue.statusById, screenOpacity, waitForEnjoyingPromptChoice]);
 
   useEffect(() => {
     const confettiAnimations = confettiProgress.map((value, index) =>
@@ -141,14 +183,7 @@ export function ClaimSubmittedScreen({ navigation, route }: Props) {
     ]).start();
 
     const exitTimer = setTimeout(() => {
-      Animated.timing(screenOpacity, {
-        toValue: 0,
-        duration: FADE_OUT_MS,
-        easing: Easing.in(Easing.cubic),
-        useNativeDriver: true,
-      }).start(({ finished }) => {
-        if (finished) exitAfterCelebration();
-      });
+      exitAfterCelebration();
     }, HOLD_MS);
 
     return () => {
@@ -272,6 +307,12 @@ export function ClaimSubmittedScreen({ navigation, route }: Props) {
           ) : null}
         </Pressable>
       </Animated.View>
+      <EnjoyingOysterPromptModal
+        visible={enjoyingPromptVisible}
+        onYes={() => finishEnjoyingPrompt("yes")}
+        onNotReally={() => finishEnjoyingPrompt("no")}
+        onDismiss={() => finishEnjoyingPrompt("dismiss")}
+      />
     </SafeAreaView>
   );
 }

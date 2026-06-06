@@ -13,9 +13,13 @@ APP_ID = "com.oysterclaim.app"
 BRANCH = "add-com.oysterclaim.app"
 META_SRC = ROOT / "fdroid" / "metadata" / "com.oysterclaim.app.fdroid.yml"
 ASSETS = ROOT / "fdroid" / "store-assets" / "en-US" / "images"
-COMMIT_SHA = subprocess.check_output(
-    ["git", "rev-parse", "v1.0.5^{commit}"], cwd=ROOT, text=True
-).strip()
+RELEASE_TAG = "v1.0.7"
+try:
+    COMMIT_SHA = subprocess.check_output(
+        ["git", "rev-parse", f"{RELEASE_TAG}^{{commit}}"], cwd=ROOT, text=True
+    ).strip()
+except subprocess.CalledProcessError:
+    COMMIT_SHA = "(tag not pushed yet — run: git tag -a v1.0.6 && git push origin v1.0.6)"
 
 
 def main() -> None:
@@ -57,9 +61,9 @@ def main() -> None:
             "git",
             "commit",
             "-m",
-            f"metadata: add {APP_ID} (OysterClaim v1.0.5)\n\n"
+            f"metadata: add {APP_ID} (OysterClaim v1.0.7)\n\n"
             f"Upstream: https://github.com/Oysterclaim/oysterclaim\n"
-            f"Pinned: {COMMIT_SHA} (tag v1.0.5)\n"
+            f"Pinned: {COMMIT_SHA} (tag {RELEASE_TAG})\n"
             "Screenshots from Play Store listing (same app UI).",
         ],
         cwd=FDROIDDATA,

@@ -24,7 +24,7 @@ export OYSTER_POSTINSTALL_MODE=fdroid
 - **`EXPO_PUBLIC_BUILD_CHANNEL=fdroid`** — disables Expo OTA updates autolinking on Android and matches fdroid JS config (`apps/mobile/app.config.js`, `react-native.config.js`).
 - **`OYSTER_POSTINSTALL_MODE=fdroid`** — skips Play-oriented `node_modules` bytecode patch scripts during `npm ci` (see `apps/mobile/scripts/postinstall.cjs`).
 
-Optional: leave `EXPO_PUBLIC_SUPABASE_*` unset for a fully offline-catalog build, or set them at build time if your F-Droid recipe ships a specific Supabase project (document in `ANTI-FEATURES.md`).
+Optional: leave all `EXPO_PUBLIC_*` backend vars unset for a fully local-catalog build (stock F-Droid recipe). Document any packager overrides in `ANTI-FEATURES.md`.
 
 ## Exact commands (production APK)
 

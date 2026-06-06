@@ -4,7 +4,7 @@ The branch **`add-com.oysterclaim.app`** is ready locally at:
 
 `C:\Users\Ulofe\Downloads\fdroiddata-oysterclaim`
 
-It includes `metadata/com.oysterclaim.app.yml` (pinned **`commit: v1.0.5`**) and **5 phone screenshots** from the Play Store listing.
+It includes `metadata/com.oysterclaim.app.yml` (pinned **`commit: v1.0.7`**) and phone screenshots from `fdroid/store-assets/`.
 
 ## Steps
 

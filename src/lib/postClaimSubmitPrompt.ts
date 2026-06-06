@@ -7,10 +7,10 @@ import type { QueueStatus } from "../types";
 /** Play review only on the first N lifetime claim filings. */
 export const POST_SUBMIT_REVIEW_MAX_INDEX = 2;
 /** No extra prompts between review window and donation phase. */
-export const POST_SUBMIT_DONATION_MIN_INDEX = 6;
+/** Donation prompts are rare — B2B partner revenue is the primary model. */
+export const POST_SUBMIT_DONATION_MIN_INDEX = 999;
 const DONATION_LAST_PROMPT_KEY = "oyster_post_submit_donation_last_prompt_at_v1";
-/** After the donation phase starts, avoid asking on every subsequent filing. */
-const DONATION_COOLDOWN_MS = 30 * 24 * 60 * 60 * 1000;
+const DONATION_COOLDOWN_MS = 180 * 24 * 60 * 60 * 1000;
 
 export type PostSubmitPromptAction = "play_review" | "donation" | "none";
 
@@ -46,7 +46,7 @@ export async function markPostSubmitDonationPrompted(): Promise<void> {
 
 /**
  * Post-celebration prompt cadence (Play/Android store builds):
- * - filings 1–2: Play Store review (when API available + review cooldown allows)
+ * - filings 1–2: "Enjoying Oyster?" pre-prompt, then best-effort in-app review if Yes
  * - filings 3–5: celebration only
  * - filing 6+: support/donation (30-day cooldown between prompts)
  */
@@ -55,6 +55,7 @@ export async function resolvePostClaimSubmitPromptAction(
 ): Promise<PostSubmitPromptAction> {
   if (isFdroidBuild || Platform.OS !== "android") return "none";
 
+  // Show the enjoying prompt on filings 1–2 regardless of Play API availability (dev/sideload/quota).
   if (lifetimeSubmitIndex <= POST_SUBMIT_REVIEW_MAX_INDEX) {
     return "play_review";
   }
