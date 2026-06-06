@@ -28,7 +28,21 @@ def main() -> None:
         sys.exit(1)
 
     subprocess.run(["git", "fetch", "origin", "master"], cwd=FDROIDDATA, check=False)
-    subprocess.run(["git", "checkout", "-B", BRANCH, "origin/master"], cwd=FDROIDDATA, check=True)
+    subprocess.run(["git", "fetch", "fork", BRANCH], cwd=FDROIDDATA, check=False)
+    # Reuse existing MR branch when present; only create from master when new.
+    branch_exists = (
+        subprocess.run(
+            ["git", "rev-parse", "--verify", BRANCH],
+            cwd=FDROIDDATA,
+            capture_output=True,
+        ).returncode
+        == 0
+    )
+    if branch_exists:
+        subprocess.run(["git", "checkout", BRANCH], cwd=FDROIDDATA, check=True)
+        subprocess.run(["git", "rebase", "origin/master"], cwd=FDROIDDATA, check=False)
+    else:
+        subprocess.run(["git", "checkout", "-B", BRANCH, "origin/master"], cwd=FDROIDDATA, check=True)
 
     meta_yml = FDROIDDATA / "metadata" / f"{APP_ID}.yml"
     meta_dir = FDROIDDATA / "metadata" / APP_ID / "en-US" / "images"
