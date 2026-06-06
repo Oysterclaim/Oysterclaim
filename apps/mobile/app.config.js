@@ -131,7 +131,8 @@ module.exports = {
         }
       : {}),
     plugins: [
-      "expo-dev-client",
+      // Only when explicitly installed (local dev). Omit from F-Droid/CI/release — plugin breaks createExpoConfig otherwise.
+      ...(process.env.EXPO_USE_DEV_CLIENT === "1" ? ["expo-dev-client"] : []),
       "../../plugins/withRemovedAndroidReceivers",
       "../../plugins/withNetworkSecurityConfig",
       [
