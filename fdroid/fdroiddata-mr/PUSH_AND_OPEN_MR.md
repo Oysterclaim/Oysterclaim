@@ -22,7 +22,13 @@ git push -u fork add-com.oysterclaim.app
 
 https://gitlab.com/fdroid/fdroiddata/-/merge_requests/new?merge_request[source_branch]=add-com.oysterclaim.app
 
-4. **Paste MR description** from [`MR_DESCRIPTION.md`](./MR_DESCRIPTION.md).
+4. **Update MR description** on https://gitlab.com/fdroid/fdroiddata/-/merge_requests/38531/edit
+
+   Either paste from [`MR_DESCRIPTION.md`](./MR_DESCRIPTION.md), or after `glab auth login`:
+
+   ```powershell
+   python scripts/update-fdroid-mr-description.py
+   ```
 
 ## Re-run from oysterclaim repo (after metadata changes)
 

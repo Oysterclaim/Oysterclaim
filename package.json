@@ -37,6 +37,7 @@
     "fdroid:validate-metadata": "node scripts/validate-fdroid-metadata.mjs",
     "fdroid:preflight": "node scripts/fdroid-preflight.mjs",
     "fdroid:reproducible-build": "bash scripts/fdroid-reproducible-build.sh",
+    "fdroid:update-mr-description": "python scripts/update-fdroid-mr-description.py",
     "fdroid:screenshots": "python scripts/download-play-screenshots.py",
     "fdroid:prepare-mr": "python scripts/prepare-fdroiddata-mr.py",
     "marketing:export-phone-mockup": "node scripts/export-phone-mockup.cjs",
