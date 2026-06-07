@@ -64,6 +64,12 @@ def main() -> None:
     if icon_src.is_file():
         shutil.copy2(icon_src, meta_dir / "icon.png")
 
+    summary_src = ASSETS.parent / "summary.txt"
+    if summary_src.is_file():
+        (meta_dir.parent / "summary.txt").write_text(
+            summary_src.read_text(encoding="utf-8"), encoding="utf-8", newline="\n"
+        )
+
     subprocess.run(["git", "add", f"metadata/{APP_ID}.yml", f"metadata/{APP_ID}/"], cwd=FDROIDDATA, check=True)
     status = subprocess.run(["git", "status", "--short"], cwd=FDROIDDATA, capture_output=True, text=True)
     print(status.stdout)
