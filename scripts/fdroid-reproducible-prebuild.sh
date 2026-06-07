@@ -6,6 +6,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
 export EXPO_PUBLIC_BUILD_CHANNEL=fdroid
+export HUSKY=0
 export OYSTER_POSTINSTALL_MODE=fdroid
 export NODE_OPTIONS=--max-old-space-size=4096
 export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-$(git log -1 --format=%ct HEAD)}"
