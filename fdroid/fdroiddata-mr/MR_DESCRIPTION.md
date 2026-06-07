@@ -16,7 +16,7 @@
 
 * [x] The upstream app source code repo contains the app metadata (summary/description/images/changelog/etc) in a [Fastlane](https://gitlab.com/snippets/1895688) or [Triple-T](https://gitlab.com/snippets/1901490) folder structure
 
-  `fastlane/metadata/android/en-US/` on tag `v1.0.7`. fdroiddata holds screenshots/icon only (`metadata/com.oysterclaim.app/en-US/`); summary/description are pulled from upstream Fastlane, not duplicated in the yml.
+  `fastlane/metadata/android/en-US/` on tag `v1.0.7` (`short_description.txt`, `full_description.txt`, `title.txt`, phone screenshots). No Summary/Description in this yml; pulled from upstream Fastlane per reviewer request.
 * [x] Releases are tagged and auto update is enabled
 
   Tag `v1.0.7` on https://github.com/Oysterclaim/oysterclaim (`AutoUpdateMode: Version`, `UpdateCheckMode: Tags` in metadata).
@@ -25,10 +25,10 @@
 
 * [ ] External repos are added as git submodules instead of srclibs
 
-  No — single upstream git repo; no srclibs or submodules needed.
+  No - single upstream git repo; no srclibs or submodules needed.
 * [x] Enable [Reproducible Builds](https://f-droid.org/docs/Reproducible_Builds)
 
-  Yes — `scripts/fdroid-reproducible-prebuild.sh` at tag `v1.0.7` (npm ci, `SOURCE_DATE_EPOCH`, JDK 21, pinned ABIs, applicationId rewrite), `dependenciesInfo` disabled, ArtProfile off, `org.gradle.caching=false`. Unsigned fdroid release via `-PclaimlyUnsignedRelease=true`; F-Droid signs the published APK. Upstream: `fdroid/REPRODUCIBLE_BUILDS.md`.
+  Yes - `scripts/fdroid-reproducible-prebuild.sh` at tag `v1.0.7` (npm ci, SOURCE_DATE_EPOCH, JDK 21, pinned ABIs, applicationId rewrite), dependenciesInfo disabled, ArtProfile off, org.gradle.caching=false. Unsigned fdroid release via `-PclaimlyUnsignedRelease=true`; F-Droid signs the published APK. Upstream: `fdroid/REPRODUCIBLE_BUILDS.md`.
 * [ ] Multiple apks for native code
 
   Single universal APK (`armeabi-v7a` + `arm64-v8a`) for now; can split ABIs later if maintainers request.

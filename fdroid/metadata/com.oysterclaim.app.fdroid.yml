@@ -11,15 +11,6 @@ Changelog: https://github.com/Oysterclaim/oysterclaim/releases
 Donate: https://oysterclaim.com/support
 
 AutoName: OysterClaim
-Description: |
-  OysterClaim helps you browse open class action settlements (U.S. and Canada),
-  queue claims, and open official administrator filing pages with your details
-  pre-filled where supported.
-
-  This build is GPL-3.0-only, without proprietary analytics SDKs, without Expo
-  OTA updates, and without bundled cloud telemetry. Network use (settlement
-  sites, optional oysterclaim.com links) is documented in upstream
-  ANTI-FEATURES.md.
 
 RepoType: git
 Repo: https://github.com/Oysterclaim/oysterclaim
@@ -83,9 +74,8 @@ MaintainerNotes: |-
   com.anonymous.claimlynative. Reproducible builds: scripts/fdroid-reproducible-prebuild.sh
   (npm ci, SOURCE_DATE_EPOCH, JDK 21 sed, pinned ABIs, applicationId rewrite),
   dependenciesInfo disabled, org.gradle.caching=false. See fdroid/REPRODUCIBLE_BUILDS.md.
-  Store text:
-  fastlane/metadata/android/en-US/; screenshots in fdroid/store-assets/en-US/ via
-  scripts/prepare-fdroiddata-mr.py.
+  Store text (summary/description): fastlane/metadata/android/en-US/ on release tag.
+  fdroiddata holds build recipe only; listing screenshots/icon under metadata/ if needed.
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[\d.]+$

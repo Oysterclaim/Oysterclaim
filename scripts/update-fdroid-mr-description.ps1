@@ -7,7 +7,9 @@ param(
 
 $ErrorActionPreference = "Stop"
 $BodyFile = (Resolve-Path $BodyFile).Path
-$desc = Get-Content -Raw $BodyFile
+# Read UTF-8 without BOM so em dashes and backticks are not corrupted on upload.
+$utf8NoBom = New-Object System.Text.UTF8Encoding $false
+$desc = [System.IO.File]::ReadAllText($BodyFile, $utf8NoBom)
 
 glab auth status | Out-Null
 if ($LASTEXITCODE -ne 0) {
