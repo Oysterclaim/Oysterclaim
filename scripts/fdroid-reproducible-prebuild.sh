@@ -21,7 +21,14 @@ sed -i 's/reactNativeArchitectures=.*/reactNativeArchitectures=armeabi-v7a,arm64
 sed -i 's/org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1024m/' "$GRADLE_PROPS"
 sed -i 's/org.gradle.parallel=true/org.gradle.parallel=false/' "$GRADLE_PROPS"
 
-sed -i 's/applicationId "com.oysterclaim.app.fdroid"/applicationId "com.oysterclaim.app"/' \
-  apps/mobile/android/app/build.gradle
+BUILD_GRADLE=apps/mobile/android/app/build.gradle
+# build.gradle uses single quotes around applicationId (not double).
+sed -i "s/applicationId 'com.oysterclaim.app.fdroid'/applicationId 'com.oysterclaim.app'/" "$BUILD_GRADLE"
+sed -i 's/applicationId "com.oysterclaim.app.fdroid"/applicationId "com.oysterclaim.app"/' "$BUILD_GRADLE"
+if ! grep -qE "applicationId ['\"]com\.oysterclaim\.app['\"]" "$BUILD_GRADLE"; then
+  echo "[fdroid-reproducible-prebuild] ERROR: applicationId rewrite failed" >&2
+  grep applicationId "$BUILD_GRADLE" >&2 || true
+  exit 1
+fi
 
 echo "[fdroid-reproducible-prebuild] SOURCE_DATE_EPOCH=$SOURCE_DATE_EPOCH"
