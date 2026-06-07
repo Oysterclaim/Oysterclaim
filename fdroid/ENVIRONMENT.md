@@ -1,6 +1,6 @@
 # Reproducible build environment
 
-F-Droid and third-party builders should use **pinned toolchains**. Two machines following this doc and building the **same git tag** should produce the same APK bytes (goal: [reproducible builds](https://f-droid.org/en/docs/Reproducible_Builds/); full byte-identical verification is follow-up work).
+F-Droid and third-party builders should use **pinned toolchains**. Two machines following this doc and building the **same git tag** should produce the same APK bytes ([reproducible builds](https://f-droid.org/en/docs/Reproducible_Builds/)). Use **`./scripts/fdroid-reproducible-build.sh`** on Linux/WSL — see **[`REPRODUCIBLE_BUILDS.md`](./REPRODUCIBLE_BUILDS.md)**.
 
 ## Pinned toolchain (OysterClaim 1.0.7 / Expo SDK 54)
 
@@ -8,7 +8,7 @@ F-Droid and third-party builders should use **pinned toolchains**. Two machines 
 |-----------|---------|---------------|
 | **Node.js** | **20.x** (CI uses 20) | [`.nvmrc`](../.nvmrc), GitHub Actions |
 | **npm** | **10+** | Bundled with Node 20 |
-| **JDK** | **17** (Temurin) | F-Droid image / `setup-java@v4` in CI |
+| **JDK** | **21** for fdroid release (F-Droid image + `scripts/fdroid-reproducible-prebuild.sh`); **17** OK for playDebug | F-Droid `sudo:` / GitHub Actions fdroid job |
 | **Gradle** | **8.14.3** | [`apps/mobile/android/gradle/wrapper/gradle-wrapper.properties`](../apps/mobile/android/gradle/wrapper/gradle-wrapper.properties) |
 | **Android compile SDK** | **35** | Expo root project defaults (`expoLibs` catalog) |
 | **Android target SDK** | **35** | Same |
@@ -61,15 +61,11 @@ Changing this changes APK hashes — keep stable across F-Droid and local releas
 ## Verify locally at a tag
 
 ```bash
-git checkout v1.0.5
-export EXPO_PUBLIC_BUILD_CHANNEL=fdroid
-export OYSTER_POSTINSTALL_MODE=fdroid
-npm ci
-cd apps/mobile/android
-./gradlew :app:assembleFdroidRelease -PclaimlyUnsignedRelease=true --no-daemon
+git checkout v1.0.7
+./scripts/fdroid-reproducible-build.sh
 ```
 
-Compare APK hashes between two machines when pursuing full reproducibility.
+Compare the unsigned APK with the F-Droid pipeline artifact using `diffoscope`. See [`REPRODUCIBLE_BUILDS.md`](./REPRODUCIBLE_BUILDS.md).
 
 ## Related
 

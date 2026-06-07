@@ -187,6 +187,12 @@ android {
     }
 }
 
+// F-Droid reproducible builds: baseline profile tasks are non-deterministic across CPU counts.
+tasks.whenTaskAdded { task ->
+    if (task.name.contains("ArtProfile") || task.name.contains("BaselineProfile")) {
+        task.enabled = false
+    }
+}
 
 gradle.taskGraph.whenReady { graph ->
     if (claimlyUnsignedRelease) {

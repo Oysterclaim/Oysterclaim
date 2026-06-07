@@ -19,14 +19,13 @@ npm ci
 npm run fdroid:preflight
 ```
 
-Linux / WSL (confirms the APK recipe):
+Linux / WSL (reproducible recipe — must match F-Droid):
 
 ```bash
-export EXPO_PUBLIC_BUILD_CHANNEL=fdroid OYSTER_POSTINSTALL_MODE=fdroid
-npm ci
-cd apps/mobile/android
-./gradlew :app:assembleFdroidRelease -PclaimlyUnsignedRelease=true --no-daemon
+./scripts/fdroid-reproducible-build.sh
 ```
+
+See [`REPRODUCIBLE_BUILDS.md`](./REPRODUCIBLE_BUILDS.md).
 
 Windows: use WSL2 or clone to a short path — see [`BUILD.md`](./BUILD.md).
 
@@ -59,11 +58,11 @@ git push origin v1.0.7
 
 ## Reproducible builds
 
-- `npm ci` only (committed lockfile)
-- Pinned Node **20.19.4** in metadata `sudo:` block
-- Pinned ABIs: `armeabi-v7a,arm64-v8a`
-- `dependenciesInfo { includeInApk = false }` in `apps/mobile/android/app/build.gradle`
-- `org.gradle.caching=false` in metadata `gradleprops`
+- **`scripts/fdroid-reproducible-prebuild.sh`** — single prebuild used by metadata, CI, and local verify
+- **`scripts/fdroid-reproducible-build.sh`** — full unsigned fdroid APK
+- Pinned Node **20.19.4**, JDK **21**, `SOURCE_DATE_EPOCH`, ABIs `armeabi-v7a,arm64-v8a`
+- `dependenciesInfo { includeInApk = false }`, ArtProfile disabled, `org.gradle.caching=false`
+- After pushing upstream, **move tag `v1.0.7`** to the commit that includes these scripts (metadata `prebuild:` calls the script at the tag)
 
 ## Reviewer packet
 

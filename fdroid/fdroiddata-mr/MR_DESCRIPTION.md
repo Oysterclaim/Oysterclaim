@@ -20,7 +20,7 @@
 * [ ] External repos are added as git submodules instead of srclibs
 * [x] Enable [Reproducible Builds](https://f-droid.org/docs/Reproducible_Builds)
 
-  Yes — pinned Node 20.19.4, `npm ci`, pinned ABIs, `dependenciesInfo` disabled in Gradle, `org.gradle.caching=false`, committed native tree.
+  Yes — `scripts/fdroid-reproducible-prebuild.sh` at the release tag (npm ci, SOURCE_DATE_EPOCH, JDK 21, pinned ABIs, applicationId rewrite), `dependenciesInfo` disabled, ArtProfile off, `org.gradle.caching=false`. Upstream: `fdroid/REPRODUCIBLE_BUILDS.md`.
 * [ ] Multiple apks for native code
 
 ---

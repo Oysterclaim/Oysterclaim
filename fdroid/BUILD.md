@@ -10,7 +10,7 @@ See **[`ENVIRONMENT.md`](./ENVIRONMENT.md)** for pinned Node / JDK / Android SDK
 |------|---------|
 | Node.js | **20.x** (see [`.nvmrc`](../.nvmrc)) |
 | npm | **10+** — use **`npm ci`** only (lockfile required) |
-| JDK | **17** (Temurin recommended) |
+| JDK | **21** for fdroid release (matches F-Droid); **17** for playDebug |
 | Gradle | **8.14.3** (wrapper) |
 | Android SDK | compile/target **35**, min **29**, NDK **27.1.12297006** |
 
@@ -28,16 +28,13 @@ Optional: leave all `EXPO_PUBLIC_*` backend vars unset for a fully local-catalog
 
 ## Exact commands (production APK)
 
-From the **repository root**:
+From the **repository root** (Linux or WSL2):
 
 ```bash
-export EXPO_PUBLIC_BUILD_CHANNEL=fdroid
-export OYSTER_POSTINSTALL_MODE=fdroid
-npm ci
-cd apps/mobile/android
-chmod +x gradlew
-./gradlew :app:assembleFdroidRelease -PclaimlyUnsignedRelease=true --no-daemon
+./scripts/fdroid-reproducible-build.sh
 ```
+
+This runs the same prebuild F-Droid uses (`scripts/fdroid-reproducible-prebuild.sh`) then `assembleFdroidRelease`.
 
 **Output (typical):**  
 `apps/mobile/android/app/build/outputs/apk/fdroid/release/app-fdroid-release-unsigned.apk`

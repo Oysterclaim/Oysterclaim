@@ -12,9 +12,17 @@
   ],
   "scripts": {
     "prepare": "husky",
+    "clean:metro": "node scripts/clean-metro-scratch.cjs",
+    "kill:metro": "node scripts/kill-metro-port.cjs",
+    "fix:deps": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/fix-windows-deps.ps1",
     "start": "npm run start -w oysterclaim-mobile",
+    "expo:start": "node scripts/start-dev.cjs",
+    "prebuild": "npm exec --workspace=oysterclaim-mobile -- expo prebuild --platform android",
     "start:tunnel": "npm run start:tunnel -w oysterclaim-mobile",
     "start:lan": "npm run start:lan -w oysterclaim-mobile",
+    "dev:android": "npm run kill:metro && npm run android -w oysterclaim-mobile",
+    "fix:android-kotlin": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/android-fix-kotlin-cache.ps1",
+    "adb:reverse": "node scripts/adb-reverse-metro.cjs",
     "start:localhost": "npm run start:localhost -w oysterclaim-mobile",
     "android": "npm run android -w oysterclaim-mobile",
     "android:fdroid": "npm run android:fdroid -w oysterclaim-mobile",
@@ -28,8 +36,11 @@
     "fdroid:lint": "node scripts/fdroid-lint.mjs",
     "fdroid:validate-metadata": "node scripts/validate-fdroid-metadata.mjs",
     "fdroid:preflight": "node scripts/fdroid-preflight.mjs",
+    "fdroid:reproducible-build": "bash scripts/fdroid-reproducible-build.sh",
     "fdroid:screenshots": "python scripts/download-play-screenshots.py",
-    "fdroid:prepare-mr": "python scripts/prepare-fdroiddata-mr.py"
+    "fdroid:prepare-mr": "python scripts/prepare-fdroiddata-mr.py",
+    "marketing:export-phone-mockup": "node scripts/export-phone-mockup.cjs",
+    "marketing:render-phone-mockup": "node scripts/render-phone-mockup-video.cjs"
   },
   "lint-staged": {
     "*.{ts,tsx}": [
