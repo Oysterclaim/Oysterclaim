@@ -22,13 +22,22 @@ git push -u fork add-com.oysterclaim.app
 
 https://gitlab.com/fdroid/fdroiddata/-/merge_requests/new?merge_request[source_branch]=add-com.oysterclaim.app
 
-4. **Update MR description** on https://gitlab.com/fdroid/fdroiddata/-/merge_requests/38531/edit
-
-   Either paste from [`MR_DESCRIPTION.md`](./MR_DESCRIPTION.md), or after `glab auth login`:
+4. **Update MR description** (no browser OAuth required):
 
    ```powershell
-   python scripts/update-fdroid-mr-description.py
+   npm run fdroid:update-mr-description
    ```
+
+   First-time GitLab auth (pick one):
+
+   - **PAT (recommended):** create token at https://gitlab.com/-/user_settings/personal_access_tokens (`api` scope), then:
+     ```powershell
+     $env:GITLAB_TOKEN = "glpat-..."
+     npm run fdroid:glab-auth-pat
+     ```
+   - **Device code:** `npm run fdroid:glab-auth-device` → open https://gitlab.com/oauth/device and enter the code.
+
+   Manual fallback: paste [`MR_DESCRIPTION.md`](./MR_DESCRIPTION.md) at https://gitlab.com/fdroid/fdroiddata/-/merge_requests/38531/edit
 
 ## Re-run from oysterclaim repo (after metadata changes)
 

@@ -30,7 +30,8 @@ TOKEN = os.environ.get("GITLAB_TOKEN") or os.environ.get("GLAB_TOKEN") or _token
 def main() -> None:
     if not TOKEN:
         print(
-            "Set GITLAB_TOKEN (GitLab personal access token with api scope) or run `glab auth login`, then re-run.",
+            "No token. Prefer: npm run fdroid:update-mr-description (uses glab).\n"
+            "Or set GITLAB_TOKEN / run: powershell -File scripts/glab-auth-pat.ps1",
             file=sys.stderr,
         )
         sys.exit(1)
