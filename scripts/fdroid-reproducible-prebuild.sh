@@ -31,4 +31,7 @@ if ! grep -qE "applicationId ['\"]com\.oysterclaim\.app['\"]" "$BUILD_GRADLE"; t
   exit 1
 fi
 
+# Jar-patch scratch must not exist before F-Droid scanner (no scanignore for these paths).
+rm -rf scripts/android/runtime-jar-patches/.build-* scripts/android/runtime-jar-patches/.tmp-*
+
 echo "[fdroid-reproducible-prebuild] SOURCE_DATE_EPOCH=$SOURCE_DATE_EPOCH"
