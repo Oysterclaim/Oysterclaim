@@ -15,6 +15,7 @@ import { AppIcon } from "../components/AppIcon";
 import { AppBottomNav, APP_BOTTOM_NAV_SPACE } from "../components/AppBottomNav";
 import { AppScreenHeader } from "../components/AppScreenHeader";
 import { BrandLogo } from "../components/BrandLogo";
+import { MassArbStarBadge } from "../components/MassArbStarBadge";
 import { ManualPayoutAmountModal } from "../components/ManualPayoutAmountModal";
 import { OutcomeFeeModal } from "../components/OutcomeFeeModal";
 import { ENABLE_STRIPE } from "../lib/featureFlags";
@@ -31,6 +32,7 @@ import { resolveCanonicalClaimId } from "../lib/claimIdAliases";
 import { emitAppEvent } from "../lib/appEvents";
 import { formatClaimTitleForDisplay, formatClaimUpTo, hasRunnableClaimForm } from "../lib/claims";
 import { openClaimFiling } from "../lib/openClaimFiling";
+import { isPartnerMassArbitrationClaim } from "../lib/massArbitration";
 import { markPostSubmitDonationPrompted } from "../lib/postClaimSubmitPrompt";
 import { recordDiscoveryFeedback } from "../lib/discoveryFeedback";
 import { refreshLocalClaimsStore, useLocalClaimsStore } from "../lib/localClaimsStore";
@@ -147,7 +149,6 @@ export function MyClaimsScreen({ navigation, route }: Props) {
     }
     return cents;
   }, [displayActiveClaims, displayTrackedClaims, displayYourClaims]);
-
   useEffect(() => {
     if (!localStateLoaded) return;
     void updateLocalMyClaimsSnapshot({
@@ -274,6 +275,7 @@ export function MyClaimsScreen({ navigation, route }: Props) {
 
   const renderQueueClaimCard = useCallback(
     (claim: ClaimCard, variant: "to_file" | "tracked" = "to_file") => {
+      const isMassArb = isPartnerMassArbitrationClaim(claim);
       const primaryLabel =
         variant === "tracked" ||
         (claim.mode_default === "track_only" && !hasRunnableClaimForm(claim))
@@ -294,9 +296,12 @@ export function MyClaimsScreen({ navigation, route }: Props) {
               />
             </View>
             <View style={styles.claimMain}>
-              <Text style={styles.claimTitle} numberOfLines={3}>
-                {formatClaimTitleForDisplay(claim, profileCountry)}
-              </Text>
+              <View style={styles.claimTitleRow}>
+                <Text style={styles.claimTitle} numberOfLines={3}>
+                  {formatClaimTitleForDisplay(claim, profileCountry)}
+                </Text>
+                {isMassArb ? <MassArbStarBadge /> : null}
+              </View>
               <Text style={styles.claimAmount}>{formatClaimUpTo(claim.payout_up_to)}</Text>
             </View>
             <Pressable
@@ -679,11 +684,17 @@ const styles = {
     backgroundColor: "rgba(21,63,51,0.22)",
   },
   claimMain: { flex: 1 },
+  claimTitleRow: {
+    flexDirection: "row" as const,
+    alignItems: "flex-start" as const,
+    gap: 8,
+  },
   claimHeaderRight: {
     alignItems: "flex-end" as const,
     gap: 8,
   },
   claimTitle: {
+    flex: 1,
     fontSize: 17,
     lineHeight: 24,
     fontWeight: "800" as const,
