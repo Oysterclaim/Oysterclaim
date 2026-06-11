@@ -1,0 +1,62 @@
+name: Security auto-fix
+
+on:
+  schedule:
+    # Mondays 09:00 UTC — refresh deps and open a PR when fixes apply.
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: security-autofix
+  cancel-in-progress: true
+
+jobs:
+  autofix:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Apply npm audit fixes
+        run: |
+          npm audit fix --audit-level=moderate || true
+          npm install --package-lock-only
+
+      - name: Verify install
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Audit summary
+        run: npm audit --audit-level=moderate || true
+
+      - name: Open pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          commit-message: "chore(security): automated dependency fixes"
+          title: "chore(security): automated dependency fixes"
+          body: |
+            Weekly automated security maintenance for Oysterclaim.
+
+            - `npm audit fix` (moderate and above)
+            - lockfile refresh via `npm install --package-lock-only`
+            - CI lint on the result
+
+            Review and merge if green. Dependabot may also open overlapping PRs — prefer whichever is smallest.
+          branch: automation/security-fixes
+          delete-branch: true
+          labels: |
+            security
+            dependencies

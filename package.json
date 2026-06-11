@@ -43,7 +43,8 @@
     "fdroid:screenshots": "python scripts/download-play-screenshots.py",
     "fdroid:prepare-mr": "python scripts/prepare-fdroiddata-mr.py",
     "marketing:export-phone-mockup": "node scripts/export-phone-mockup.cjs",
-    "marketing:render-phone-mockup": "node scripts/render-phone-mockup-video.cjs"
+    "marketing:render-phone-mockup": "node scripts/render-phone-mockup-video.cjs",
+    "test:clarra-intake": "node scripts/test-clarra-intake.mjs"
   },
   "lint-staged": {
     "*.{ts,tsx}": [
@@ -53,6 +54,16 @@
     "*.{json,md,yml,yaml}": [
       "prettier --write"
     ]
+  },
+  "overrides": {
+    "postcss": "8.5.10",
+    "uuid": "11.1.1",
+    "@expo/metro-config": {
+      "postcss": "8.5.10"
+    },
+    "xcode": {
+      "uuid": "11.1.1"
+    }
   },
   "devDependencies": {
     "eslint": "^9.39.1",
