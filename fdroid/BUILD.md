@@ -84,7 +84,7 @@ Tag **`v1.0.5`** must match `expo.version` in `apps/mobile/app.config.js`. See [
 
 ## fdroiddata metadata
 
-Copy [`metadata/com.oysterclaim.app.fdroid.yml`](./metadata/com.oysterclaim.app.fdroid.yml) into [fdroiddata](https://gitlab.com/fdroid/fdroiddata) and set **`commit:`** to that tag (e.g. `v1.0.5`) or its SHA.
+Copy [`metadata/com.oysterclaim.app.fdroid.yml`](./metadata/com.oysterclaim.app.fdroid.yml) into [fdroiddata](https://gitlab.com/fdroid/fdroiddata) and set **`commit:`** to the full 40-character SHA (see [`RELEASE_TAGS.md`](./RELEASE_TAGS.md)).
 
 ## Related docs
 

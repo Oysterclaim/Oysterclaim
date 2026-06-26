@@ -22,10 +22,16 @@ git push origin v1.0.7
 
 ## fdroiddata `commit` field
 
+Use the **full 40-character git commit hash**, not a tag or branch name:
+
 ```yaml
-commit: v1.0.7
+commit: f47452277ecf58230402943d74745c2523787f71
 ```
 
-Or exact SHA: `git rev-list -n 1 v1.0.6`
+Resolve from a release tag when updating metadata:
 
-Never ship fdroiddata with `commit: main` for production.
+```bash
+git rev-parse v1.0.7^{commit}
+```
+
+Never ship fdroiddata with `commit: main` or `commit: v1.0.7` for production.

@@ -20,19 +20,34 @@ Builds:
     versionCode: 96
     commit: f47452277ecf58230402943d74745c2523787f71
     timeout: 10800
-    subdir: apps/mobile/android/app
+    subdir: apps/mobile/android
     sudo:
       - apt-get update
-      - apt-get install -y npm
+      - apt-get install -y npm openjdk-21-jdk-headless
+      - update-alternatives --auto java
     init:
-      - cd ../../../..
-      - HUSKY=0 OYSTER_POSTINSTALL_MODE=fdroid npm ci
+      - cd ../../..
+      - export HUSKY=0 OYSTER_POSTINSTALL_MODE=fdroid EXPO_PUBLIC_BUILD_CHANNEL=fdroid
+      - npm ci
     gradle:
       - fdroid
     prebuild:
-      - cd ../../../..
-      - chmod +x scripts/fdroid-reproducible-prebuild.sh
-      - ./scripts/fdroid-reproducible-prebuild.sh
+      - cd ../../..
+      - export EXPO_PUBLIC_BUILD_CHANNEL=fdroid SOURCE_DATE_EPOCH=$(git log -1 --format=%ct HEAD)
+      - find node_modules/@react-native/gradle-plugin -name 'build.gradle.kts' -exec sed -i
+        's/jvmToolchain(17)/jvmToolchain(21)/' {} +
+      - sed -i -e 's/VERSION_17/VERSION_21/g' -e 's/jvmToolchain(17)/jvmToolchain(21)/g'
+        node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/utils/JdkConfiguratorUtils.kt
+      - sed -i 's/reactNativeArchitectures=.*/reactNativeArchitectures=armeabi-v7a,arm64-v8a/'
+        apps/mobile/android/gradle.properties
+      - sed -i 's/org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1024m/'
+        apps/mobile/android/gradle.properties
+      - sed -i 's/org.gradle.parallel=true/org.gradle.parallel=false/' apps/mobile/android/gradle.properties
+      - sed -i "s/applicationId 'com.oysterclaim.app.fdroid'/applicationId 'com.oysterclaim.app'/"
+        apps/mobile/android/app/build.gradle
+      - sed -i 's/applicationId "com.oysterclaim.app.fdroid"/applicationId "com.oysterclaim.app"/'
+        apps/mobile/android/app/build.gradle
+      - rm -rf scripts/android/runtime-jar-patches/.build-* scripts/android/runtime-jar-patches/.tmp-*
     scanignore:
       - node_modules/react-native/sdks/hermesc/linux64-bin/hermesc
       - node_modules/expo-modules-core/android/ExpoModulesCorePlugin.gradle
@@ -48,20 +63,18 @@ Builds:
     gradleprops:
       - claimlyUnsignedRelease=true
       - reactNativeArchitectures=armeabi-v7a,arm64-v8a
+      - org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8
+      - org.gradle.caching=false
 
 MaintainerNotes: |-
-  React Native / Expo SDK 54. Committed apps/mobile/android/ (no expo prebuild on builders).
-  prebuild rewrites fdroid applicationId to com.oysterclaim.app to match this metadata id.
-  Play Store uses com.anonymous.claimlynative (play flavor). Kotlin namespace remains
-  com.anonymous.claimlynative. Reproducible builds: scripts/fdroid-reproducible-prebuild.sh
-  (npm ci, SOURCE_DATE_EPOCH, JDK 21 sed, pinned ABIs, applicationId rewrite),
-  dependenciesInfo disabled. See fdroid/REPRODUCIBLE_BUILDS.md.
-  Store text (summary/description/screenshots): fastlane/metadata/android/en-US/ on release tag.
-  fdroiddata holds build recipe only.
+  React Native / Expo SDK 54. Follows fdroiddata templates/build-react-native.yml:
+  init runs npm ci; prebuild applies JDK 21 sed, ABI pin, and applicationId rewrite inline.
+  Committed apps/mobile/android/ (no expo prebuild). buildFromSource for Expo modules is in
+  apps/mobile/package.json. Play Store uses com.anonymous.claimlynative (play flavor).
+  See fdroid/REPRODUCIBLE_BUILDS.md. Store text: fastlane/metadata/android/en-US/.
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[\d.]+$
-UpdateCheckData: 
-  apps/mobile/android/app/build.gradle|versionCode\s+(\d+)|.|versionName\s+"([^"]+)"
+UpdateCheckData: apps/mobile/android/app/build.gradle|versionCode\s+(\d+)|.|versionName\s+"([^"]+)"
 CurrentVersion: 1.0.7
 CurrentVersionCode: 96
