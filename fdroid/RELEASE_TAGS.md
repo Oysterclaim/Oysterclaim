@@ -25,7 +25,7 @@ git push origin v1.0.7
 Use the **full 40-character git commit hash**, not a tag or branch name:
 
 ```yaml
-commit: f47452277ecf58230402943d74745c2523787f71
+commit: 4434b0943f9a55e3f52794e9332769811bc49e9d
 ```
 
 Resolve from a release tag when updating metadata:

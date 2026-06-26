@@ -41,7 +41,9 @@
           "expo-device",
           "expo-font",
           "expo-keep-awake",
-          "expo-linking"
+          "expo-dev-client",
+          "expo-dev-menu",
+          "expo-dev-launcher"
         ]
       }
     }

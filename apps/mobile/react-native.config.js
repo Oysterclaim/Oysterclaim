@@ -8,14 +8,31 @@ require("dotenv").config({ path: path.join(__dirname, ".env"), quiet: true });
 const channel = (process.env.EXPO_PUBLIC_BUILD_CHANNEL ?? "play").trim().toLowerCase();
 const excludeExpoUpdatesAndroid = channel === "fdroid";
 
+const fdroidExcludedAndroidModules = {
+  "expo-updates": {
+    platforms: {
+      android: null,
+    },
+  },
+  "expo-dev-client": {
+    platforms: {
+      android: null,
+    },
+  },
+  "expo-dev-menu": {
+    platforms: {
+      android: null,
+    },
+  },
+  "expo-dev-launcher": {
+    platforms: {
+      android: null,
+    },
+  },
+};
+
 module.exports = excludeExpoUpdatesAndroid
   ? {
-      dependencies: {
-        "expo-updates": {
-          platforms: {
-            android: null,
-          },
-        },
-      },
+      dependencies: fdroidExcludedAndroidModules,
     }
   : {};
