@@ -31,23 +31,6 @@
     "preflight:android": "node scripts/preflight-eas-android.cjs",
     "eas:build:production": "eas build -p android --profile production"
   },
-  "expo": {
-    "autolinking": {
-      "android": {
-        "buildFromSource": [
-          ".*"
-        ],
-        "exclude": [
-          "expo-device",
-          "expo-font",
-          "expo-keep-awake",
-          "expo-dev-client",
-          "expo-dev-menu",
-          "expo-dev-launcher"
-        ]
-      }
-    }
-  },
   "dependencies": {
     "@react-native-async-storage/async-storage": "2.2.0",
     "@react-navigation/native": "^7.1.28",

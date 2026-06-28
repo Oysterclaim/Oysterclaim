@@ -18,8 +18,14 @@ const playEasProjectId = "2ae1fd34-f0d9-47e6-a94f-64559432a82d";
 const easProjectId = process.env.EAS_PROJECT_ID ?? (isFdroidChannel ? "" : playEasProjectId);
 const expoOwner = process.env.EXPO_OWNER ?? "hellohellogoodsir";
 const expoSlug = process.env.EXPO_SLUG ?? "claimly-native";
-const pkgJson = require("./package.json");
-const androidAutolinkingExcludeBase = pkgJson.expo?.autolinking?.android?.exclude ?? [];
+const androidAutolinkingExcludeBase = [
+  "expo-device",
+  "expo-font",
+  "expo-keep-awake",
+  "expo-dev-client",
+  "expo-dev-menu",
+  "expo-dev-launcher",
+];
 const androidAutolinkingExclude = isFdroidChannel
   ? [...androidAutolinkingExcludeBase, "expo-updates"]
   : [...androidAutolinkingExcludeBase];

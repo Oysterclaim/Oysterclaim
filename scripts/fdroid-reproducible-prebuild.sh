@@ -13,6 +13,17 @@ export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-$(git log -1 --format=%ct HEAD)}"
 
 npm ci
 
+sed -i -e '1a "expo":{"autolinking":{"android":{"buildFromSource":[".*"]}}},' apps/mobile/package.json
+
+sed -i -e '/installreferrer/d' node_modules/expo-application/android/build.gradle
+sed -i -e '/com.android.installreferrer.api/d' -e '/StringBuilder()/,/^      })/d' \
+  -e '/getInstallReferrerAsync/apromise.resolve("")' \
+  node_modules/expo-application/android/src/main/java/expo/modules/application/ApplicationModule.kt
+sed -i -e '/firebase/d' node_modules/expo-notifications/android/build.gradle
+if [ -d "${FIREBASE_STUB:-}" ] && [ -d node_modules/expo-notifications/android ]; then
+  cp -a "$FIREBASE_STUB/firebase-messaging/src" node_modules/expo-notifications/android
+fi
+
 find node_modules/@react-native/gradle-plugin -name 'build.gradle.kts' -exec sed -i 's/jvmToolchain(17)/jvmToolchain(21)/' {} +
 sed -i -e 's/VERSION_17/VERSION_21/g' -e 's/jvmToolchain(17)/jvmToolchain(21)/g' \
   node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/utils/JdkConfiguratorUtils.kt
