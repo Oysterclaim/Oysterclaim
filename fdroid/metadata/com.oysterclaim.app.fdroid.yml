@@ -18,7 +18,7 @@ Repo: https://github.com/Oysterclaim/oysterclaim
 Builds:
   - versionName: 1.0.7
     versionCode: 96
-    commit: 4434b0943f9a55e3f52794e9332769811bc49e9d
+    commit: 343dafb5b13944fa735e7f7bae15474a3e6949d0
     timeout: 10800
     subdir: apps/mobile/android
     sudo:
