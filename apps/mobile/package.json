@@ -50,7 +50,7 @@
     "expo-status-bar": "~3.0.9",
     "expo-store-review": "~9.0.9",
     "expo-updates": "~29.0.17",
-    "expo-web-browser": "~15.0.10",
+    "expo-web-browser": "~56.0.5",
     "pdf-lib": "^1.17.1",
     "react": "19.1.0",
     "react-dom": "^19.1.0",
